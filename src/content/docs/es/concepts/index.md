@@ -32,6 +32,7 @@ Si quieres _hacer_ algo, usa las [guías](../guides/). Si necesitas datos exacto
 - **[Renderers de celdas](./frontend/cell-renderers/)** — cómo la data-table despacha por tipo de propiedad y cómo sobreescribir el render por columna.
 - **[Composables: atoms y presets](./frontend/composables/)** — por qué la lógica del brain se parte en atoms de responsabilidad única y presets opinados conectados a TanStack Table.
 - **[Composición vs herencia](./frontend/composition-over-inheritance/)** — por qué el brain extiende en horizontal componiendo funciones en vez de por jerarquías de clases.
+- **[Identidad y estado de trabajo de la data-table](./frontend/data-table-working-state/)** — por qué una tabla tiene un `tableId` estable y cómo una lista guarda su búsqueda, orden, página y filtros en una URL validada.
 - **[Detail mode](./frontend/detail-mode/)** — cómo `front.detailMode` elige entre una página de detalle ruteada y un CRUD lista-con-modal.
 - **[Embed mode](./frontend/embed-mode/)** — cómo `front.embedSupport` permite embeber un módulo hijo dentro del detalle de su padre.
 - **[El canal de voz del asistente](./frontend/assistant-voice-channel/)** — cómo el asistente acepta preguntas habladas y pronuncia sus respuestas sin un segundo camino de consulta, y los dos perfiles de proveedor de voz.

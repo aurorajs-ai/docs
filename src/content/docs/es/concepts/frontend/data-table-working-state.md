@@ -1,0 +1,58 @@
+---
+title: "Identidad y estado de trabajo de la data-table"
+sidebar:
+  order: 2
+description: "Por qué toda tabla que persiste algo tiene un tableId estable, por qué una lista guarda su búsqueda, orden, página y filtros en la URL, y cómo un parser estricto mantiene esa URL segura."
+---
+
+## Por qué existe
+
+Una lista es más que sus filas. El usuario ha escrito una búsqueda, ha elegido un orden, ha avanzado a la página 3 y ha añadido dos filtros. Si ese estado vive solo en signals del componente, salir de la ruta o recargar la página lo pierde. Si la disposición de columnas se guarda bajo una clave que incluye la URL del router, la clave cambia con el query string y con `/:id`, y dos tablas en la misma ruta colisionan.
+
+Dos ideas resuelven ambos problemas:
+
+- Una tabla que persiste algo tiene una **identidad estable**, el `tableId`. Nombra a la tabla, nunca el lugar donde se pinta.
+- El **estado de trabajo** de una lista (búsqueda, orden, página, tamaño de página, filtros) es serializable, vive en la URL y se valida antes de que la tabla lo use.
+
+## Cómo funciona
+
+### Identidad
+
+El `tableId` tiene la forma `<bc>.<module>.<variant>[.<dataKey>]`, en camelCase como los nombres de permisos (`iam.tag.list`). La variante distingue las tablas de un mismo módulo (`list`, `embed`, `viewer`). La clave de datos opcional sale de los datos, nunca de la URL, y existe para una tabla cuyas columnas dependen de un registro: el visor de informes es `reporting.report.viewer.<reportId>`, de modo que dos informes conservan disposiciones de columnas separadas.
+
+La disposición de columnas (pinning, visibilidad, orden) se guarda por `tableId`. La URL del router no forma parte de la clave.
+
+### Estado de trabajo en la URL
+
+Solo la lista que **posee su ruta** enlaza su estado con la URL. Su resolver parsea el query string una vez, pide la primera página con ese estado y el componente arranca con sus signals ya hidratados: no hay un parpadeo de página 0 seguido de una segunda petición. A partir de ahí el componente reescribe el query string cada vez que el estado cambia. Las escrituras reemplazan la entrada del historial, así que Atrás sale de la lista en lugar de recorrer cada clic de orden.
+
+Cuando el usuario entra en la lista sin parámetros de estado (desde el menú lateral, por ejemplo), una copia por tabla en `localStorage` restaura el último estado. Esa copia se guarda en su forma de URL y pasa por el mismo parser que la URL.
+
+### El parser es una lista de permitidos
+
+La URL es entrada del usuario, así que un parser puro la valida contra los metadatos de la propia tabla antes de que nada llegue a la capa de datos: solo formas de nodo conocidas, solo columnas filtrables, solo operadores permitidos para esa columna, con longitud, profundidad y número de nodos acotados. El parámetro `filter` es todo o nada. Si alguna parte es inválida, se descarta el filtro entero, porque quitar una rama de un `or` cambiaría el resultado sin avisar. Los escalares inválidos (`sort`, `page`, `size`) vuelven a su valor por defecto. En ambos casos el usuario ve un aviso y la URL se reescribe a su forma limpia.
+
+Este parser es una capa de experiencia de usuario, no una frontera de seguridad: cualquiera puede enviar GraphQL arbitrario. Su función es no enviar nunca al backend una consulta que la interfaz de la tabla no habría podido producir, y no romper la pantalla.
+
+## Cuándo aplica
+
+- Añades `au-column-toggle` a cualquier tabla: exige un `tableId`.
+- Abres una lista con `?search=…&sort=-issuedAt&page=2` en la URL, o compartes ese enlace.
+- Una lista muestra un aviso indicando que se descartó un filtro o algunos parámetros.
+- Escribes una lista a mano y quieres que se comporte como las generadas.
+
+## Compromisos y límites
+
+- **Las disposiciones de columnas se reinician una vez.** Las guardadas bajo las claves anteriores, basadas en la URL del router, no se leen; cada usuario parte de la disposición por defecto.
+- **Atrás no deshace un orden ni un filtro.** Las entradas del historial se reemplazan, no se añaden.
+- **Por ahora los filtros son un `and` plano.** El formato admite grupos `and`/`or` hasta profundidad 2, pero una tabla solo acepta lo que su interfaz puede producir hoy (un único grupo `and` plano). Un árbol con `or` o con subgrupo se descarta entero.
+- **Las tablas secundarias se quedan en memoria.** Las listas embebidas, los gestores muchos-a-muchos y los diálogos tienen un `tableId` para su disposición de columnas, pero nunca leen ni escriben la URL.
+- **Las columnas de custom fields llegan tarde.** Una lista cuyo filtro o búsqueda en la URL toca columnas de custom fields espera al catálogo de campos antes de su primera petición y muestra su estado de carga mientras tanto, en vez de una página equivocada.
+- **`view` está reservado.** El parámetro se lee y se conserva, nunca se aplica.
+
+## Relacionado
+
+- [Guía: Conectar una lista escrita a mano al estado de trabajo en la URL](../../../guides/frontend/wire-a-list-to-the-url-working-state/) — los pasos prácticos.
+- [Referencia: Estado de trabajo de la data-table](../../../reference/frontend/data-table-working-state/) — parámetros, límites, claves de almacenamiento y API.
+- [Embed mode](../embed-mode/) — por qué una lista embebida mantiene su estado en memoria.
+- [Columnas pinned (TanStack)](../tanstack-column-pinning/) — qué contiene la disposición de columnas guardada.

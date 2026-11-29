@@ -31,6 +31,7 @@ If you are new to Aurora, start with the [tutorials](../tutorials/) instead.
 - **[Implement a grid-elements-manager widget](./frontend/implement-grid-elements-manager/)** — embed a child module's CRUD inside its parent's detail page.
 - **[Manage theme palettes](./frontend/manage-theme-palettes/)** — use the palette selector and add a palette from a tweakcn export.
 - **[Publish a screen context to the assistant](./frontend/publish-screen-context-to-the-assistant/)** — let the assistant answer about the record open on a hand-written screen.
+- **[Wire a hand-written list to the URL working state](./frontend/wire-a-list-to-the-url-working-state/)** — give a hand-written table a `tableId` and keep its search, sort, page and filters in the URL.
 - **[Write a manual chapter](./frontend/write-a-manual-chapter/)** — create a screen's chapter, mark its processes, add a tour and compile the manual.
 
 ## Workflow

@@ -1,0 +1,103 @@
+---
+title: "Referencia del estado de trabajo de la data-table"
+description: "Formato del tableId, parámetros de URL, el árbol de filtros, límites del parser, claves de almacenamiento y la API pública del estado de trabajo de una lista."
+---
+
+Esta página es la referencia de consulta rápida. Para el *porqué*, lee [Identidad y estado de trabajo de la data-table](../../../concepts/frontend/data-table-working-state/). Para los pasos, lee [Conectar una lista escrita a mano al estado de trabajo en la URL](../../../guides/frontend/wire-a-list-to-the-url-working-state/).
+
+## `tableId`
+
+Formato: `<bc>.<module>.<variant>[.<dataKey>]`, en camelCase.
+
+| Segmento | Significado | Ejemplo |
+| --- | --- | --- |
+| `<bc>` | bounded context | `iam`, `businessPartnerPortal` |
+| `<module>` | módulo | `tag`, `businessPartner` |
+| `<variant>` | distingue las tablas de un módulo | `list`, `embed`, `viewer` |
+| `<dataKey>` | opcional, sale de los datos, nunca de la URL | `reporting.report.viewer.<reportId>` |
+
+- Las listas generadas emiten `<bc>.<module>.list`; una lista con soporte embed usa `<bc>.<module>.embed` mientras se ejecuta con `mode() === 'embed'`.
+- Los dos primeros segmentos más `get` nombran el permiso de lectura del módulo (`iam.tag` → `iam.tag.get`). Es una regla de nomenclatura; ningún código lee el permiso a partir del id.
+- `au-column-toggle` recibe `tableId` como input obligatorio.
+
+## Parámetros de URL
+
+| Parámetro | Valor |
+| --- | --- |
+| `search` | texto libre |
+| `sort` | id de columna; `-col` significa descendente |
+| `page` | entero no negativo, base cero |
+| `size` | una de las opciones de tamaño de página de la tabla (`DEFAULT_PAGE_SIZE_OPTIONS`) |
+| `filter` | base64url de un árbol JSON compacto |
+| `view` | reservado: se lee y se conserva, nunca se aplica |
+
+Solo la lista que posee su ruta enlaza la URL. Las listas embebidas, los gestores muchos-a-muchos y los diálogos mantienen su estado en memoria. Los valores por defecto se omiten de la URL; los demás query params se conservan.
+
+## El árbol de `filter`
+
+Un árbol de grupos y hojas. La raíz es siempre un grupo.
+
+```json
+{ "and": [ { "c": "name", "o": "contains", "v": "acme" } ] }
+```
+
+- Grupo: `{ "and": [...] }` o `{ "or": [...] }`, no vacío.
+- Hoja: `{ "c": <columnId>, "o": <operador>, "v": <string> }`, sin claves adicionales.
+- Operadores (`FILTER_OPERATORS`): `contains`, `equals`, `startsWith`, `endsWith`, `greaterThan`, `lessThan`.
+- La columna de una hoja debe ser `filterable` y su operador, uno de los permitidos para esa columna.
+
+### Límites
+
+| Límite | Valor |
+| --- | --- |
+| Longitud codificada | 2000 caracteres (`MAX_FILTER_PARAM_LENGTH`) |
+| Nodos | 32 (`MAX_FILTER_NODES`) |
+| Caracteres por valor | 256, no vacío (`MAX_FILTER_VALUE_LENGTH`) |
+| Profundidad | 2 (`MAX_FILTER_DEPTH`) |
+| Gramática por tabla | `groupOperators` (por defecto `['and']`) y `maxDepth` (por defecto `1`) en `buildWorkingStateMetadata` |
+
+## Entrada inválida
+
+| Caso | Resultado |
+| --- | --- |
+| Cualquier parte de `filter` inválida | se descarta el filtro entero, se muestra un aviso y se reescribe la URL |
+| `sort`, `page` o `size` inválido | ese parámetro vuelve a su valor por defecto y se muestra un aviso |
+
+Los avisos los muestra el componente después de activarse la ruta, nunca el resolver.
+
+## Claves de almacenamiento (`localStorage`)
+
+| Clave | Contiene |
+| --- | --- |
+| `au-data-table-working-state:<tableId>` | la forma de URL del estado; se restaura al entrar en la lista sin parámetros de estado, a través del mismo parser |
+| `au-data-table-state:<tableId>` | disposición de columnas: `columnPinning`, `columnVisibility`, `columnOrder` |
+
+Las disposiciones guardadas bajo las claves anteriores, basadas en la URL del router, no se leen.
+
+## API
+
+```ts
+// Resolver de ruta: parsea la entrada una sola vez.
+resolveListWorkingState(route, { tableId, metadata })
+// devuelve { state, issues, filter, skipFetch, ... }
+
+buildWorkingStateMetadata(columns, {
+  defaultPageSize,
+  deferredColumnPrefixes?, // columnas de custom fields que cargan tarde
+  deferSearch?,            // la búsqueda también cubre columnas tardías
+  groupOperators?, maxDepth?, operators?,
+})
+
+// Componente: enlaza los atoms hidratados con la URL.
+useUrlWorkingState({ tableId, paginated, metadata, resolved, enabled, deferredMetadata? })
+// devuelve { pending: Signal<boolean> }
+
+usePaginatedDataTable({ ..., initialState })
+// expone además workingState y hydrate(state)
+```
+
+- `useUrlWorkingState` reescribe la URL a su forma canónica (reemplazando la entrada del historial), muestra los avisos, sigue los cambios externos del query y mantiene sincronizada la copia guardada.
+- `enabled: () => false` deja a una tabla fuera de la URL (listas embebidas, gestores, diálogos).
+- Cuando aplica `deferredColumnPrefixes` o `deferSearch`, el resolver marca `skipFetch`, el componente pide los datos cuando `deferredMetadata()` devuelve los metadatos, y `pending()` es true mientras tanto.
+
+Consulta también la [referencia de composables](../composables/).

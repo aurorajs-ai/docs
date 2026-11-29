@@ -32,6 +32,7 @@ If you want to _do_ something, use the [how-to guides](../guides/). If you need 
 - **[Cell renderers](./frontend/cell-renderers/)** — how the data-table dispatches by property type and how to override rendering per column.
 - **[Composables: atoms and presets](./frontend/composables/)** — why brain logic splits into single-responsibility atoms and opinionated presets wired to TanStack Table.
 - **[Composition vs inheritance](./frontend/composition-over-inheritance/)** — why the brain layer extends horizontally by composing functions instead of through class hierarchies.
+- **[Data table identity and working state](./frontend/data-table-working-state/)** — why a table has a stable `tableId`, and how a list keeps its search, sort, page and filters in a validated URL.
 - **[Detail mode](./frontend/detail-mode/)** — how `front.detailMode` chooses between a routed detail page and a list-with-modal CRUD.
 - **[Embed mode](./frontend/embed-mode/)** — how `front.embedSupport` opts a child module into being embedded inside its parent's detail view.
 - **[Form field widths](./frontend/form-field-widths/)** — how the 12-column grid, type defaults, `widget.span`, and the auto-expand pass decide each field's width.
