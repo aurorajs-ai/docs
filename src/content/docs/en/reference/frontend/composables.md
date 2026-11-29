@@ -192,6 +192,7 @@ usePaginatedDataTable<T>(config: {
   defaultPageSize?: number;
   constraint?: () => Record<string, unknown> | null;
   relationIncludes?: () => unknown[];
+  initialState?: Partial<TableWorkingState>; // hydrate from a parsed URL
 }): {
   table: Table<T>;
   hidableColumns: () => Column<T>[];
@@ -203,6 +204,8 @@ usePaginatedDataTable<T>(config: {
   setFilters(filters: ColumnFilter[]): void;
   setSort(state: SortingState): void;
   setPage(state: PaginationState): void;
+  hydrate(state: TableWorkingState): void; // sets the atoms, no page reset, no fetch
+  workingState: Signal<TableWorkingState>;
   // re-exposed atoms
   search; sort; pagination; filters; selection; columnVisibility; columnOrder;
 }
@@ -213,6 +216,8 @@ The preset wires:
 - `onSortingChange` → atom + `refetch()`.
 - `onPaginationChange` → atom + `refetch()`.
 - `setSearch` / `setFilters` → atoms + reset `pagination` to `{ pageIndex: 0 }` + `refetch()`.
+
+The preset neither reads nor writes the URL; see the [Data table working state reference](../data-table-working-state/) for `useUrlWorkingState`.
 
 ### `useStaticDataTable`
 

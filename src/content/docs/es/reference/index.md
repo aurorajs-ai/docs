@@ -16,7 +16,7 @@ La mayor parte de esta sección se **autogenera** desde los repos de Aurora medi
 - **[Referencia de campos personalizados](./custom-fields/)** — el flag `hasCustomFields`, el input `customFieldValues` y los tipos de definición.
 - **[Manifiesto de paquete](./package-manifest/)** — todas las claves de `blueprint/packages/<package>.yaml` y el catálogo de paquetes instalables.
 - **[Claves de despliegue de aurora.yaml](./aurora-yaml-deployment/)** — la configuración de despliegue en Coolify, los destinos de copias de seguridad y las variables que lee la CLI.
-- **[Referencia de composables](./frontend/composables/)** y **[Referencia del harness](./harness/)** — los composables del brain de frontend y el catálogo del harness.
+- **[Referencia del estado de trabajo de la data-table](./frontend/data-table-working-state/)**, **[Referencia de composables](./frontend/composables/)** y **[Referencia del harness](./harness/)** — la identidad y el estado en la URL de las tablas, los composables del brain de frontend y el catálogo del harness.
 - **[Glosario](./glossary/)** — los términos técnicos que se usan en toda la documentación.
 
 ## Qué NO vive aquí

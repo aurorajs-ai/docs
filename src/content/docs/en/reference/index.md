@@ -16,7 +16,7 @@ Most of this section is **auto-generated** from the Aurora repositories by the `
 - **[Custom fields reference](./custom-fields/)** — the `hasCustomFields` flag, the `customFieldValues` input and the definition types.
 - **[Package manifest](./package-manifest/)** — every key of `blueprint/packages/<package>.yaml` and the catalog of installable packages.
 - **[aurora.yaml deployment keys](./aurora-yaml-deployment/)** — the Coolify deployment configuration, backup destinations and the variables the CLI reads.
-- **[Composables reference](./frontend/composables/)** and **[Harness reference](./harness/)** — the frontend brain composables and the harness catalog.
+- **[Data table working state reference](./frontend/data-table-working-state/)**, **[Composables reference](./frontend/composables/)** and **[Harness reference](./harness/)** — the table identity and URL state, the frontend brain composables and the harness catalog.
 - **[Glossary](./glossary/)** — the technical terms used across the docs.
 
 ## What does NOT live here
