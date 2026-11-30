@@ -42,9 +42,9 @@ A tree of groups and leaves. The root is always a group.
 ```
 
 - Group: `{ "and": [...] }` or `{ "or": [...] }`, non-empty.
-- Leaf: `{ "c": <columnId>, "o": <operator>, "v": <string> }`, with no extra keys.
-- Operators (`FILTER_OPERATORS`): `contains`, `equals`, `startsWith`, `endsWith`, `greaterThan`, `lessThan`.
-- A leaf column must be `filterable`, and its operator allowed for that column.
+- Leaf: `{ "c": <columnId>, "o": <operator>, "v": <string | string[]> }`, with no extra keys. `v` is a list for `in`, `notIn`, `overlap` and the `[from, to]` pair of `between`.
+- Operators (`FILTER_OPERATORS`): `contains`, `equals`, `startsWith`, `endsWith`, `greaterThan`, `lessThan`, `between`, `in`, `notIn`, `overlap`.
+- A leaf column must be `filterable`, its operator allowed for the column's filter type, and each non-empty value must pass the value rule of that type. Operators and rules per type are in [Typed table filters reference](../typed-table-filters/).
 
 ### Limits
 
@@ -52,15 +52,16 @@ A tree of groups and leaves. The root is always a group.
 | --- | --- |
 | Encoded length | 2000 characters (`MAX_FILTER_PARAM_LENGTH`) |
 | Nodes | 32 (`MAX_FILTER_NODES`) |
-| Characters per value | 256, non-empty (`MAX_FILTER_VALUE_LENGTH`) |
+| Characters per value | 256, non-empty (`MAX_FILTER_VALUE_LENGTH`); an empty `between` bound is open |
 | Depth | 2 (`MAX_FILTER_DEPTH`) |
-| Per-table grammar | `groupOperators` (default `['and']`) and `maxDepth` (default `1`) in `buildWorkingStateMetadata` |
+| Per-table grammar | `groupOperators` (default `['and', 'or']`) and `maxDepth` (default `2`) in `buildWorkingStateMetadata` |
 
 ## Invalid input
 
 | Case | Result |
 | --- | --- |
 | Any part of `filter` invalid | the whole filter is discarded, a notice is shown, the URL is rewritten |
+| A relation condition holds an id that no longer exists | the whole filter is discarded, a notice is shown, the table fetches once without it |
 | Invalid `sort`, `page` or `size` | that parameter falls back to its default, a notice is shown |
 
 Notices are shown by the component after the route activates, never by the resolver.
@@ -89,7 +90,7 @@ buildWorkingStateMetadata(columns, {
 })
 
 // Component: binds the hydrated atoms to the URL.
-useUrlWorkingState({ tableId, paginated, metadata, resolved, enabled, deferredMetadata? })
+useUrlWorkingState({ tableId, paginated, metadata, resolved, enabled, deferredMetadata?, relationSources? })
 // returns { pending: Signal<boolean> }
 
 usePaginatedDataTable({ ..., initialState })
@@ -98,6 +99,7 @@ usePaginatedDataTable({ ..., initialState })
 
 - `useUrlWorkingState` rewrites the URL to its canonical form (replacing the history entry), shows the notices, follows external query changes and keeps the stored copy in sync.
 - `enabled: () => false` keeps a table out of the URL (embedded lists, managers, dialogs).
+- `relationSources` maps a relation column id to its data source; a saved relation filter is looked up by ids through it before the first fetch. See [Typed table filters reference](../typed-table-filters/#relation-restore).
 - When `deferredColumnPrefixes` or `deferSearch` applies, the resolver sets `skipFetch`, the component fetches once `deferredMetadata()` returns metadata, and `pending()` is true meanwhile.
 
 See also the [Composables reference](../composables/).

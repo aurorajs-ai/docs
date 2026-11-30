@@ -25,6 +25,7 @@ Si Aurora es nuevo para ti, empieza con los [tutoriales](../tutorials/).
 
 ## Frontend
 
+- **[Añadir filtros tipados a una lista](./frontend/add-typed-filters-to-a-list/)** — cómo una columna obtiene su filtro del tipo YAML y cómo conectar una lista escrita a mano.
 - **[Configurar un módulo frontend](./frontend/configure-a-frontend-module/)** — elige el shell de detalle, los widgets, el layout del formulario y regenera.
 - **[Activar el asistente en un módulo](./frontend/enable-the-assistant-on-a-module/)** — deja que el asistente de ayuda rellene el formulario de alta de un módulo.
 - **[Activar la voz en el asistente](./frontend/enable-voice-in-the-assistant/)** — activa los modos de escucha y elige el perfil de voz de ElevenLabs o el local.

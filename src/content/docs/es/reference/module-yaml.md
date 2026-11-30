@@ -94,8 +94,13 @@ Se declaran en el bloque `widget` de una propiedad.
 
 Ambos tipos de lista de strings solo son válidos en `type: array` con `arrayOptions.type: varchar`. Cualquier otra declaración detiene la generación y nombra la propiedad. El procedimiento para `hint` y la elección entre los dos widgets de lista están en [Configurar un módulo frontend](../../guides/frontend/configure-a-frontend-module/).
 
+## Filtros de lista
+
+No existe una clave `filterable` ni `filter`. El filtro de cada columna de una lista se deriva del tipo de la propiedad: un `date` recibe un rango, un `enum` un multiselector, una relación muchos-a-uno una búsqueda sobre los registros relacionados, y `json` o `blob` ninguno. La correspondencia está en la [referencia de filtros tipados de tabla](../frontend/typed-table-filters/#del-tipo-yaml-al-tipo-de-filtro).
+
 ## Relacionado
 
 - [Escritura de propiedades](../../concepts/backend/property-writability/) — qué hacen `readOnly` y `createOnly`.
 - [Alcance por tenant](../../concepts/backend/tenant-scope/) — qué hacen `hasTenant` y `traversableInTenantScope`.
+- [Referencia de filtros tipados de tabla](../frontend/typed-table-filters/) — qué tipo de propiedad recibe qué filtro de lista.
 - [Referencia de campos personalizados](../custom-fields/) — `hasCustomFields` y su superficie generada.

@@ -42,9 +42,9 @@ Un árbol de grupos y hojas. La raíz es siempre un grupo.
 ```
 
 - Grupo: `{ "and": [...] }` o `{ "or": [...] }`, no vacío.
-- Hoja: `{ "c": <columnId>, "o": <operador>, "v": <string> }`, sin claves adicionales.
-- Operadores (`FILTER_OPERATORS`): `contains`, `equals`, `startsWith`, `endsWith`, `greaterThan`, `lessThan`.
-- La columna de una hoja debe ser `filterable` y su operador, uno de los permitidos para esa columna.
+- Hoja: `{ "c": <columnId>, "o": <operador>, "v": <string | string[]> }`, sin claves adicionales. `v` es una lista para `in`, `notIn`, `overlap` y para el par `[desde, hasta]` de `between`.
+- Operadores (`FILTER_OPERATORS`): `contains`, `equals`, `startsWith`, `endsWith`, `greaterThan`, `lessThan`, `between`, `in`, `notIn`, `overlap`.
+- La columna de una hoja debe ser `filterable`, su operador debe estar permitido para el tipo de filtro de la columna y cada valor no vacío debe cumplir la regla de ese tipo. Los operadores y las reglas por tipo están en la [referencia de filtros tipados de tabla](../typed-table-filters/).
 
 ### Límites
 
@@ -52,15 +52,16 @@ Un árbol de grupos y hojas. La raíz es siempre un grupo.
 | --- | --- |
 | Longitud codificada | 2000 caracteres (`MAX_FILTER_PARAM_LENGTH`) |
 | Nodos | 32 (`MAX_FILTER_NODES`) |
-| Caracteres por valor | 256, no vacío (`MAX_FILTER_VALUE_LENGTH`) |
+| Caracteres por valor | 256, no vacío (`MAX_FILTER_VALUE_LENGTH`); un extremo vacío de `between` queda abierto |
 | Profundidad | 2 (`MAX_FILTER_DEPTH`) |
-| Gramática por tabla | `groupOperators` (por defecto `['and']`) y `maxDepth` (por defecto `1`) en `buildWorkingStateMetadata` |
+| Gramática por tabla | `groupOperators` (por defecto `['and', 'or']`) y `maxDepth` (por defecto `2`) en `buildWorkingStateMetadata` |
 
 ## Entrada inválida
 
 | Caso | Resultado |
 | --- | --- |
 | Cualquier parte de `filter` inválida | se descarta el filtro entero, se muestra un aviso y se reescribe la URL |
+| Una condición de relación contiene un id que ya no existe | se descarta el filtro entero, se muestra un aviso y la tabla pide los datos una vez sin él |
 | `sort`, `page` o `size` inválido | ese parámetro vuelve a su valor por defecto y se muestra un aviso |
 
 Los avisos los muestra el componente después de activarse la ruta, nunca el resolver.
@@ -89,7 +90,7 @@ buildWorkingStateMetadata(columns, {
 })
 
 // Componente: enlaza los atoms hidratados con la URL.
-useUrlWorkingState({ tableId, paginated, metadata, resolved, enabled, deferredMetadata? })
+useUrlWorkingState({ tableId, paginated, metadata, resolved, enabled, deferredMetadata?, relationSources? })
 // devuelve { pending: Signal<boolean> }
 
 usePaginatedDataTable({ ..., initialState })
@@ -98,6 +99,7 @@ usePaginatedDataTable({ ..., initialState })
 
 - `useUrlWorkingState` reescribe la URL a su forma canónica (reemplazando la entrada del historial), muestra los avisos, sigue los cambios externos del query y mantiene sincronizada la copia guardada.
 - `enabled: () => false` deja a una tabla fuera de la URL (listas embebidas, gestores, diálogos).
+- `relationSources` asocia el id de una columna de relación con su fuente de datos; un filtro de relación guardado se busca por ids a través de ella antes de la primera petición. Consulta la [referencia de filtros tipados de tabla](../typed-table-filters/#restauración-de-un-filtro-de-relación).
 - Cuando aplica `deferredColumnPrefixes` o `deferSearch`, el resolver marca `skipFetch`, el componente pide los datos cuando `deferredMetadata()` devuelve los metadatos, y `pending()` es true mientras tanto.
 
 Consulta también la [referencia de composables](../composables/).

@@ -51,8 +51,8 @@ useTablePagination(defaultPageSize?: number): {
 
 ```ts
 useTableFilters(): {
-  value: Signal<ColumnFilter[]>;
-  set(f: ColumnFilter[]): void;
+  value: Signal<FilterTree | null>;
+  set(f: FilterTree | null): void;
 }
 ```
 
@@ -201,7 +201,7 @@ usePaginatedDataTable<T>(config: {
   refetch(): Promise<void>;
   seed(d: DataTableData<T>): void;
   setSearch(value: string): void;
-  setFilters(filters: ColumnFilter[]): void;
+  setFilters(filters: FilterTree | null): void;
   setSort(state: SortingState): void;
   setPage(state: PaginationState): void;
   hydrate(state: TableWorkingState): void; // fija los atoms, sin reset de página ni petición

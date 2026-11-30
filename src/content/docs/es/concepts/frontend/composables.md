@@ -51,7 +51,7 @@ sin tener que conocer la ruta interna.
 | `useTableSearch`              | Query de búsqueda libre más un signal derivado con debounce para refetch.        |
 | `useTableSort`                | `SortingState` compatible con TanStack.                                          |
 | `useTablePagination`          | `{ pageIndex, pageSize }` más accessors `offset` / `limit`.                      |
-| `useTableFilters`             | `ColumnFilter[]` con la forma de Catalyst (consumido por `buildFilterWhere`).    |
+| `useTableFilters`             | `FilterTree` o `null` con la forma de Catalyst (consumido por `buildFilterWhere`). |
 | `useTableSelection`           | `Set<string>` de ids seleccionados; persiste a través de cambios de datos cuando se cablea `getRowId`. |
 | `useTableColumnVisibility`    | `VisibilityState` en memoria. La persistencia se delega a un wrapper aparte.     |
 | `useTableColumnOrder`         | `ColumnOrderState`.                                                              |

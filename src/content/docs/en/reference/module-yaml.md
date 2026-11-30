@@ -94,8 +94,13 @@ Declared in the `widget` block of a property.
 
 Both string-list types are valid only on `type: array` with `arrayOptions.type: varchar`. Any other declaration stops generation and names the property. The procedure for `hint` and the choice between the two list widgets is in [Configure a frontend module](../../guides/frontend/configure-a-frontend-module/).
 
+## List filters
+
+There is no `filterable` or `filter` key. The filter of each list column is derived from the property type: a `date` gets a range, an `enum` a multi-select, a many-to-one a search over the related records, and `json` or `blob` none. The mapping is in [Typed table filters reference](../frontend/typed-table-filters/#from-yaml-type-to-filter-type).
+
 ## Related
 
 - [Property writability](../../concepts/backend/property-writability/) — what `readOnly` and `createOnly` do.
 - [Tenant scope](../../concepts/backend/tenant-scope/) — what `hasTenant` and `traversableInTenantScope` do.
+- [Typed table filters reference](../frontend/typed-table-filters/) — which property type gets which list filter.
 - [Custom fields reference](../custom-fields/) — `hasCustomFields` and its generated surface.
