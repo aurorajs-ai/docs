@@ -68,7 +68,7 @@ Para una tabla que no es dueña de la ruta (lista embebida, gestor, diálogo) so
 
 ## Solución de problemas
 
-- **Un filtro de la URL se descarta siempre.** Su columna no es `filterable`, su operador no está permitido para ella, o usa `or` o un subgrupo, que una tabla solo acepta si `groupOperators` y `maxDepth` de los metadatos lo permiten.
+- **Un filtro de la URL se descarta siempre.** Su columna no es `filterable`, su operador o su valor no encaja con el tipo de filtro de la columna, o supera la gramática que permiten `groupOperators` y `maxDepth` de los metadatos (por defecto: `and`/`or`, profundidad 2). Consulta [Añadir filtros tipados a una lista](../add-typed-filters-to-a-list/).
 - **La tabla no muestra filas o muestra una página equivocada tras un enlace profundo en un módulo con custom fields.** Define `deferredColumnPrefixes` y `deferSearch` en resolver y componente; de lo contrario la primera petición se ejecuta antes de que existan las columnas de custom fields.
 - **Dos tablas de una misma ruta comparten disposición de columnas.** Sus `tableId` son iguales. Dale a cada una su propia variante.
 
@@ -76,4 +76,5 @@ Para una tabla que no es dueña de la ruta (lista embebida, gestor, diálogo) so
 
 - [Concepto: Identidad y estado de trabajo de la data-table](../../../concepts/frontend/data-table-working-state/)
 - [Referencia: Estado de trabajo de la data-table](../../../reference/frontend/data-table-working-state/)
+- [Añadir filtros tipados a una lista](../add-typed-filters-to-a-list/)
 - [Configurar un módulo frontend](../configure-a-frontend-module/)

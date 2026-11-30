@@ -25,6 +25,7 @@ If you are new to Aurora, start with the [tutorials](../tutorials/) instead.
 
 ## Frontend
 
+- **[Add typed filters to a list](./frontend/add-typed-filters-to-a-list/)** — how a column gets its filter from the YAML type, and how to wire a hand-written list.
 - **[Configure a frontend module](./frontend/configure-a-frontend-module/)** — pick the detail shell, choose widgets, lay out the form and regenerate.
 - **[Enable the assistant on a module](./frontend/enable-the-assistant-on-a-module/)** — let the help assistant fill a module's creation form.
 - **[Enable voice in the assistant](./frontend/enable-voice-in-the-assistant/)** — turn on listening modes and choose the ElevenLabs or the local speech profile.

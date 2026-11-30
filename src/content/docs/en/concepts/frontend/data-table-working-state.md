@@ -45,8 +45,9 @@ This parser is a UX layer, not a security boundary: anyone can send arbitrary Gr
 
 - **Column layouts reset once.** Layouts saved under the previous router-URL keys are not read; each user starts from the default layout.
 - **Back does not undo a sort or filter.** History entries are replaced, not pushed.
-- **Filters are flat `and` for now.** The format admits `and`/`or` groups up to depth 2, but a table only accepts what its UI can produce today (one flat `and` group). A tree with `or` or a subgroup is discarded whole.
+- **Filters accept AND/OR groups up to depth 2.** The default grammar admits `and`/`or` groups and one level of subgroups. A table can narrow it with `groupOperators` and `maxDepth`. What a leaf may contain depends on its column's filter type: see [Typed table filters](../typed-table-filters/).
 - **Secondary tables stay in memory.** Embedded lists, many-to-many managers and dialogs have a `tableId` for their column layout but never read or write the URL.
+- **Relation filters wait for a lookup.** A list whose URL filter picks related records looks their ids up before its first fetch, and discards the whole filter if one id no longer exists.
 - **Custom-field columns arrive late.** A list whose URL filter or search touches custom-field columns waits for the field catalog before its first fetch and shows its loading state meanwhile, instead of a wrong page.
 - **`view` is reserved.** The parameter is read and preserved, never applied.
 
@@ -54,5 +55,6 @@ This parser is a UX layer, not a security boundary: anyone can send arbitrary Gr
 
 - [How-to: Wire a hand-written list to the URL working state](../../../guides/frontend/wire-a-list-to-the-url-working-state/) — the practical steps.
 - [Reference: Data table working state](../../../reference/frontend/data-table-working-state/) — parameters, limits, storage keys and API.
+- [Concept: Typed table filters](../typed-table-filters/) — what a filter leaf holds and how relation filters are restored.
 - [Embed mode](../embed-mode/) — why an embedded list keeps its state in memory.
 - [Column pinning (TanStack)](../tanstack-column-pinning/) — what the stored column layout contains.

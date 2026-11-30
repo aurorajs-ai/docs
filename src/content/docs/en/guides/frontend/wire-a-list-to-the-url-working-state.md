@@ -68,7 +68,7 @@ For a table that is not the route owner (an embedded list, a manager, a dialog),
 
 ## Troubleshooting
 
-- **A filter in the URL is always discarded.** Its column is not `filterable`, its operator is not allowed for it, or it uses `or` or a subgroup, which a table accepts only if `groupOperators` and `maxDepth` in the metadata allow it.
+- **A filter in the URL is always discarded.** Its column is not `filterable`, its operator or value does not fit the column's filter type, or it exceeds the grammar that `groupOperators` and `maxDepth` in the metadata allow (default: `and`/`or`, depth 2). See [Add typed filters to a list](../add-typed-filters-to-a-list/).
 - **The table shows no rows or the wrong page after a deep link in a module with custom fields.** Set `deferredColumnPrefixes` and `deferSearch` in both resolver and component; otherwise the first fetch runs before the custom-field columns exist.
 - **Two tables on one route share a column layout.** Their `tableId` values are equal. Give each its own variant.
 
@@ -76,4 +76,5 @@ For a table that is not the route owner (an embedded list, a manager, a dialog),
 
 - [Concept: Data table identity and working state](../../../concepts/frontend/data-table-working-state/)
 - [Reference: Data table working state](../../../reference/frontend/data-table-working-state/)
+- [Add typed filters to a list](../add-typed-filters-to-a-list/)
 - [Configure a frontend module](../configure-a-frontend-module/)

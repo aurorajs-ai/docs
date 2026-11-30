@@ -45,8 +45,9 @@ Este parser es una capa de experiencia de usuario, no una frontera de seguridad:
 
 - **Las disposiciones de columnas se reinician una vez.** Las guardadas bajo las claves anteriores, basadas en la URL del router, no se leen; cada usuario parte de la disposición por defecto.
 - **Atrás no deshace un orden ni un filtro.** Las entradas del historial se reemplazan, no se añaden.
-- **Por ahora los filtros son un `and` plano.** El formato admite grupos `and`/`or` hasta profundidad 2, pero una tabla solo acepta lo que su interfaz puede producir hoy (un único grupo `and` plano). Un árbol con `or` o con subgrupo se descarta entero.
+- **Los filtros admiten grupos AND/OR hasta profundidad 2.** La gramática por defecto admite grupos `and`/`or` y un nivel de subgrupos. Una tabla puede restringirla con `groupOperators` y `maxDepth`. Lo que puede contener una hoja depende del tipo de filtro de su columna: consulta [Filtros tipados de tabla](../typed-table-filters/).
 - **Las tablas secundarias se quedan en memoria.** Las listas embebidas, los gestores muchos-a-muchos y los diálogos tienen un `tableId` para su disposición de columnas, pero nunca leen ni escriben la URL.
+- **Los filtros de relación esperan una consulta.** Una lista cuyo filtro en la URL elige registros relacionados busca sus ids antes de la primera petición y descarta el filtro entero si algún id ya no existe.
 - **Las columnas de custom fields llegan tarde.** Una lista cuyo filtro o búsqueda en la URL toca columnas de custom fields espera al catálogo de campos antes de su primera petición y muestra su estado de carga mientras tanto, en vez de una página equivocada.
 - **`view` está reservado.** El parámetro se lee y se conserva, nunca se aplica.
 
@@ -54,5 +55,6 @@ Este parser es una capa de experiencia de usuario, no una frontera de seguridad:
 
 - [Guía: Conectar una lista escrita a mano al estado de trabajo en la URL](../../../guides/frontend/wire-a-list-to-the-url-working-state/) — los pasos prácticos.
 - [Referencia: Estado de trabajo de la data-table](../../../reference/frontend/data-table-working-state/) — parámetros, límites, claves de almacenamiento y API.
+- [Concepto: Filtros tipados de tabla](../typed-table-filters/) — qué contiene una hoja de filtro y cómo se restauran los filtros de relación.
 - [Embed mode](../embed-mode/) — por qué una lista embebida mantiene su estado en memoria.
 - [Columnas pinned (TanStack)](../tanstack-column-pinning/) — qué contiene la disposición de columnas guardada.

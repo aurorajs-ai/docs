@@ -51,7 +51,7 @@ without ever caring about the internal path.
 | `useTableSearch`              | Free-text search query plus a debounced derived signal for refetch.              |
 | `useTableSort`                | TanStack-compatible `SortingState`.                                              |
 | `useTablePagination`          | `{ pageIndex, pageSize }` plus `offset` / `limit` accessors.                     |
-| `useTableFilters`             | Catalyst-shape `ColumnFilter[]` (consumed by `buildFilterWhere`).                |
+| `useTableFilters`             | Catalyst-shape `FilterTree` or `null` (consumed by `buildFilterWhere`).           |
 | `useTableSelection`           | `Set<string>` of selected ids; persists across data changes when `getRowId` is wired. |
 | `useTableColumnVisibility`    | In-memory `VisibilityState`. Persistence is delegated to a separate wrapper.    |
 | `useTableColumnOrder`         | `ColumnOrderState`.                                                              |
