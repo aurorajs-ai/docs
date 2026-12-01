@@ -10,7 +10,7 @@ Run the frontend and backend of a scaffolded project on a Coolify server that `c
 ## Before you start
 
 - **A project** created with `catalyst new` and `catalyst add identity`, with its first migration generated (`pnpm db:generate --name init`) and committed.
-- **A server**: Ubuntu 22.04, 24.04 or 26.04 LTS with at least 2 CPU, 2 GB RAM and 10 GB free disk, reachable over SSH with an OpenSSH key. SSH must also be reachable from GitHub-hosted runners.
+- **A server**: Ubuntu 22.04, 24.04 or 26.04 LTS with at least 2 CPU, 2 GB RAM and 10 GB free disk, reachable over SSH with an OpenSSH key. SSH must also be reachable from GitHub-hosted runners, unless the server is behind a VPN (see [A server behind a VPN](#a-server-behind-a-vpn)).
 - **A GitHub repository** for the project, the one you declare as `project.repo`.
 - **On your laptop**: `gh` (logged in), `sops`, `age` and the OpenSSH client.
 - **A registry token**: a *classic* personal access token with `read:packages`, exported as `CATALYST_GHCR_TOKEN`. Fine-grained tokens are not accepted by GHCR. The server keeps one `ghcr.io` login for every project on it, so projects that share a server need a token that can read all their packages.
@@ -93,6 +93,32 @@ If `back.domain` and `front.domain` are absent, the public URLs exist only after
 
 In this case leave `OAUTH_SESSION_COOKIE_SECURE` at `false`: a browser drops a `Secure` cookie received over plain HTTP.
 
+### A server behind a VPN
+
+A GitHub-hosted runner cannot reach a server that is only reachable through a VPN. Declare a self-hosted runner for that environment and the deploy step runs on the server itself.
+
+1. **Check the network.** The server needs outbound HTTPS to `github.com`, `api.github.com`, `*.actions.githubusercontent.com`, `results-receiver.actions.githubusercontent.com`, `*.blob.core.windows.net`, `objects.githubusercontent.com`, `objects-origin.githubusercontent.com`, `github-releases.githubusercontent.com`, `github-registry-files.githubusercontent.com`, `release-assets.githubusercontent.com`, `ghcr.io` and `pkg-containers.githubusercontent.com`. It needs no inbound port besides the SSH port you already use. GitHub may change this list: see [GitHub's accessible domains](https://docs.github.com/en/actions/reference/runners/self-hosted-runners).
+2. **Check your GitHub access.** The `gh` you run `provision` with needs admin rights on `project.repo`: GitHub lets only repository administrators manage self-hosted runners.
+3. **Declare the runner** on the environment, beside `source`:
+
+   ```yaml
+   environments:
+     prod:
+       runner: true
+   ```
+
+4. **Provision and regenerate the workflow.**
+
+   ```bash
+   catalyst provision --env prod
+   catalyst pipeline --force      # only if the workflow predates the build and deploy jobs
+   ```
+
+   `provision` installs and registers the runner and sets the repository variable `<ENV>_DEPLOY_RUNNER`. You export no variable for it: the CLI asks `gh` for a one-hour registration token for each server.
+5. **Deploy** with `catalyst deploy --env prod`. The build jobs run on GitHub-hosted runners and the deploy job runs on the server.
+
+To go back to a hosted runner, remove `runner` (or set it to `false`) and run `catalyst provision --env prod` again: the runner is removed from the server and from GitHub, and the variable is deleted.
+
 ### Back up an environment
 
 Declare `deployment.backups.destination` and an environment's `backups` block, export the secrets of the destination type, then:
@@ -110,10 +136,13 @@ catalyst backup list --env prod
 - `catalyst provision --env prod` run a second time reports no changes.
 - `catalyst provision audit --env prod` exits zero.
 - The workflow run on GitHub finishes, and the frontend URL loads and signs in with the first user.
+- With a runner, the repository's *Settings > Actions > Runners* page lists `<project>-<env>`, and the deploy job of the run shows it as its runner.
 
 ## Troubleshooting
 
-- **The workflow cannot connect.** The server's SSH port must be reachable from GitHub-hosted runners. A VPN or address restriction breaks it.
+- **The workflow cannot connect.** Without a runner, the server's SSH port must be reachable from GitHub-hosted runners. If the server is behind a VPN or an address restriction, declare `runner: true`.
+- **The deploy job waits and no runner picks it up.** The runner is offline. Check that the server has outbound HTTPS to the hosts listed above, and run `catalyst provision audit --env prod`, which reports a runner service that is not running.
+- **`provision` fails when it requests the registration token or lists runners.** The `gh` account lacks admin rights on `project.repo`.
 - **A variable changed in `provision` but the application did not change.** An application that was already deployed applies the change at its next deployment: push a change to its folder, or redeploy from the Coolify dashboard.
 - **The backend does not boot after the first deploy.** Check that the mailer settings are present and that `OAUTH_STRATEGY` is `local-provider`. With `none` or unset, every sign-in is refused.
 - **`provision` fails for the registry.** The token must be a classic token with `read:packages`. A later project's token replaces the server's login for every project on it.

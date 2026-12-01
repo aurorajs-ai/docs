@@ -85,7 +85,7 @@ Un recurso se crea solo cuando existe su declaración: la CLI nunca lee los paqu
 
 | Clave | Descripción |
 | --- | --- |
-| `host` | Dirección del servidor. Es también a donde se conecta GitHub. Con `dns.provider` debe ser una dirección IPv4. |
+| `host` | Dirección del servidor. Es también a donde se conecta el trabajo de despliegue. Con `dns.provider` debe ser una dirección IPv4. |
 | `ssh.user` | `root` o un usuario con sudo. |
 | `ssh.private_key` | Ruta a una clave privada OpenSSH. Un archivo PuTTY `.ppk` se rechaza. Una clave con frase de paso debe cargarse antes en `ssh-agent`. |
 | `ssh.port` | Opcional, por defecto `22`. |
@@ -106,8 +106,33 @@ Los nombres de entorno cumplen `^[a-z][a-z0-9-]*$`. `back` y `front` son obligat
 | `back.database` | `{ type: postgresql, name, user }`. Si falta, no se crea base de datos y las variables `DATABASE_*` son tuyas. `type` debe ser `postgresql`. |
 | `back.redis` | `true` crea Redis. Si falta, no hay. |
 | `front.env_configuration` | Configuración de Angular que se compila. Por defecto, el nombre del entorno. |
+| `runner` | Booleano opcional, por defecto `false`. Con `true`, `provision` instala un runner propio de GitHub Actions en el servidor del entorno y el trabajo de despliegue se ejecuta allí. Cualquier otro valor es un error. Consulta [Runner](#runner). |
 | `backups.schedule` | Una expresión de calendario de systemd en hora del servidor, en una línea. Sin el bloque `backups`, el entorno no tiene copias. |
 | `backups.retention_days` | Entero de al menos 1. |
+
+## Runner
+
+```yaml
+environments:
+  prod:
+    runner: true
+```
+
+Con `runner: true`, `catalyst provision` para ese entorno:
+
+- instala la versión oficial de `actions/runner` (una versión que la CLI fija y verifica por suma de comprobación) como servicio de systemd que arranca con el sistema, con su propia cuenta (contraseña bloqueada, sin sudo, fuera del grupo `docker`);
+- lo registra en `project.repo` con el nombre y la etiqueta `<project>-<env>`;
+- fija la variable del repositorio `<ENV>_DEPLOY_RUNNER` a `["self-hosted","<project>-<env>"]`.
+
+Sin él, o con `false`, `provision` detiene y elimina el runner del entorno, lo da de baja en GitHub y borra la variable. La API de runners solo se llama cuando esa variable existe, así que un proyecto que nunca usó un runner no necesita más que permiso de escritura.
+
+| Requisito | Detalle |
+| --- | --- |
+| HTTPS saliente desde el servidor | `github.com`, `api.github.com`, `*.actions.githubusercontent.com`, `results-receiver.actions.githubusercontent.com`, `*.blob.core.windows.net`, `objects.githubusercontent.com`, `objects-origin.githubusercontent.com`, `github-releases.githubusercontent.com`, `github-registry-files.githubusercontent.com`, `release-assets.githubusercontent.com`, `ghcr.io` y `pkg-containers.githubusercontent.com`. Ningún puerto de entrada. |
+| Acceso a GitHub | `gh` con permisos de administrador sobre `project.repo`, al declarar `runner: true` y al retirar uno. |
+| Token de registro | La CLI lo pide a `gh` (válido una hora) para cada servidor. No defines ninguna variable. |
+
+El runner se actualiza solo desde GitHub. `catalyst provision audit` informa de un runner declarado que no está instalado o cuyo servicio no está en marcha, y de un runner no declarado que sigue en el servidor.
 
 ## Destino de las copias de seguridad
 
@@ -150,6 +175,7 @@ Los nombres usan el nombre del entorno en mayúsculas con `-` sustituido por `_`
 | --- | --- |
 | `<ENV>_DEPLOY_SSH_KEY` | Secreto |
 | `<ENV>_DEPLOY_SSH_HOST`, `<ENV>_DEPLOY_SSH_PORT`, `<ENV>_DEPLOY_SSH_KNOWN_HOSTS`, `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT`, `<ENV>_FRONT_ENV_CONFIGURATION` | Variables |
+| `<ENV>_DEPLOY_RUNNER` | Variable, solo con `runner: true`. La lista JSON de etiquetas en las que corren los trabajos de despliegue. Si no existe, se usa `ubuntu-latest`. |
 
 Para rotar la clave de despliegue, borra el secreto `<ENV>_DEPLOY_SSH_KEY` y ejecuta `catalyst provision`: la entrada del servidor se reemplaza y la clave antigua deja de funcionar de inmediato.
 
