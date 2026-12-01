@@ -20,7 +20,7 @@ Two ideas fix both problems:
 
 The `tableId` has the shape `<bc>.<module>.<variant>[.<dataKey>]`, camelCase like the permission names (`iam.tag.list`). The variant tells apart the tables of one module (`list`, `embed`, `viewer`). The optional data key comes from data, never from the URL, and exists for a table whose columns depend on a record: the report viewer is `reporting.report.viewer.<reportId>`, so two reports keep separate column layouts.
 
-The column layout (pinning, visibility, order) is stored per `tableId`. The router URL is not part of the key.
+The column layout (pinning, visibility, order) is stored per `tableId`. The router URL is not part of the key. Where it is stored is a port, `DataTableLayoutStore`: the scaffold keeps it in `localStorage`, and with the `tools` package installed it lives on the server as the account's default view (see [Saved table views](../../backend/table-views/)).
 
 ### Working state in the URL
 

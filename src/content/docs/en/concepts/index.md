@@ -22,6 +22,7 @@ If you want to _do_ something, use the [how-to guides](../guides/). If you need 
 - **[Property writability](./backend/property-writability/)** — how `readOnly` and `createOnly` decide who may write a value across the form, the API contracts and the write pipeline.
 - **[Report engine](./backend/report-engine/)** — how curated aggregation reports run: cubes as a compile-time whitelist and execution by stored report.
 - **[Rules engine](./backend/rules-engine/)** — business rules that administrators author as decision tables over the fields and actions a bounded context declares.
+- **[Saved table views](./backend/table-views/)** — server-side views of a list (personal, shared by tenant, default) and the layout store that keeps column layouts on the account.
 - **[Configurable state machine](./backend/state-machine/)** — a lifecycle whose states and transitions administrators edit without a deploy.
 - **[Tenant scope](./backend/tenant-scope/)** — how a `hasTenant` module keeps each caller inside their tenants, and why relations are denied by default.
 - **[Translated fields through relations](./backend/translated-fields-through-relations/)** — how a module that points at a table-i18n aggregate shows, searches and sorts by its translated fields.

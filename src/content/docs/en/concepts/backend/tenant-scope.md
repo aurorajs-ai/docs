@@ -19,6 +19,8 @@ Every account carries `dTenants`, a denormalized list of the tenant ids it may a
 
 An account with an empty `dTenants` is not "unrestricted". It matches no row.
 
+Beside it, every account carries `dAncestorTenants`: the ancestors (parent up to the root) of its **direct** tenants, deduplicated and without the direct tenants themselves, whatever `hasAddChildTenants` says. It has the same lifecycle as `dTenants`, and a `parentId` cycle ends the walk. It is visibility data only, never a data scope: tenant scoping keeps reading `dTenants`, because using ancestors there would open an account to its parent tenants' data. Today only [saved table views](../table-views/) read it.
+
 ### Reads: `@TenantConstraint`
 
 On every generated read, and on the lookup of every generated update and delete by id, the resolver or controller runs `@TenantConstraint` before the handler. It does two things.
