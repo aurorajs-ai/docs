@@ -22,6 +22,7 @@ Si quieres _hacer_ algo, usa las [guías](../guides/). Si necesitas datos exacto
 - **[Escritura de propiedades](./backend/property-writability/)** — cómo `readOnly` y `createOnly` deciden quién puede escribir un valor en el formulario, los contratos de la API y el pipeline de escritura.
 - **[Motor de informes](./backend/report-engine/)** — cómo se ejecutan los informes de agregación curados: cubos como lista blanca en tiempo de compilación y ejecución por informe almacenado.
 - **[Motor de reglas](./backend/rules-engine/)** — reglas de negocio que los administradores redactan como tablas de decisión sobre los campos y acciones que declara un bounded context.
+- **[Vistas guardadas de tabla](./backend/table-views/)** — vistas de un listado en el servidor (personales, compartidas por tenant, predeterminada) y el almacén de disposición que guarda las columnas en la cuenta.
 - **[Máquina de estados configurable](./backend/state-machine/)** — un ciclo de vida cuyos estados y transiciones editan los administradores sin desplegar.
 - **[Alcance por tenant](./backend/tenant-scope/)** — cómo un módulo `hasTenant` mantiene a cada llamante dentro de sus tenants, y por qué las relaciones se deniegan por defecto.
 - **[Campos traducidos a través de relaciones](./backend/translated-fields-through-relations/)** — cómo un módulo que apunta a un agregado table-i18n muestra, busca y ordena por sus campos traducidos.

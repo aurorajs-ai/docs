@@ -20,7 +20,7 @@ Dos ideas resuelven ambos problemas:
 
 El `tableId` tiene la forma `<bc>.<module>.<variant>[.<dataKey>]`, en camelCase como los nombres de permisos (`iam.tag.list`). La variante distingue las tablas de un mismo módulo (`list`, `embed`, `viewer`). La clave de datos opcional sale de los datos, nunca de la URL, y existe para una tabla cuyas columnas dependen de un registro: el visor de informes es `reporting.report.viewer.<reportId>`, de modo que dos informes conservan disposiciones de columnas separadas.
 
-La disposición de columnas (pinning, visibilidad, orden) se guarda por `tableId`. La URL del router no forma parte de la clave.
+La disposición de columnas (pinning, visibilidad, orden) se guarda por `tableId`. La URL del router no forma parte de la clave. Dónde se guarda es un puerto, `DataTableLayoutStore`: el scaffold la mantiene en `localStorage` y, con el paquete `tools` instalado, vive en el servidor como la vista predeterminada de la cuenta (consulta [Vistas guardadas de tabla](../../backend/table-views/)).
 
 ### Estado de trabajo en la URL
 

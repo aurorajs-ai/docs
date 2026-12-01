@@ -19,6 +19,8 @@ Cada cuenta lleva `dTenants`, una lista desnormalizada de los ids de tenant en l
 
 Una cuenta con `dTenants` vacío no es «sin restricción»: no coincide con ninguna fila.
 
+Junto a él, cada cuenta lleva `dAncestorTenants`: los antecesores (del padre a la raíz) de sus tenants **directos**, sin duplicados y sin los propios tenants directos, con independencia de `hasAddChildTenants`. Tiene el mismo ciclo de vida que `dTenants`, y un ciclo en `parentId` termina el recorrido. Es solo un dato de visibilidad, nunca un alcance de datos: el alcance por tenant sigue leyendo `dTenants`, porque usar los antecesores ahí abriría a la cuenta los datos de sus tenants padre. Hoy solo lo leen las [vistas guardadas de tabla](../table-views/).
+
 ### Lecturas: `@TenantConstraint`
 
 En cada lectura generada, y en la búsqueda de la fila de cada actualización y borrado por id generados, el resolver o controller ejecuta `@TenantConstraint` antes del handler. Hace dos cosas.

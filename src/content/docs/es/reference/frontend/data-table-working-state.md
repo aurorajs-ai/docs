@@ -75,6 +75,18 @@ Los avisos los muestra el componente después de activarse la ruta, nunca el res
 
 Las disposiciones guardadas bajo las claves anteriores, basadas en la URL del router, no se leen.
 
+### Puerto `DataTableLayoutStore`
+
+`au-column-toggle` guarda la disposición a través de este puerto abstracto, no directamente en `localStorage`. El scaffold enlaza `LocalStorageDataTableLayoutStore` (la clave de arriba); el paquete `tools` enlaza un adaptador que guarda la vista predeterminada en el servidor ([Vistas guardadas de tabla](../../../concepts/backend/table-views/)).
+
+| Método | Contrato |
+| --- | --- |
+| `load(tableId)` | `Observable<ColumnLayout \| null>`; puede emitir tarde y el selector aplica la disposición cuando llega |
+| `save(tableId, layout)` | guarda la disposición; un almacén que no puede escribir descarta la escritura |
+| `clear(tableId)` | borra la disposición guardada (la usa `reset()`) |
+
+Ningún método lanza: un almacén que no puede leer responde `null`. El filtro, el orden y la página no pertenecen al puerto: viven en la URL.
+
 ## API
 
 ```ts

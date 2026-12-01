@@ -75,6 +75,18 @@ Notices are shown by the component after the route activates, never by the resol
 
 Column layouts stored under the earlier router-URL keys are not read.
 
+### `DataTableLayoutStore` port
+
+`au-column-toggle` persists the layout through this abstract port, not straight to `localStorage`. The scaffold binds `LocalStorageDataTableLayoutStore` (the key above); the `tools` package binds an adapter that saves the default view on the server ([Saved table views](../../../concepts/backend/table-views/)).
+
+| Method | Contract |
+| --- | --- |
+| `load(tableId)` | `Observable<ColumnLayout \| null>`; may emit late, and the toggle applies the layout when it arrives |
+| `save(tableId, layout)` | stores the layout; a store that cannot write drops the write |
+| `clear(tableId)` | removes the stored layout (used by `reset()`) |
+
+No method throws: a store that cannot read answers `null`. The filter, sort and page do not belong to the port: they live in the URL.
+
 ## API
 
 ```ts
