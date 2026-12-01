@@ -7,7 +7,7 @@ description: Cómo catalyst provision, pipeline, deploy y backup llevan un proye
 
 Llevar un proyecto generado a un servidor significaba servidores montados a mano, workflows copiados y secretos pegados en paneles, nada de ello reproducible. Dos proyectos en un mismo servidor se pisaban la configuración, y nadie podía saber si un servidor seguía coincidiendo con lo que el equipo creía.
 
-Ahora la CLI trata el despliegue como una declaración. `aurora.yaml` establece cómo deben ser el servidor, los entornos y las copias de seguridad. `catalyst provision` hace que el servidor coincida con ella, `catalyst pipeline` escribe los archivos de CI y `catalyst deploy` dispara una publicación. Hoy solo existe el proveedor `coolify`.
+Ahora la CLI trata el despliegue como una declaración. `aurora.yaml` establece cómo deben ser el servidor, los entornos y las copias de seguridad. `catalyst provision` hace que el servidor coincida con ella, `catalyst pipeline` escribe los archivos de CI y `catalyst deploy` dispara una publicación. Hoy solo existe el proveedor `coolify`. Un servidor accesible únicamente a través de una VPN también se puede desplegar: un entorno puede declarar un runner propio que `provision` instala en ese servidor.
 
 ## Cómo funciona
 
@@ -23,15 +23,29 @@ Ahora la CLI trata el despliegue como una declaración. `aurora.yaml` establece 
 
 **La capa de aplicación** crea únicamente lo que `aurora.yaml` declara para cada entorno. La CLI nunca lee los paquetes instalados ni el remoto de Git para decidir: existe una base de datos porque se declara `back.database`, y Redis porque se declara `back.redis: true`. Las variables de ejecución del backend salen de un archivo cifrado del repositorio (`.env.<env>.enc`, SOPS con una clave age) que `provision` descifra en memoria en tu portátil, más las que deriva la propia CLI (el par de claves OAuth y los valores de conexión a la base de datos y a Redis). La aplicación contiene exactamente esa unión: una variable añadida a mano en el panel se elimina en la siguiente ejecución.
 
-**La capa de publicación** se construye en GitHub Actions. El workflow generado construye las imágenes de la mitad que cambió, las sube a GitHub Container Registry como `<image>:<sha>` y se conecta al servidor por SSH para iniciar el despliegue de Coolify de esa aplicación. La imagen del backend se ejecuta bajo PM2. `catalyst deploy` solo sube la rama de origen del entorno a `environments/<env>`, que es el disparador del workflow.
+**La capa de publicación** se construye en GitHub Actions. El workflow generado construye las imágenes de la mitad que cambió, las sube a GitHub Container Registry como `<image>:<sha>` y, en un trabajo aparte, se conecta al servidor por SSH para iniciar el despliegue de Coolify de esa aplicación. La imagen del backend se ejecuta bajo PM2. `catalyst deploy` solo sube la rama de origen del entorno a `environments/<env>`, que es el disparador del workflow.
 
 ### Cómo se permite a CI desplegar
 
 `provision` crea en el servidor una cuenta `catalyst-deploy`: contraseña bloqueada, sin sudo y sin acceso a Docker. Guarda una clave restringida por proyecto y entorno, y cada conexión ejecuta un único comando forzado que acepta exactamente `backend` o `frontend`, inicia el despliegue de esa aplicación y espera el resultado. El token de Coolify que usa vive en el servidor y nunca en GitHub. Dos proyectos en un mismo servidor no colisionan, porque cada entrada se identifica por `<project>.<env>`.
 
+### Trabajos de construcción y trabajos de despliegue
+
+Cada mitad del workflow (backend, frontend) son dos trabajos (*jobs*). El **trabajo de construcción** descarga el código, instala las dependencias, ejecuta las pruebas, construye la imagen y la sube. Siempre se ejecuta en un runner alojado por GitHub (`ubuntu-latest`). El **trabajo de despliegue** depende del de construcción y tiene un único paso: la llamada `ssh` a la cuenta `catalyst-deploy`. No pide ningún permiso sobre el repositorio (`permissions: {}`) y no necesita nada de lo que produjo la construcción, porque Coolify descarga la imagen del registro por su cuenta.
+
+Esta separación permite que el despliegue se ejecute en otro sitio sin mover la construcción. Su `runs-on` lee la variable de GitHub `<ENV>_DEPLOY_RUNNER`: si no existe, el trabajo corre en `ubuntu-latest`; si contiene una lista de etiquetas, corre en el runner que tenga esa etiqueta. Todos los proyectos reciben la misma forma de workflow, con runner propio o sin él.
+
+### Un servidor detrás de una VPN
+
+Un runner alojado por GitHub se conecta al puerto SSH del servidor desde internet, así que no puede alcanzar un servidor accesible solo a través de una VPN. Con `environments.<env>.runner: true`, `catalyst provision` instala en ese servidor un runner propio de GitHub Actions, lo registra en el repositorio con la etiqueta `<project>-<env>` y fija `<ENV>_DEPLOY_RUNNER` con esa etiqueta. El runner consulta a GitHub por HTTPS saliente y no abre ningún puerto de entrada: el servidor solo necesita salida hacia GitHub y el registro de imágenes.
+
+Allí se ejecuta únicamente el trabajo de despliegue, y es deliberado. La descarga del código, `pnpm install` (código de terceros con scripts de instalación), las pruebas y la construcción de imágenes se quedan en runners alojados, de modo que el servidor de producción nunca ejecuta código que la CLI no haya escrito. El runner ejecuta un solo paso, la misma llamada `ssh` con la misma clave de despliegue y el mismo comando forzado que en un runner alojado, así que no gana ningún privilegio sobre Coolify. Su cuenta es una por proyecto y entorno, con contraseña bloqueada, sin sudo y fuera del grupo `docker` (controlar el demonio de Docker equivale a ser root), y no puede leer los archivos de Coolify ni las variables de las aplicaciones.
+
+Si vuelves a poner `runner` en `false` y ejecutas `provision`, se elimina el runner del servidor, se da de baja en GitHub y se borra la variable: el trabajo de despliegue vuelve a `ubuntu-latest`. El runner se actualiza solo desde GitHub, así que la versión que fija la CLI es únicamente la de instalación.
+
 ### Idempotente y auditable
 
-Ejecutar `provision` de nuevo sobre una declaración sin cambios no informa de ningún cambio. `catalyst provision audit` compara el servidor con las declaraciones y no cambia nada: informa de la deriva (una regla de cortafuegos añadida a mano, un temporizador editado, una clave de más), sondea los puertos desde fuera y termina con código distinto de cero cuando el servidor se desvió. El siguiente `provision` elimina la deriva.
+Ejecutar `provision` de nuevo sobre una declaración sin cambios no informa de ningún cambio. `catalyst provision audit` compara el servidor con las declaraciones y no cambia nada: informa de la deriva (una regla de cortafuegos añadida a mano, un temporizador editado, una clave de más, un runner declarado cuyo servicio no está en marcha), sondea los puertos desde fuera y termina con código distinto de cero cuando el servidor se desvió. El siguiente `provision` elimina la deriva.
 
 ### Copias de seguridad
 
@@ -42,10 +56,13 @@ Un entorno puede declarar copias de seguridad programadas, fuera del servidor, d
 - Despliegas en un servidor que controlas un proyecto creado con `catalyst new`.
 - Quieres un segundo entorno, o un segundo proyecto en el mismo servidor.
 - Necesitas saber si un servidor sigue coincidiendo con lo que declaró el equipo.
+- El servidor solo es accesible a través de una VPN.
 
 ## Compromisos y límites
 
-- GitHub debe alcanzar el servidor por SSH, porque el workflow se ejecuta en un runner alojado por GitHub. Restringir SSH a una VPN o a direcciones fijas rompe los despliegues.
+- Sin `runner: true`, el trabajo de despliegue corre en un runner alojado por GitHub, así que GitHub debe alcanzar el servidor por SSH desde internet.
+- El runner está registrado en el repositorio, por lo que un workflow de cualquier rama puede apuntar a su etiqueta: quien tenga permiso de escritura en el repositorio puede ejecutar un trabajo dentro de la VPN. La protección de ramas sobre `environments/**` controla quién despliega, no quién llega al runner. Da permiso de escritura solo a quien le darías una shell en el servidor.
+- La propia guía de GitHub advierte de que un runner propio puede quedar comprometido de forma persistente por código no confiable de un workflow. Por eso solo ejecuta el paso de despliegue.
 - Coolify escribe las variables descifradas en claro en sus propios archivos del servidor en cada despliegue, legibles solo por root y Coolify, y `docker inspect` las muestra.
 - Sin un dominio declarado, Coolify genera una dirección `http://` que se sirve solo por HTTP. Usa un dominio declarado para tener HTTPS.
 - Un cambio en una aplicación ya desplegada se aplica en su siguiente despliegue: `provision` nunca despliega.

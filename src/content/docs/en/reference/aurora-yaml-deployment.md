@@ -85,7 +85,7 @@ A resource is created only when its declaration exists: the CLI never reads the 
 
 | Key | Description |
 | --- | --- |
-| `host` | Server address. It is also where GitHub connects. With `dns.provider` it must be an IPv4 address. |
+| `host` | Server address. It is also where the deploy job connects. With `dns.provider` it must be an IPv4 address. |
 | `ssh.user` | `root` or a user with sudo. |
 | `ssh.private_key` | Path to an OpenSSH private key. A PuTTY `.ppk` file is rejected. A key with a passphrase must be loaded into `ssh-agent` first. |
 | `ssh.port` | Optional, default `22`. |
@@ -106,8 +106,33 @@ Environment names match `^[a-z][a-z0-9-]*$`. `back` and `front` are both require
 | `back.database` | `{ type: postgresql, name, user }`. Absent means no database is created, and `DATABASE_*` variables are yours. `type` must be `postgresql`. |
 | `back.redis` | `true` creates Redis. Absent means none. |
 | `front.env_configuration` | Angular configuration to build. Default is the environment name. |
+| `runner` | Optional boolean, default `false`. `true` makes `provision` install a self-hosted GitHub Actions runner on the environment's server, and the deploy job runs there. Any other value is an error. See [Runner](#runner). |
 | `backups.schedule` | A systemd calendar expression in server time, on one line. Without the `backups` block the environment has no backups. |
 | `backups.retention_days` | Integer of at least 1. |
+
+## Runner
+
+```yaml
+environments:
+  prod:
+    runner: true
+```
+
+With `runner: true`, `catalyst provision` for that environment:
+
+- installs the official `actions/runner` release (a version the CLI pins and verifies by checksum) as a systemd service that starts at boot, under its own account (locked password, no sudo, not in the `docker` group);
+- registers it on `project.repo` with the name and label `<project>-<env>`;
+- sets the repository variable `<ENV>_DEPLOY_RUNNER` to `["self-hosted","<project>-<env>"]`.
+
+Without it, or with `false`, `provision` stops and removes the environment's runner, deregisters it from GitHub and deletes the variable. The runner API is called only when that variable exists, so a project that never used a runner needs no more than write access.
+
+| Requirement | Detail |
+| --- | --- |
+| Outbound HTTPS from the server | `github.com`, `api.github.com`, `*.actions.githubusercontent.com`, `results-receiver.actions.githubusercontent.com`, `*.blob.core.windows.net`, `objects.githubusercontent.com`, `objects-origin.githubusercontent.com`, `github-releases.githubusercontent.com`, `github-registry-files.githubusercontent.com`, `release-assets.githubusercontent.com`, `ghcr.io` and `pkg-containers.githubusercontent.com`. No inbound port. |
+| GitHub access | `gh` with admin rights on `project.repo`, when declaring `runner: true` and when removing one. |
+| Registration token | Requested by the CLI from `gh` (valid one hour) for each server. You set no variable. |
+
+The runner updates itself from GitHub. `catalyst provision audit` reports a declared runner that is not installed or whose service is not running, and an undeclared runner still on the server.
 
 ## Backup destination
 
@@ -150,6 +175,7 @@ Names use the upper-case environment name with `-` replaced by `_` (the environm
 | --- | --- |
 | `<ENV>_DEPLOY_SSH_KEY` | Secret |
 | `<ENV>_DEPLOY_SSH_HOST`, `<ENV>_DEPLOY_SSH_PORT`, `<ENV>_DEPLOY_SSH_KNOWN_HOSTS`, `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT`, `<ENV>_FRONT_ENV_CONFIGURATION` | Variables |
+| `<ENV>_DEPLOY_RUNNER` | Variable, only with `runner: true`. The JSON list of labels the deploy jobs run on. Absent means `ubuntu-latest`. |
 
 To rotate the deploy key, delete the secret `<ENV>_DEPLOY_SSH_KEY` and run `catalyst provision`: the server's entry is replaced and the old key stops working at once.
 
