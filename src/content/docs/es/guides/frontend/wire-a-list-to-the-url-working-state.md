@@ -56,6 +56,20 @@ Conseguir que una lista escrita a mano, dueña de su ruta, guarde su estado de t
 
 6. **Gestiona las columnas de custom fields, si el módulo las tiene.** Pasa `deferredColumnPrefixes` y `deferSearch: true` a `buildWorkingStateMetadata` en el resolver y en el componente, dale a `useUrlWorkingState` un `deferredMetadata` que devuelva los metadatos con las columnas tardías (o `undefined` mientras cargan) y muestra el estado de carga mientras `urlState.pending()` sea true.
 
+7. **Muestra el gestor de vistas guardadas, si la aplicación tiene `tools`.** Dale al selector de columnas una referencia de plantilla y monta el gestor junto a la búsqueda, solo en modo standalone:
+
+   ```html
+   <au-column-toggle #columnToggle [table]="paginated.table" [columns]="columns" [tableId]="tableId" />
+   <au-data-table-views
+     [tableId]="tableId"
+     [workingState]="urlState"
+     [columnToggle]="columnToggle"
+     [columns]="filterableColumns()"
+   />
+   ```
+
+   Enlaza el estado de carga de la tabla con `paginated.loading() || urlState.pending()`: una sesión nueva espera a la vista activa antes de su primera petición. Sin almacén de vistas, el gestor no pinta nada.
+
 Para una tabla que no es dueña de la ruta (lista embebida, gestor, diálogo) solo aplican los pasos 1 y 2; si llama a `useUrlWorkingState`, usa `enabled: () => false`.
 
 ## Comprueba que funciona
@@ -64,7 +78,8 @@ Para una tabla que no es dueña de la ruta (lista embebida, gestor, diálogo) so
 2. Recarga la página: vuelven el mismo estado y las mismas filas, con una única primera petición.
 3. Sal de la lista y vuelve a entrar desde el menú lateral: se restaura el último estado.
 4. Abre la lista con `?filter=!!!`: el filtro se descarta, aparece un aviso y la URL se reescribe sin él.
-5. En el almacenamiento local del navegador, la disposición de columnas está bajo `au-data-table-state:<tableId>`.
+5. En el almacenamiento de sesión del navegador, la disposición de columnas está bajo `au-data-table-state:<tableId>`; no se escribe nada en el almacenamiento local.
+6. Con `tools` instalado, elige una vista guardada: la URL añade `view=<id>` junto a su filtro y su orden, y la búsqueda y la página se conservan.
 
 ## Solución de problemas
 
@@ -75,6 +90,7 @@ Para una tabla que no es dueña de la ruta (lista embebida, gestor, diálogo) so
 ## Relacionado
 
 - [Concepto: Identidad y estado de trabajo de la data-table](../../../concepts/frontend/data-table-working-state/)
+- [Concepto: Gestor de vistas guardadas](../../../concepts/frontend/table-views-manager/)
 - [Referencia: Estado de trabajo de la data-table](../../../reference/frontend/data-table-working-state/)
 - [Añadir filtros tipados a una lista](../add-typed-filters-to-a-list/)
 - [Configurar un módulo frontend](../configure-a-frontend-module/)

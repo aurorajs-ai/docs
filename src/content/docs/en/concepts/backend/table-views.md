@@ -1,6 +1,6 @@
 ---
 title: Saved table views
-description: How the tools bounded context stores the views of a list on the server — personal, shared by tenant and the automatic default — who sees them, who edits them, and how the column layout follows the account.
+description: How the tools bounded context stores the views of a list on the server — personal, shared by tenant and the account's active-view pointer — who sees them and who edits them.
 ---
 
 ## Why this exists
@@ -13,7 +13,7 @@ The table-view capability of the `tools` bounded context is the server side of t
 
 ### What a view holds
 
-A `ToolsTableView` row has a `tableId`, a `name`, an owner account, an `isShared` flag, a tenant (only when shared), an `isDefault` flag and a `state`. The state has exactly three optional keys, in the same form the URL uses:
+A `ToolsTableView` row has a `tableId`, a `name`, an owner account, an `isShared` flag, a tenant (only when shared), an `isDefault` flag, an `activeViewId` and a `state`. The state has exactly three optional keys, in the same form the URL uses:
 
 | Key | Holds |
 | --- | --- |
@@ -42,11 +42,13 @@ Sharing needs the global permission `tools.tableView.share`, seeded with no role
 
 Only the owner edits or deletes a view. An account with `iam.sudo` also edits and deletes the **shared** views of other accounts, limited to `name` and `state`, and never their personal views, which stay invisible to it. The owner of a row is always the account of the token: no payload carries an owner.
 
-### The default view and the column layout
+### The default row and the active view
 
-Each account has at most one automatic **default** personal view per `tableId`. It stores only columns, and it is the server home of the column layout. Its id is derived from the account and the `tableId`, and it is written with an upsert, so two concurrent saves converge on one row.
+Each account has at most one automatic **default** row per `tableId`. It is not a view the user sees: it holds only `activeViewId`, the id of the view the account last chose for that list, so a new session starts from it and the choice follows the account across browsers. Its `state` stays empty. Its id is derived from the account and the `tableId`, and it is written with an upsert, so two concurrent writes converge on one row.
 
-The column toggle does not write to `localStorage` directly. It goes through the `DataTableLayoutStore` port, which has three operations: `load`, `save` and `clear`. The scaffold binds an adapter that keeps the layout in `localStorage` (key `au-data-table-state:<tableId>`). When the `tools` package is installed, it binds an adapter that loads the default view, debounces saves by 500 ms and sends them to the server, so the layout follows the account across browsers. A failed save shows no blocking message and is retried on the next change.
+`activeViewId` is a plain id with no foreign key on purpose. A view can stop being visible without being deleted (its owner unshares it, for example), and a foreign key would cover only deletion. The client resolves the pointer against the views the account can see and falls back to «Vista predeterminada» when it is not among them (see [Saved views manager](../../frontend/table-views-manager/)). `null` means «Vista predeterminada», the list's own declared columns, which is never stored.
+
+Column changes made by hand (visibility, order, pinning) do not reach the server: they last for the browser tab session. Only the active view travels.
 
 ### Operations
 
@@ -56,9 +58,9 @@ The column toggle does not write to `localStorage` directly. It goes through the
 | `toolsCreateOwnTableView` | create a personal or shared view |
 | `toolsUpdateOwnTableView` | change name, state or sharing |
 | `toolsDeleteOwnTableView(id)` | delete a view |
-| `toolsSaveDefaultColumnsTableView` | create or replace the default view's columns |
+| `toolsSetActiveTableView(payload)` | record the account's active view of a list (`tableId`, `viewId` or `null`) in its default row |
 
-These are the only writes. The generated admin screen of the module is read-only, so an administrator cannot bypass the ownership rules.
+These are the only writes. `set-active` only ever touches the caller's own default row and needs the read permission of the list; it does not check that `viewId` is visible, because the pointer never grants access to another view. The generated admin screen of the module is read-only, so an administrator cannot bypass the ownership rules.
 
 ### Deleting an account
 
@@ -66,20 +68,20 @@ When an account is deleted, its personal views, default included, are deleted, a
 
 ## When it applies
 
-- A user wants the same columns in every browser, or a list view a colleague can open.
+- A user wants the same filter, sort and columns in every browser, or a list view a colleague can open.
 - You wonder why a shared view does not appear for an account: check its direct tenants, `dAncestorTenants` and the read permission of the list.
-- You bind your own storage for column layouts by implementing `DataTableLayoutStore`.
 
 ## Trade-offs and limits
 
-- **Column layouts in `localStorage` are not migrated.** With `tools` installed, each user starts from the default layout.
+- **Old default rows keep an unused `state.columns`.** The server column path was removed; nothing reads that key and no cleanup runs. Column layouts in `localStorage` are abandoned too.
 - **Ancestors refresh at token issuance.** Re-parenting a tenant changes which shared views an account sees at its next sign-in, never which data it reads.
 - **Orphan rows are possible.** The deletion listener is not transactional. If it fails after the account is gone, the personal views stay invisible and the error is logged.
 - **A hub does not clean views.** A satellite never receives the deletion event of a hub account.
-- **The layout arrives after the first render.** The toggle applies the server layout when it arrives, so a flash is possible.
+- **A colleague's deletion changes your next entry.** If your active view is a shared view that its owner deletes or unshares, the next time you open the list its filter and sort are cleared, with a notice. Your session's columns are kept.
 
 ## Related
 
 - [Data table working state](../../frontend/data-table-working-state/) — the `tableId`, the URL form of the state and the parser.
 - [Tenant scope](../tenant-scope/) — `dTenants` as the data scope and `dAncestorTenants` as visibility only.
-- [Data table working state reference](../../../reference/frontend/data-table-working-state/) — the layout store port and storage keys.
+- [Saved views manager](../../frontend/table-views-manager/) — the selector, the dialogs and how a view is applied.
+- [Data table working state reference](../../../reference/frontend/data-table-working-state/) — the stores' ports and storage keys.

@@ -22,7 +22,7 @@ If you want to _do_ something, use the [how-to guides](../guides/). If you need 
 - **[Property writability](./backend/property-writability/)** — how `readOnly` and `createOnly` decide who may write a value across the form, the API contracts and the write pipeline.
 - **[Report engine](./backend/report-engine/)** — how curated aggregation reports run: cubes as a compile-time whitelist and execution by stored report.
 - **[Rules engine](./backend/rules-engine/)** — business rules that administrators author as decision tables over the fields and actions a bounded context declares.
-- **[Saved table views](./backend/table-views/)** — server-side views of a list (personal, shared by tenant, default) and the layout store that keeps column layouts on the account.
+- **[Saved table views](./backend/table-views/)** — server-side views of a list (personal, shared by tenant) and the default row that keeps the account's active view.
 - **[Configurable state machine](./backend/state-machine/)** — a lifecycle whose states and transitions administrators edit without a deploy.
 - **[Tenant scope](./backend/tenant-scope/)** — how a `hasTenant` module keeps each caller inside their tenants, and why relations are denied by default.
 - **[Translated fields through relations](./backend/translated-fields-through-relations/)** — how a module that points at a table-i18n aggregate shows, searches and sorts by its translated fields.
@@ -34,6 +34,7 @@ If you want to _do_ something, use the [how-to guides](../guides/). If you need 
 - **[Composables: atoms and presets](./frontend/composables/)** — why brain logic splits into single-responsibility atoms and opinionated presets wired to TanStack Table.
 - **[Composition vs inheritance](./frontend/composition-over-inheritance/)** — why the brain layer extends horizontally by composing functions instead of through class hierarchies.
 - **[Data table identity and working state](./frontend/data-table-working-state/)** — why a table has a stable `tableId`, and how a list keeps its search, sort, page and filters in a validated URL.
+- **[Saved views manager](./frontend/table-views-manager/)** — the selector beside the search of every list: saving, sharing and choosing a view, and why the working state is session-scoped.
 - **[Typed table filters](./frontend/typed-table-filters/)** — why a list column filters by its data type, how AND/OR groups and relation filters work, and how a saved relation filter is restored.
 - **[Detail mode](./frontend/detail-mode/)** — how `front.detailMode` chooses between a routed detail page and a list-with-modal CRUD.
 - **[Embed mode](./frontend/embed-mode/)** — how `front.embedSupport` opts a child module into being embedded inside its parent's detail view.

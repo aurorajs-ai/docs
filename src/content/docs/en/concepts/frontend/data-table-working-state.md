@@ -20,13 +20,15 @@ Two ideas fix both problems:
 
 The `tableId` has the shape `<bc>.<module>.<variant>[.<dataKey>]`, camelCase like the permission names (`iam.tag.list`). The variant tells apart the tables of one module (`list`, `embed`, `viewer`). The optional data key comes from data, never from the URL, and exists for a table whose columns depend on a record: the report viewer is `reporting.report.viewer.<reportId>`, so two reports keep separate column layouts.
 
-The column layout (pinning, visibility, order) is stored per `tableId`. The router URL is not part of the key. Where it is stored is a port, `DataTableLayoutStore`: the scaffold keeps it in `localStorage`, and with the `tools` package installed it lives on the server as the account's default view (see [Saved table views](../../backend/table-views/)).
+The column layout (pinning, visibility, order) is stored per `tableId`. The router URL is not part of the key. Where it is stored is a port, `DataTableLayoutStore`, and its only adapter keeps it in `sessionStorage`: the layout lasts for the browser tab session and never reaches the server. Only the active view of a list crosses sessions (see [Saved views manager](../table-views-manager/)).
 
 ### Working state in the URL
 
 Only the list that **owns its route** binds its state to the URL. Its resolver parses the query string once, fetches the first page with that state, and the component starts with its signals already hydrated, so there is no page-0 flash followed by a second fetch. From then on the component rewrites the query string whenever the state changes. Writes replace the history entry, so Back leaves the list instead of stepping through every sort click.
 
-When the user enters the list with no working-state parameters (from the sidebar, for example), a per-table copy in `localStorage` restores the last state. That copy is stored in its URL form and goes through the same parser as the URL.
+When the user enters the list with no working-state parameters (from the sidebar, for example), a per-table copy in `sessionStorage` restores the last state of this browser tab session. That copy is stored in its URL form and goes through the same parser as the URL.
+
+A new session has no copy, so a forgotten search never comes back days later. An application with the `tools` package then starts the list from the account's active view: its filter and sort, and its columns. Without an active view it starts from the defaults and the declared columns. Any working-state parameter in the URL, such as a shared link, wins over both.
 
 ### The parser is an allow-list
 
@@ -43,13 +45,14 @@ This parser is a UX layer, not a security boundary: anyone can send arbitrary Gr
 
 ## Trade-offs and limits
 
-- **Column layouts reset once.** Layouts saved under the previous router-URL keys are not read; each user starts from the default layout.
+- **Column layouts reset.** Layouts saved under the previous router-URL keys, or in `localStorage`, are not read; each user starts from the active view or the declared columns.
+- **State is per tab.** Opening a list in a new tab starts from the active view, not from the search of another tab.
 - **Back does not undo a sort or filter.** History entries are replaced, not pushed.
 - **Filters accept AND/OR groups up to depth 2.** The default grammar admits `and`/`or` groups and one level of subgroups. A table can narrow it with `groupOperators` and `maxDepth`. What a leaf may contain depends on its column's filter type: see [Typed table filters](../typed-table-filters/).
 - **Secondary tables stay in memory.** Embedded lists, many-to-many managers and dialogs have a `tableId` for their column layout but never read or write the URL.
 - **Relation filters wait for a lookup.** A list whose URL filter picks related records looks their ids up before its first fetch, and discards the whole filter if one id no longer exists.
 - **Custom-field columns arrive late.** A list whose URL filter or search touches custom-field columns waits for the field catalog before its first fetch and shows its loading state meanwhile, instead of a wrong page.
-- **`view` is reserved.** The parameter is read and preserved, never applied.
+- **`view` names the active view.** It is owned only when the application has a views store; without one it is accepted and ignored. On its own it never applies a state: the filter and sort come from their own params.
 
 ## Related
 
@@ -57,4 +60,5 @@ This parser is a UX layer, not a security boundary: anyone can send arbitrary Gr
 - [Reference: Data table working state](../../../reference/frontend/data-table-working-state/) — parameters, limits, storage keys and API.
 - [Concept: Typed table filters](../typed-table-filters/) — what a filter leaf holds and how relation filters are restored.
 - [Embed mode](../embed-mode/) — why an embedded list keeps its state in memory.
+- [Concept: Saved views manager](../table-views-manager/) — the selector beside the search, and how a view is applied.
 - [Column pinning (TanStack)](../tanstack-column-pinning/) — what the stored column layout contains.

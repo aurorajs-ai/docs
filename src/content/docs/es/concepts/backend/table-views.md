@@ -1,6 +1,6 @@
 ---
 title: Vistas guardadas de tabla
-description: Cómo el bounded context tools guarda en el servidor las vistas de un listado (personales, compartidas por tenant y la predeterminada automática), quién las ve, quién las edita y cómo la disposición de columnas acompaña a la cuenta.
+description: Cómo el bounded context tools guarda en el servidor las vistas de un listado (personales, compartidas por tenant y el puntero a la vista activa de la cuenta), quién las ve y quién las edita.
 ---
 
 ## Por qué existe
@@ -13,7 +13,7 @@ La capacidad table-view del bounded context `tools` es la parte de servidor de e
 
 ### Qué contiene una vista
 
-Una fila `ToolsTableView` tiene un `tableId`, un `name`, una cuenta propietaria, un indicador `isShared`, un tenant (solo si es compartida), un indicador `isDefault` y un `state`. El estado tiene exactamente tres claves opcionales, con la misma forma que usa la URL:
+Una fila `ToolsTableView` tiene un `tableId`, un `name`, una cuenta propietaria, un indicador `isShared`, un tenant (solo si es compartida), un indicador `isDefault`, un `activeViewId` y un `state`. El estado tiene exactamente tres claves opcionales, con la misma forma que usa la URL:
 
 | Clave | Contiene |
 | --- | --- |
@@ -42,11 +42,13 @@ Compartir requiere el permiso global `tools.tableView.share`, sembrado sin rol c
 
 Solo el propietario edita o elimina una vista. Una cuenta con `iam.sudo` también edita y elimina las vistas **compartidas** de otras cuentas, limitado a `name` y `state`, y nunca sus vistas personales, que siguen invisibles para ella. El propietario de una fila es siempre la cuenta del token: ningún payload lleva un propietario.
 
-### La vista predeterminada y la disposición de columnas
+### La fila predeterminada y la vista activa
 
-Cada cuenta tiene como máximo una vista personal **predeterminada** automática por `tableId`. Guarda solo columnas y es el lugar en el servidor de la disposición de columnas. Su id se deriva de la cuenta y del `tableId`, y se escribe con un upsert, de modo que dos guardados simultáneos convergen en una sola fila.
+Cada cuenta tiene como máximo una fila **predeterminada** automática por `tableId`. No es una vista que el usuario vea: guarda solo `activeViewId`, el id de la vista que la cuenta eligió por última vez en ese listado, de modo que una sesión nueva parte de ella y la elección acompaña a la cuenta entre navegadores. Su `state` queda vacío. Su id se deriva de la cuenta y del `tableId`, y se escribe con un upsert, de modo que dos escrituras simultáneas convergen en una sola fila.
 
-El selector de columnas no escribe directamente en `localStorage`. Pasa por el puerto `DataTableLayoutStore`, con tres operaciones: `load`, `save` y `clear`. El scaffold enlaza un adaptador que guarda la disposición en `localStorage` (clave `au-data-table-state:<tableId>`). Con el paquete `tools` instalado, se enlaza un adaptador que carga la vista predeterminada, agrupa los guardados con una espera de 500 ms y los envía al servidor, de modo que la disposición acompaña a la cuenta entre navegadores. Un guardado fallido no muestra ningún mensaje bloqueante y se reintenta en el siguiente cambio.
+`activeViewId` es un id simple, sin clave foránea, a propósito. Una vista puede dejar de ser visible sin haberse eliminado (su propietario deja de compartirla, por ejemplo), y una clave foránea cubriría solo el borrado. El cliente resuelve el puntero contra las vistas que la cuenta puede ver y vuelve a «Vista predeterminada» cuando no está entre ellas (consulta [Gestor de vistas guardadas](../../frontend/table-views-manager/)). `null` significa «Vista predeterminada», las columnas declaradas del propio listado, que nunca se guarda.
+
+Los cambios de columnas hechos a mano (visibilidad, orden, pinning) no llegan al servidor: duran lo que la sesión de la pestaña del navegador. Solo viaja la vista activa.
 
 ### Operaciones
 
@@ -56,9 +58,9 @@ El selector de columnas no escribe directamente en `localStorage`. Pasa por el p
 | `toolsCreateOwnTableView` | crear una vista personal o compartida |
 | `toolsUpdateOwnTableView` | cambiar nombre, estado o si se comparte |
 | `toolsDeleteOwnTableView(id)` | eliminar una vista |
-| `toolsSaveDefaultColumnsTableView` | crear o reemplazar las columnas de la vista predeterminada |
+| `toolsSetActiveTableView(payload)` | registrar en su fila predeterminada la vista activa de la cuenta en un listado (`tableId`, `viewId` o `null`) |
 
-Son las únicas escrituras. La pantalla de administración generada del módulo es de solo lectura, así que un administrador no puede saltarse las reglas de propiedad.
+Son las únicas escrituras. `set-active` solo toca la fila predeterminada de quien llama y exige el permiso de lectura del listado; no comprueba que `viewId` sea visible, porque el puntero nunca da acceso a la vista de otra cuenta. La pantalla de administración generada del módulo es de solo lectura, así que un administrador no puede saltarse las reglas de propiedad.
 
 ### Eliminar una cuenta
 
@@ -66,20 +68,20 @@ Al eliminar una cuenta se eliminan sus vistas personales, la predeterminada incl
 
 ## Cuándo aplica
 
-- Un usuario quiere las mismas columnas en todos sus navegadores, o una vista de listado que un compañero pueda abrir.
+- Un usuario quiere el mismo filtro, orden y columnas en todos sus navegadores, o una vista de listado que un compañero pueda abrir.
 - Te preguntas por qué una vista compartida no aparece para una cuenta: revisa sus tenants directos, `dAncestorTenants` y el permiso de lectura del listado.
-- Enlazas tu propio almacenamiento de disposiciones de columnas implementando `DataTableLayoutStore`.
 
 ## Compromisos y límites
 
-- **Las disposiciones de `localStorage` no se migran.** Con `tools` instalado, cada usuario parte de la disposición por defecto.
+- **Las filas predeterminadas antiguas conservan un `state.columns` sin uso.** Se eliminó la vía de columnas en el servidor; nada lee esa clave y no se ejecuta ninguna limpieza. Las disposiciones de `localStorage` también se abandonan.
 - **Los antecesores se refrescan al emitir el token.** Reasignar el padre de un tenant cambia qué vistas compartidas ve una cuenta en su siguiente inicio de sesión, nunca qué datos lee.
 - **Pueden quedar filas huérfanas.** El listener de borrado no es transaccional. Si falla cuando la cuenta ya no existe, las vistas personales quedan invisibles y el error se registra.
 - **Un hub no limpia vistas.** Un satélite nunca recibe el evento de borrado de una cuenta del hub.
-- **La disposición llega después del primer render.** El selector aplica la del servidor cuando llega, así que puede verse un parpadeo.
+- **El borrado de un compañero cambia tu próxima entrada.** Si tu vista activa es una vista compartida que su propietario elimina o deja de compartir, la próxima vez que abras el listado se limpian su filtro y su orden, con un aviso. Las columnas de tu sesión se conservan.
 
 ## Relacionado
 
 - [Estado de trabajo de las tablas](../../frontend/data-table-working-state/): el `tableId`, la forma del estado en la URL y el parser.
 - [Alcance por tenant](../tenant-scope/): `dTenants` como alcance de datos y `dAncestorTenants` solo como visibilidad.
-- [Referencia del estado de trabajo de las tablas](../../../reference/frontend/data-table-working-state/): el puerto del almacén de disposición y las claves de almacenamiento.
+- [Gestor de vistas guardadas](../../frontend/table-views-manager/): el selector, los diálogos y cómo se aplica una vista.
+- [Referencia del estado de trabajo de las tablas](../../../reference/frontend/data-table-working-state/): los puertos de los almacenes y las claves de almacenamiento.
