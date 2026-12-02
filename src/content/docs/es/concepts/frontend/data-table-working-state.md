@@ -20,13 +20,15 @@ Dos ideas resuelven ambos problemas:
 
 El `tableId` tiene la forma `<bc>.<module>.<variant>[.<dataKey>]`, en camelCase como los nombres de permisos (`iam.tag.list`). La variante distingue las tablas de un mismo módulo (`list`, `embed`, `viewer`). La clave de datos opcional sale de los datos, nunca de la URL, y existe para una tabla cuyas columnas dependen de un registro: el visor de informes es `reporting.report.viewer.<reportId>`, de modo que dos informes conservan disposiciones de columnas separadas.
 
-La disposición de columnas (pinning, visibilidad, orden) se guarda por `tableId`. La URL del router no forma parte de la clave. Dónde se guarda es un puerto, `DataTableLayoutStore`: el scaffold la mantiene en `localStorage` y, con el paquete `tools` instalado, vive en el servidor como la vista predeterminada de la cuenta (consulta [Vistas guardadas de tabla](../../backend/table-views/)).
+La disposición de columnas (pinning, visibilidad, orden) se guarda por `tableId`. La URL del router no forma parte de la clave. Dónde se guarda es un puerto, `DataTableLayoutStore`, y su único adaptador la mantiene en `sessionStorage`: la disposición dura lo que la sesión de la pestaña del navegador y nunca llega al servidor. Solo la vista activa de una lista cruza sesiones (consulta [Gestor de vistas guardadas](../table-views-manager/)).
 
 ### Estado de trabajo en la URL
 
 Solo la lista que **posee su ruta** enlaza su estado con la URL. Su resolver parsea el query string una vez, pide la primera página con ese estado y el componente arranca con sus signals ya hidratados: no hay un parpadeo de página 0 seguido de una segunda petición. A partir de ahí el componente reescribe el query string cada vez que el estado cambia. Las escrituras reemplazan la entrada del historial, así que Atrás sale de la lista en lugar de recorrer cada clic de orden.
 
-Cuando el usuario entra en la lista sin parámetros de estado (desde el menú lateral, por ejemplo), una copia por tabla en `localStorage` restaura el último estado. Esa copia se guarda en su forma de URL y pasa por el mismo parser que la URL.
+Cuando el usuario entra en la lista sin parámetros de estado (desde el menú lateral, por ejemplo), una copia por tabla en `sessionStorage` restaura el último estado de la sesión de esta pestaña. Esa copia se guarda en su forma de URL y pasa por el mismo parser que la URL.
+
+Una sesión nueva no tiene copia, así que una búsqueda olvidada nunca reaparece días después. Una aplicación con el paquete `tools` arranca entonces la lista desde la vista activa de la cuenta: su filtro y su orden, y sus columnas. Sin vista activa arranca desde los valores por defecto y las columnas declaradas. Cualquier parámetro de estado en la URL, como un enlace compartido, gana a ambos.
 
 ### El parser es una lista de permitidos
 
@@ -43,13 +45,14 @@ Este parser es una capa de experiencia de usuario, no una frontera de seguridad:
 
 ## Compromisos y límites
 
-- **Las disposiciones de columnas se reinician una vez.** Las guardadas bajo las claves anteriores, basadas en la URL del router, no se leen; cada usuario parte de la disposición por defecto.
+- **Las disposiciones de columnas se reinician.** Las guardadas bajo las claves anteriores, basadas en la URL del router, o en `localStorage`, no se leen; cada usuario parte de la vista activa o de las columnas declaradas.
+- **El estado es por pestaña.** Abrir una lista en una pestaña nueva parte de la vista activa, no de la búsqueda de otra pestaña.
 - **Atrás no deshace un orden ni un filtro.** Las entradas del historial se reemplazan, no se añaden.
 - **Los filtros admiten grupos AND/OR hasta profundidad 2.** La gramática por defecto admite grupos `and`/`or` y un nivel de subgrupos. Una tabla puede restringirla con `groupOperators` y `maxDepth`. Lo que puede contener una hoja depende del tipo de filtro de su columna: consulta [Filtros tipados de tabla](../typed-table-filters/).
 - **Las tablas secundarias se quedan en memoria.** Las listas embebidas, los gestores muchos-a-muchos y los diálogos tienen un `tableId` para su disposición de columnas, pero nunca leen ni escriben la URL.
 - **Los filtros de relación esperan una consulta.** Una lista cuyo filtro en la URL elige registros relacionados busca sus ids antes de la primera petición y descarta el filtro entero si algún id ya no existe.
 - **Las columnas de custom fields llegan tarde.** Una lista cuyo filtro o búsqueda en la URL toca columnas de custom fields espera al catálogo de campos antes de su primera petición y muestra su estado de carga mientras tanto, en vez de una página equivocada.
-- **`view` está reservado.** El parámetro se lee y se conserva, nunca se aplica.
+- **`view` nombra la vista activa.** Es un parámetro propio solo si la aplicación tiene un almacén de vistas; sin él se acepta y se ignora. Por sí solo nunca aplica un estado: el filtro y el orden salen de sus propios parámetros.
 
 ## Relacionado
 
@@ -57,4 +60,5 @@ Este parser es una capa de experiencia de usuario, no una frontera de seguridad:
 - [Referencia: Estado de trabajo de la data-table](../../../reference/frontend/data-table-working-state/) — parámetros, límites, claves de almacenamiento y API.
 - [Concepto: Filtros tipados de tabla](../typed-table-filters/) — qué contiene una hoja de filtro y cómo se restauran los filtros de relación.
 - [Embed mode](../embed-mode/) — por qué una lista embebida mantiene su estado en memoria.
+- [Concepto: Gestor de vistas guardadas](../table-views-manager/) — el selector junto a la búsqueda y cómo se aplica una vista.
 - [Columnas pinned (TanStack)](../tanstack-column-pinning/) — qué contiene la disposición de columnas guardada.

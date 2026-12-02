@@ -22,7 +22,7 @@ Si quieres _hacer_ algo, usa las [guías](../guides/). Si necesitas datos exacto
 - **[Escritura de propiedades](./backend/property-writability/)** — cómo `readOnly` y `createOnly` deciden quién puede escribir un valor en el formulario, los contratos de la API y el pipeline de escritura.
 - **[Motor de informes](./backend/report-engine/)** — cómo se ejecutan los informes de agregación curados: cubos como lista blanca en tiempo de compilación y ejecución por informe almacenado.
 - **[Motor de reglas](./backend/rules-engine/)** — reglas de negocio que los administradores redactan como tablas de decisión sobre los campos y acciones que declara un bounded context.
-- **[Vistas guardadas de tabla](./backend/table-views/)** — vistas de un listado en el servidor (personales, compartidas por tenant, predeterminada) y el almacén de disposición que guarda las columnas en la cuenta.
+- **[Vistas guardadas de tabla](./backend/table-views/)** — vistas de un listado en el servidor (personales, compartidas por tenant) y la fila predeterminada que guarda la vista activa de la cuenta.
 - **[Máquina de estados configurable](./backend/state-machine/)** — un ciclo de vida cuyos estados y transiciones editan los administradores sin desplegar.
 - **[Alcance por tenant](./backend/tenant-scope/)** — cómo un módulo `hasTenant` mantiene a cada llamante dentro de sus tenants, y por qué las relaciones se deniegan por defecto.
 - **[Campos traducidos a través de relaciones](./backend/translated-fields-through-relations/)** — cómo un módulo que apunta a un agregado table-i18n muestra, busca y ordena por sus campos traducidos.
@@ -34,6 +34,7 @@ Si quieres _hacer_ algo, usa las [guías](../guides/). Si necesitas datos exacto
 - **[Composables: atoms y presets](./frontend/composables/)** — por qué la lógica del brain se parte en atoms de responsabilidad única y presets opinados conectados a TanStack Table.
 - **[Composición vs herencia](./frontend/composition-over-inheritance/)** — por qué el brain extiende en horizontal componiendo funciones en vez de por jerarquías de clases.
 - **[Identidad y estado de trabajo de la data-table](./frontend/data-table-working-state/)** — por qué una tabla tiene un `tableId` estable y cómo una lista guarda su búsqueda, orden, página y filtros en una URL validada.
+- **[Gestor de vistas guardadas](./frontend/table-views-manager/)** — el selector junto a la búsqueda de toda lista: guardar, compartir y elegir una vista, y por qué el estado de trabajo dura solo la sesión.
 - **[Filtros tipados de tabla](./frontend/typed-table-filters/)** — por qué una columna de lista filtra según su tipo de dato, cómo funcionan los grupos AND/OR y los filtros de relación, y cómo se restaura un filtro de relación guardado.
 - **[Detail mode](./frontend/detail-mode/)** — cómo `front.detailMode` elige entre una página de detalle ruteada y un CRUD lista-con-modal.
 - **[Embed mode](./frontend/embed-mode/)** — cómo `front.embedSupport` permite embeber un módulo hijo dentro del detalle de su padre.

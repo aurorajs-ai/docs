@@ -56,6 +56,20 @@ Make a hand-written, route-owning list keep its working state in the URL and res
 
 6. **Handle custom-field columns, if the module has them.** Pass `deferredColumnPrefixes` and `deferSearch: true` to `buildWorkingStateMetadata` in the resolver and the component, give `useUrlWorkingState` a `deferredMetadata` that returns the metadata with the late columns (or `undefined` while they load), and show the loading state while `urlState.pending()` is true.
 
+7. **Show the saved-views manager, if the application has `tools`.** Give the toggle a template reference and mount the manager beside the search, only in standalone mode:
+
+   ```html
+   <au-column-toggle #columnToggle [table]="paginated.table" [columns]="columns" [tableId]="tableId" />
+   <au-data-table-views
+     [tableId]="tableId"
+     [workingState]="urlState"
+     [columnToggle]="columnToggle"
+     [columns]="filterableColumns()"
+   />
+   ```
+
+   Bind the table's loading state to `paginated.loading() || urlState.pending()`: a new session waits for the active view before its first fetch. Without a views store the manager renders nothing.
+
 For a table that is not the route owner (an embedded list, a manager, a dialog), only steps 1 and 2 apply; if it calls `useUrlWorkingState`, set `enabled: () => false`.
 
 ## Verify it worked
@@ -64,7 +78,8 @@ For a table that is not the route owner (an embedded list, a manager, a dialog),
 2. Reload the page: the same state and rows come back, with a single first fetch.
 3. Leave the list and re-enter it from the sidebar: the last state is restored.
 4. Open the list with `?filter=!!!`: the filter is discarded, a notice appears and the URL is rewritten without it.
-5. In the browser's local storage, the column layout is under `au-data-table-state:<tableId>`.
+5. In the browser's session storage, the column layout is under `au-data-table-state:<tableId>`; nothing is written to local storage.
+6. With `tools` installed, choose a saved view: the URL gains `view=<id>` beside its filter and sort, and the search and page stay.
 
 ## Troubleshooting
 
@@ -75,6 +90,7 @@ For a table that is not the route owner (an embedded list, a manager, a dialog),
 ## Related
 
 - [Concept: Data table identity and working state](../../../concepts/frontend/data-table-working-state/)
+- [Concept: Saved views manager](../../../concepts/frontend/table-views-manager/)
 - [Reference: Data table working state](../../../reference/frontend/data-table-working-state/)
 - [Add typed filters to a list](../add-typed-filters-to-a-list/)
 - [Configure a frontend module](../configure-a-frontend-module/)

@@ -29,7 +29,7 @@ Format: `<bc>.<module>.<variant>[.<dataKey>]`, camelCase.
 | `page` | zero-based non-negative integer |
 | `size` | one of the table's page-size options (`DEFAULT_PAGE_SIZE_OPTIONS`) |
 | `filter` | base64url of a compact JSON tree |
-| `view` | reserved: read and preserved, never applied |
+| `view` | id of the active saved view; owned only when the application binds a views store, otherwise read and ignored. It never applies a state by itself |
 
 Only the route-owning list binds the URL. Embedded lists, many-to-many managers and dialogs keep their state in memory. Defaults are omitted from the URL; unrelated query params are preserved.
 
@@ -66,18 +66,18 @@ A tree of groups and leaves. The root is always a group.
 
 Notices are shown by the component after the route activates, never by the resolver.
 
-## Storage keys (`localStorage`)
+## Storage keys (`sessionStorage`)
 
 | Key | Holds |
 | --- | --- |
-| `au-data-table-working-state:<tableId>` | the URL form of the state; restored when the list is entered with no working-state params, through the same parser |
+| `au-data-table-working-state:<tableId>` | the URL form of the state, `view` included; restored when the list is entered with no working-state params, through the same parser |
 | `au-data-table-state:<tableId>` | column layout: `columnPinning`, `columnVisibility`, `columnOrder` |
 
-Column layouts stored under the earlier router-URL keys are not read.
+Both keys last for the browser tab session. Copies and layouts left in `localStorage` or under the earlier router-URL keys are abandoned, never read or migrated. A session with no copy starts from the account's active view (see below).
 
 ### `DataTableLayoutStore` port
 
-`au-column-toggle` persists the layout through this abstract port, not straight to `localStorage`. The scaffold binds `LocalStorageDataTableLayoutStore` (the key above); the `tools` package binds an adapter that saves the default view on the server ([Saved table views](../../../concepts/backend/table-views/)).
+`au-column-toggle` persists the layout through this abstract port, not straight to storage. The only adapter is `SessionStorageDataTableLayoutStore` (the key above), in every application; the `tools` package binds nothing to this port.
 
 | Method | Contract |
 | --- | --- |
@@ -113,5 +113,42 @@ usePaginatedDataTable({ ..., initialState })
 - `enabled: () => false` keeps a table out of the URL (embedded lists, managers, dialogs).
 - `relationSources` maps a relation column id to its data source; a saved relation filter is looked up by ids through it before the first fetch. See [Typed table filters reference](../typed-table-filters/#relation-restore).
 - When `deferredColumnPrefixes` or `deferSearch` applies, the resolver sets `skipFetch`, the component fetches once `deferredMetadata()` returns metadata, and `pending()` is true meanwhile.
+
+### `DataTableViewsStore` port
+
+The saved-views manager reads and writes views through this abstract port, exported from the data-table barrel of `@aurora/components`.
+
+| Member | Contract |
+| --- | --- |
+| `available` | `false` when the application has no views: the manager is not rendered and `view` stays inert |
+| `list(tableId)` | `Observable<{ views, activeViewId }>`; the account's default row is never in `views`, it becomes `activeViewId` |
+| `create(tableId, input)` | creates a personal or shared view from `{ name, isShared, tenantId, state }` |
+| `update(input)` | replaces name, state and, for the owner, sharing |
+| `delete(id)` | deletes a view |
+| `setActive(tableId, viewId \| null)` | records the active view; fire-and-forget, a failure is logged and never thrown |
+
+A view's `state` is `{ filter?, sort?, columns? }`, in the URL form of the first two. The scaffold binds `NoDataTableViewsStore` (`available = false`; `create`, `update` and `delete` fail loudly, because reaching them is a wiring bug). `blueprint/packages/tools.yaml` binds `TableViewToolsStore` when `tools` is installed.
+
+### Views and the working-state binding
+
+`useUrlWorkingState` also returns, when the store is available:
+
+- `activeViewId` and `views` (the snapshot), with `reloadViews()`;
+- `applyView(view | null)`, which applies a view's filter and sort through the same parse, notify and hydrate path as a URL change, and keeps search, page and size;
+- `markActive(viewId | null)`, which records a view as active without touching the list's state.
+
+With no URL params and no session copy, the resolver returns the defaults and the binding keeps `pending()` true until the views arrive, so the first fetch uses the active view's filter and sort. `view` joins the stored keys of the copy.
+
+### `au-data-table-views`
+
+| Input | Meaning |
+| --- | --- |
+| `tableId` | the table's identity |
+| `workingState` | the `UrlWorkingStateBinding` returned by `useUrlWorkingState` |
+| `columnToggle` | the `ColumnToggle` instance, by template reference |
+| `columns` | the `FilterableColumn[]` the filter control receives |
+| `relationSources` | optional, as for the filter control |
+
+Generated lists mount it beside `au-table-search` in standalone mode. `ColumnToggle` exposes `declaredLayout()`, `reset()` and `applyLayout(layout)`, which returns the column ids the list does not have.
 
 See also the [Composables reference](../composables/).
