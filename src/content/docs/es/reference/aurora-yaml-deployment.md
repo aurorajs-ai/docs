@@ -165,7 +165,18 @@ Nunca se escriben en `aurora.yaml`, en un archivo ni en un registro.
 
 ## Variables que deriva `provision`
 
-`provision` guarda las variables de `<back.dir>/<dot_env_enc>` en la aplicación del backend, junto con `OAUTH_PRIVATE_KEY` y `OAUTH_PUBLIC_KEY` (leídas de, o generadas en, `<back.dir>/oauth-private.key` y `oauth-public.key`), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` y `DATABASE_SCHEMA` cuando se declara `back.database`, y `REDIS_HOST`, `REDIS_PORT` y `REDIS_PASSWORD` cuando `back.redis` es `true`. Declarar una de ellas en el archivo cifrado de ese entorno es un error que nombra la clave y el archivo.
+`provision` guarda las variables de `<back.dir>/<dot_env_enc>` en la aplicación del backend, junto con `OAUTH_PRIVATE_KEY` y `OAUTH_PUBLIC_KEY` (leídas de `<back.dir>/oauth-private.key` y `oauth-public.key`; consulta [Claves OAuth](#claves-oauth)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` y `DATABASE_SCHEMA` cuando se declara `back.database`, y `REDIS_HOST`, `REDIS_PORT` y `REDIS_PASSWORD` cuando `back.redis` es `true`. Declarar una de ellas en el archivo cifrado de ese entorno es un error que nombra la clave y el archivo.
+
+### Claves OAuth
+
+El backend cifra con este par todos los secretos que guarda (contraseñas de buzones, credenciales de almacenamiento de archivos). Por eso `provision` nunca sustituye por otro nuevo el par que ya tiene un entorno:
+
+- Existen los dos archivos: `provision` los sube. Si los cambias a propósito, rotas las claves y los secretos guardados dejan de poder descifrarse.
+- Faltan los dos archivos y el entorno todavía no tiene `OAUTH_PRIVATE_KEY`: `provision` genera un par, lo escribe en `<back.dir>/` y lo sube. Los entornos que comparten `back.dir` reciben el mismo par.
+- Faltan los dos archivos y el entorno ya tiene `OAUTH_PRIVATE_KEY`: `provision` se detiene antes de escribir ninguna variable e indica qué archivos faltan. Ejecútalo desde el checkout que tiene el par, o copia el par allí.
+- Solo existe uno de los dos archivos: `provision` se detiene y no genera nada.
+
+Git ignora estos archivos (`backend/.gitignore`), así que un clon nuevo o un worktree de git no los tiene. En un worktree, `pnpm dev` (mediante `scripts/worktree-link.sh`) los enlaza desde el checkout principal cuando existen allí.
 
 ## Secretos y variables de GitHub
 
