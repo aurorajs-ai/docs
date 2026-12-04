@@ -165,7 +165,18 @@ They are never written to `aurora.yaml`, a file or a log.
 
 ## Variables `provision` derives
 
-`provision` stores the variables of `<back.dir>/<dot_env_enc>` in the backend application, together with `OAUTH_PRIVATE_KEY` and `OAUTH_PUBLIC_KEY` (read from, or generated into, `<back.dir>/oauth-private.key` and `oauth-public.key`), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` and `DATABASE_SCHEMA` when `back.database` is declared, and `REDIS_HOST`, `REDIS_PORT` and `REDIS_PASSWORD` when `back.redis` is `true`. Declaring one of these in the encrypted file for that environment is an error that names the key and the file.
+`provision` stores the variables of `<back.dir>/<dot_env_enc>` in the backend application, together with `OAUTH_PRIVATE_KEY` and `OAUTH_PUBLIC_KEY` (read from `<back.dir>/oauth-private.key` and `oauth-public.key`; see [OAuth keys](#oauth-keys)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` and `DATABASE_SCHEMA` when `back.database` is declared, and `REDIS_HOST`, `REDIS_PORT` and `REDIS_PASSWORD` when `back.redis` is `true`. Declaring one of these in the encrypted file for that environment is an error that names the key and the file.
+
+### OAuth keys
+
+Every secret the backend stores encrypted (mailbox passwords, file-storage credentials) is encrypted with this pair, so `provision` never replaces the pair an environment already holds with a new one:
+
+- Both files exist: `provision` uploads them. Replacing them on purpose rotates the keys and makes the stored secrets undecryptable.
+- Both files are missing and the environment holds no `OAUTH_PRIVATE_KEY` yet: `provision` generates a pair, writes it to `<back.dir>/` and uploads it. Environments that share `back.dir` get the same pair.
+- Both files are missing and the environment already holds `OAUTH_PRIVATE_KEY`: `provision` stops before writing any variable and names the missing files. Run it from the checkout that holds the pair, or copy the pair there.
+- Only one file exists: `provision` stops and generates nothing.
+
+The files are ignored by git (`backend/.gitignore`), so a new clone or a git worktree does not have them. In a worktree, `pnpm dev` (through `scripts/worktree-link.sh`) links them from the main checkout when they exist there.
 
 ## GitHub secrets and variables
 
