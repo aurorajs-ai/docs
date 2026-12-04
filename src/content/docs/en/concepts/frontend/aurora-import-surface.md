@@ -37,15 +37,25 @@ The harness rule `HR-BARRELS-005` (active; it supersedes the derogated `HR-BARRE
 
 `frontend/angular.json` sets an `initial` budget, currently a warning at 1.6 MB and an error at 2 MB. Read the *raw* figure of the `Initial total` line of a production build, the first of its two columns.
 
+### Import cycles
+
+The rule checks the shape of each import, one at a time. It cannot see a cycle, because a cycle is a property of the whole import graph: two imports with a valid shape can still close a loop. When that loop is evaluated at runtime, a standalone component can reach another component's `imports:` array as `undefined`, and the screen breaks with `NG0919` ("Cannot read @Component metadata"). The compiler and the unit tests stay green.
+
+The frontend therefore has a second check. `pnpm --filter aurora-front cycles` runs `dpdm`, pinned as a development dependency, over every `.ts` file under `frontend/src/`. It resolves the path aliases and ignores type-only imports, which do not exist at runtime. The shared `pre-commit` hook runs it whenever a commit stages a `.ts` file under `frontend/src/`, and it refuses the commit when a cycle exists. The same hook ships to every generated application.
+
+When a root barrel closes a cycle, the way out is the narrower sub-barrel, usually `<module>/data-access`. Inside a module, import the sibling file by its relative path.
+
 ## When it applies
 
 - A build fails with `TS2307` on an `@aurora/<path>`: that subpath is not a declared surface. Import from the group or module barrel, or add the asset to the barrel that should expose it.
 - You add code to the application config, root routes or a provider: import from sub-barrels.
 - The `Initial total` grows after a change: look for an eager file that imports `@aurora`.
+- A commit is refused with `cycles: hay un ciclo de imports`: the output names the files of the loop. Cut it at its source, usually by importing a narrower sub-barrel.
 
 ## Trade-offs and limits
 
-- A green build does not prove an import change is safe. A barrel that closes a dependency cycle can crash Angular dependency injection at boot, with an undefined parameter type, while the build passes. Load the built application in a browser after reshaping barrels.
+- A green build does not prove an import change is safe. A barrel that closes a dependency cycle can crash Angular dependency injection at boot, with an undefined parameter type, while the build passes. The cycle check catches the loop at commit time; it does not catch other runtime failures, so still load the built application in a browser after reshaping barrels.
+- The cycle check reads the files on disk, not the staged content. With a partial commit, its answer may not match exactly what enters the commit.
 - The alias table is mirrored into the application template by the packager, so generated applications inherit it. Never edit the template by hand.
 
 ## Related

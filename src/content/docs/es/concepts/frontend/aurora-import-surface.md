@@ -37,15 +37,25 @@ La regla de harness `HR-BARRELS-005` (activa; sustituye a las derogadas `HR-BARR
 
 `frontend/angular.json` define un presupuesto `initial`, ahora mismo con aviso a 1,6 MB y error a 2 MB. Lee la cifra *raw* de la línea `Initial total` de un build de producción, la primera de sus dos columnas.
 
+### Ciclos de imports
+
+La regla revisa la forma de cada import, uno por uno. No puede ver un ciclo, porque un ciclo es una propiedad del grafo completo: dos imports con una forma válida pueden cerrar un bucle igualmente. Cuando ese bucle se evalúa en ejecución, un componente standalone puede recibir en su array `imports:` otro componente como `undefined`, y la pantalla se rompe con `NG0919` («Cannot read @Component metadata»). Mientras tanto, el compilador y los tests unitarios siguen en verde.
+
+Por eso el frontend tiene una segunda comprobación. `pnpm --filter aurora-front cycles` ejecuta `dpdm`, fijado como dependencia de desarrollo, sobre todos los `.ts` de `frontend/src/`. Resuelve los alias de ruta e ignora los imports de solo tipos, que no existen en ejecución. El hook `pre-commit` compartido lo lanza cuando un commit incluye algún `.ts` de `frontend/src/`, y rechaza el commit si hay un ciclo. El mismo hook llega a todas las aplicaciones generadas.
+
+Si un barrel raíz cierra un ciclo, la salida es el sub-barrel más estrecho, normalmente `<módulo>/data-access`. Dentro de un mismo módulo, importa el archivo vecino por su ruta relativa.
+
 ## Cuándo aplica
 
 - Un build falla con `TS2307` en un `@aurora/<ruta>`: esa subruta no es una superficie declarada. Importa desde el barrel del grupo o del módulo, o añade el activo al barrel que debería exponerlo.
 - Añades código a la configuración de la aplicación, a las rutas raíz o a un provider: importa desde sub-barrels.
 - El `Initial total` crece tras un cambio: busca un archivo de carga inmediata que importe `@aurora`.
+- Un commit se rechaza con `cycles: hay un ciclo de imports`: la salida nombra los archivos del bucle. Córtalo en su origen, normalmente importando un sub-barrel más estrecho.
 
 ## Compromisos y límites
 
-- Un build en verde no demuestra que un cambio de imports sea seguro. Un barrel que cierre un ciclo de dependencias puede romper la inyección de dependencias de Angular al arrancar, con un tipo de parámetro indefinido, mientras el build pasa. Carga la aplicación compilada en un navegador después de remodelar barrels.
+- Un build en verde no demuestra que un cambio de imports sea seguro. Un barrel que cierre un ciclo de dependencias puede romper la inyección de dependencias de Angular al arrancar, con un tipo de parámetro indefinido, mientras el build pasa. La comprobación de ciclos detecta el bucle al hacer el commit, pero no otros fallos de ejecución: sigue cargando la aplicación compilada en un navegador después de remodelar barrels.
+- La comprobación de ciclos lee los archivos del disco, no lo que está preparado para el commit. Con un commit parcial, su respuesta puede no coincidir exactamente con lo que entra en el commit.
 - La tabla de alias se replica en la plantilla de aplicación mediante el packager, así que las aplicaciones generadas la heredan. Nunca edites la plantilla a mano.
 
 ## Relacionado
