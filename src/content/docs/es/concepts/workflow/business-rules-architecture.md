@@ -35,7 +35,8 @@ El catálogo de business rules se sostiene sobre una constelación reducida de f
 │  IA (Claude)  ─► hook UserPromptSubmit inyecta reglas relevantes         │
 │                  openspec/config.yaml inyecta awareness en /openspec-propose │
 │  Pre-commit   ─► husky regenera el índice y valida en cada commit        │
-│  CI           ─► business-rules-check.yml valida cada PR                 │
+│  CI           ─► business-rules-check.yml valida reglas, procesos        │
+│                  y manual en cada PR                                     │
 │  Audit        ─► audit.ts (estructural) + Claude continúa (semántico)    │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -192,14 +193,24 @@ El hook garantiza dos invariantes en cada commit: el índice commiteado siempre 
 
 ### 11. El workflow de CI `business-rules-check.yml`
 
-Ubicación: `.github/workflows/business-rules-check.yml`. Trigger en push a `main` y en pull requests que toquen `blueprint/**/business-rules/**`, `blueprint/business-rules-index.json`, `docs/business-rules/**`, `scripts/business-rules/**` o el propio workflow.
+Ubicación: `.github/workflows/business-rules-check.yml`. Se dispara en push a `main` y en pull requests que toquen cualquier entrada de los chequeos, agrupadas así:
+
+- el catálogo de reglas: `blueprint/**/business-rules/**`, `blueprint/business-rules-index.json`, `docs/business-rules/**`, `scripts/business-rules/**`;
+- los catálogos de procesos: `blueprint/*/processes.yaml`, `scripts/processes/**`;
+- el runtime de catálogos que comparten los scripts: `scripts/_catalog-runtime/**`;
+- las entradas del manual de usuario: el árbol de navegación y sus etiquetas (ficheros de navegación, `frontend/public/i18n/**`), `blueprint/*/actions.yaml`, los capítulos y recorridos (`blueprint/*/manual/**`, `docs/manual/**`) y `scripts/manual/**`;
+- `package.json`, `pnpm-lock.yaml` y el propio workflow.
+
+El workflow valida los tres catálogos: reglas de negocio, procesos de negocio y manual de usuario. Todo proyecto generado lo recibe a través del espejo del packager, idéntico byte a byte, y `catalyst upgrade` lo lleva a los proyectos ya existentes. No ejecuta `cycles`.
 
 Pasos:
 
-1. Setup pnpm + Node 24, `pnpm install --frozen-lockfile`.
-2. `pnpm br:validate` — falla en errores estructurales.
-3. `pnpm br:generate` seguido de `git diff --quiet` contra `business-rules-index.json` y `INDEX.md` — falla si el índice commiteado se ha desviado del regenerado (en teoría el pre-commit hook lo previene, pero el CI es el cinturón y los tirantes).
-4. `pnpm br:validate:citations || true` — advisory, nunca bloquea.
+1. Setup pnpm + Node 26, `pnpm install --frozen-lockfile`.
+2. `pnpm br:validate` — falla en errores estructurales del catálogo de reglas.
+3. `pnpm processes:validate` — falla si un catálogo de procesos incumple su esquema o apunta a una pantalla o regla que no existe.
+4. `pnpm manual:compile` — falla si a un capítulo del manual le falta cobertura de marcadores en algún idioma, o si una acción guiada apunta a una ruta que ningún elemento de la navegación tiene.
+5. `pnpm br:generate` seguido de un `git diff` contra `business-rules-index.json` y `INDEX.md`, ignorando las líneas de marca de tiempo — falla si el índice commiteado se ha desviado del regenerado (en teoría el pre-commit hook lo previene, pero el CI es el cinturón y los tirantes).
+6. `pnpm br:validate:citations || true` — advisory, nunca bloquea.
 
 El CI es **estructural solo** por diseño. Las contradicciones semánticas se pillan preventivamente en `/openspec-propose` y on-demand vía `/business-rules:audit`; intentar enforzarlas en CI sería poco fiable (heurísticas baratas generan falsos positivos) o caro (llamar a un LLM desde CI requiere API keys, prompts mantenidos fuera del repo, permisos de GitHub App — para un catálogo en piloto, el coste excede el valor).
 
@@ -244,7 +255,7 @@ La forma más limpia de ver la arquitectura en movimiento es seguir un cambio ú
 
 **5. Commit.** Cuando el dev commitea los cambios del catálogo, el pre-commit hook detecta los `.md` staged y corre `br:generate` + `br:validate`. Si algo está mal (un ID duplicado, un valor ilegal de `Estado`, un typo en el frontmatter), el commit aborta con un puntero preciso. El índice regenerado se añade al mismo commit.
 
-**6. CI.** El PR dispara `business-rules-check.yml`, que re-corre el validador, regenera el índice y verifica que el índice commiteado está al día. La validación de citas corre advisory.
+**6. CI.** El PR dispara `business-rules-check.yml`, que re-corre el validador de reglas, valida los catálogos de procesos, compila el manual, regenera el índice y verifica que el índice commiteado está al día. La validación de citas corre advisory.
 
 **7. Consumo.** Una vez merged, la regla está viva en el catálogo. El siguiente dev que abra una sesión de Claude Code y pregunte algo que dispare keywords relevantes recibe la regla inyectada en contexto por `UserPromptSubmit`. Soporte cita el nuevo `BR-...` en sus tickets. Una propuesta posterior que toque la misma área la encuentra vía la extensión de OpenSpec.
 
