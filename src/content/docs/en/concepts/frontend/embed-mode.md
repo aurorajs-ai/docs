@@ -15,7 +15,7 @@ Embed mode flips the model: the parent's detail page hosts the child's list, sco
 
 Two YAML toggles activate the model. They live in different modules and both must be set.
 
-**On the child:** `front.embedSupport: true`. This opts the child into the polymorphic shape — the codegen now emits a list-component with `mode: 'standalone' | 'embed'` inputs, a `*-form-embed.component.ts` whose FK to the parent is injected at submit time (not declared as a control), and a second column factory `getXEmbedColumns(...)` that drops the parent FK column. Without the flag, the child's regen is unchanged.
+**On the child:** `front.embedSupport: true`. This opts the child into the polymorphic shape — the codegen now emits a list-component with `mode: 'standalone' | 'embed'` inputs, a `*-form-embed.component.ts` whose FK to the parent is injected at submit time (not declared as a control), and a second column factory `getXEmbedColumns(...)` that drops the parent FK column. Without the flag, the child's regen is unchanged. A child managed only from its parent still gets its own sidebar entry by default; to hide it, use `front.hideFromNavigation` ([Configure a frontend module](../../../guides/frontend/configure-a-frontend-module/)).
 
 **On the parent:** `widget.type: grid-elements-manager` on the relationship property pointing at the child. This tells the codegen to emit, in the parent's detail shell, a section that mounts `<au-{child}-list mode="embed" [parentFilter]=... [parentDefaults]=...>`. The codegen reads the child's YAML to find the FK back-reference (the property whose `relationship.type` is `many-to-one` and whose `modulePath` points at the parent), and wires that field into the `parentFilter` and `parentDefaults`.
 
