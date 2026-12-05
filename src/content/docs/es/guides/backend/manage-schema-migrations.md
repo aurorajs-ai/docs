@@ -60,9 +60,13 @@ flowchart LR
 | `pnpm db:migrate` | Aplica las migraciones pendientes sin arrancar Nest, reutilizando exactamente el mismo mecanismo que usa el boot. | `pnpm db:migrate` | `[db:migrate] Applying pending migrations from <folder>...` seguido de `[db:migrate] Database is up to date.` Si no hay pendientes, termina igual de rápido (no-op). |
 | `pnpm db:check` | Detecta drift sin tocar la base de datos: corre un `generate` de prueba y verifica si produce una carpeta nueva. Es el comando que debes ejecutar en tu CI. | `pnpm db:check` | `Sin drift: *.schema.ts está alineado con el snapshot.` (exit 0) o un mensaje de drift más instrucciones (exit distinto de 0). |
 
-### Detecta el drift en tu propio CI
+### Detecta el drift en CI
 
-`catalyst new` no incluye ningún workflow de CI para esta comprobación. Añade a tu propio pipeline un paso que ejecute `pnpm db:check` en cada PR que toque un `*.schema.ts` o la carpeta de migraciones. Si falla, significa que editaste el esquema sin generar su migración correspondiente. La solución es siempre la misma: ejecuta `pnpm db:generate --name <descriptivo>` localmente, revisa el `.sql` resultante, y añade la carpeta generada al mismo commit/PR.
+Tu proyecto incluye `.github/workflows/schema-drift-check.yml`. Se ejecuta en cada pull request que toque un `*.schema.ts`, la carpeta de migraciones, la configuración o los scripts de Drizzle (`backend/drizzle.config.ts`, `backend/scripts/db/**`, `backend/src/@config/drizzle/**`), un `package.json`, `pnpm-lock.yaml` o el propio workflow. Instala las dependencias en Node 26 y ejecuta un único paso, `pnpm db:check`, sin servicio de base de datos.
+
+Si falla, significa que editaste el esquema sin generar su migración correspondiente. La solución es siempre la misma: ejecuta `pnpm db:generate --name <descriptivo>` localmente, revisa el `.sql` resultante, y añade la carpeta generada al mismo commit/PR.
+
+Un proyecto creado o actualizado antes de que se incluyera este workflow lo recibe con `catalyst upgrade`.
 
 ## `DATABASE_MIGRATE_ON_BOOT`: quién aplica la migración y cuándo
 

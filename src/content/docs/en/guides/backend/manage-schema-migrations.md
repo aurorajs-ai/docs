@@ -60,9 +60,13 @@ flowchart LR
 | `pnpm db:migrate` | Applies pending migrations without starting Nest, reusing the exact same mechanism the boot uses. | `pnpm db:migrate` | `[db:migrate] Applying pending migrations from <folder>...` followed by `[db:migrate] Database is up to date.` If there's nothing pending, it finishes just as fast (a no-op). |
 | `pnpm db:check` | Detects drift without touching the database: runs a probe `generate` and checks whether it produces a new folder. This is the command to run in your CI. | `pnpm db:check` | `Sin drift: *.schema.ts está alineado con el snapshot.` (exit 0), or a drift message plus instructions (non-zero exit). |
 
-### Catch drift in your own CI
+### Catch drift in CI
 
-`catalyst new` does not ship a CI workflow for this check. Add a step that runs `pnpm db:check` to your own pipeline on every PR that touches a `*.schema.ts` file or the migrations folder. If it fails, it means you edited the schema without generating its corresponding migration. The fix is always the same: run `pnpm db:generate --name <descriptive>` locally, review the resulting `.sql`, and add the generated folder to the same commit/PR.
+Your project ships `.github/workflows/schema-drift-check.yml`. It runs on every pull request that touches a `*.schema.ts` file, the migrations folder, the Drizzle configuration or scripts (`backend/drizzle.config.ts`, `backend/scripts/db/**`, `backend/src/@config/drizzle/**`), a `package.json`, `pnpm-lock.yaml` or the workflow itself. It installs dependencies on Node 26 and runs a single step, `pnpm db:check`, with no database service.
+
+If it fails, you edited the schema without generating its corresponding migration. The fix is always the same: run `pnpm db:generate --name <descriptive>` locally, review the resulting `.sql`, and add the generated folder to the same commit/PR.
+
+A project created or upgraded before this workflow was shipped receives it with `catalyst upgrade`.
 
 ## `DATABASE_MIGRATE_ON_BOOT`: who applies the migration, and when
 
