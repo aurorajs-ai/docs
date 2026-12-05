@@ -72,9 +72,18 @@ Take a freshly-scaffolded frontend module and configure it through its `*.module
 
 8. **(Optional) Opt the module into embed mode.** If this module is a CHILD that should be edited inside its parent's detail, declare `front.embedSupport: true` at the top level. The codegen then emits the polymorphic list (`mode: 'standalone' | 'embed'`), the form-embed component, and the embed columns factory. The PARENT's YAML separately declares `widget.type: grid-elements-manager` on the property pointing here. Concept: [Embed mode (parent-child)](../../../concepts/frontend/embed-mode/). Recipe: [Implement a grid-elements-manager widget](../implement-grid-elements-manager/).
 
-9. **Customize fields beyond the YAML's reach.** The form-component template emits `AURORA:FORM-FIELDS-START/END` markers around the field block. Anything you write inside that region survives regeneration byte-for-byte — custom validators, hand-tuned field reorderings, freeform markup, anything the layout cannot express declaratively. Concept: [Preservation regions](../../../concepts/frontend/preservation-regions/).
+9. **(Optional) Keep a child module out of the sidebar.** A module managed from its parent's detail through embed mode still gets its own sidebar entry by default. Declare `front.hideFromNavigation: true` and the next `catalyst generate` adds no entry for it to `<bc>.navigation.ts`. The default is `false`, and the routes are still generated. The flag never removes an entry that already exists: that file is hand-editable, so delete the old entry by hand.
 
-10. **Regenerate.**
+   ```yaml
+   front:
+     embedSupport: true
+     hideFromNavigation: true
+   ```
+
+
+10. **Customize fields beyond the YAML's reach.** The form-component template emits `AURORA:FORM-FIELDS-START/END` markers around the field block. Anything you write inside that region survives regeneration byte-for-byte — custom validators, hand-tuned field reorderings, freeform markup, anything the layout cannot express declaratively. Concept: [Preservation regions](../../../concepts/frontend/preservation-regions/).
+
+11. **Regenerate.**
 
    ```bash
    catalyst generate front module --name=<bounded-context>/<module> --force
@@ -82,7 +91,7 @@ Take a freshly-scaffolded frontend module and configure it through its `*.module
 
    For embed scenarios, regenerate the **child first** so the parent's regen can read the child's YAML with `embedSupport: true` already in place.
 
-11. **Add the translation keys.** Aurora ships `Aurora.NoResults` for empty states; everything else is on you. Field labels, list column headers, the embed widget card title, and the form section labels all come from your transloco files using keys derived from the bounded context, module, and aggregate names.
+12. **Add the translation keys.** Aurora ships `Aurora.NoResults` for empty states; everything else is on you. Field labels, list column headers, the embed widget card title, and the form section labels all come from your transloco files using keys derived from the bounded context, module, and aggregate names.
 
 ## Verify it worked
 

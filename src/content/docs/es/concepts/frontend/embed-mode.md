@@ -15,7 +15,7 @@ El modo embed cambia el modelo: el detail del padre aloja la lista del hijo, fil
 
 Dos flags del YAML activan el modelo. Viven en módulos distintos y ambos tienen que estar puestos.
 
-**En el hijo:** `front.embedSupport: true`. Esto opta al hijo a la forma polimórfica — el codegen emite ahora un list-component con inputs `mode: 'standalone' | 'embed'`, un `*-form-embed.component.ts` cuyo FK al padre se inyecta en submit (no se declara como control) y una segunda factory de columnas `getXEmbedColumns(...)` que elimina la columna del FK al padre. Sin el flag, la regeneración del hijo no cambia.
+**En el hijo:** `front.embedSupport: true`. Esto opta al hijo a la forma polimórfica — el codegen emite ahora un list-component con inputs `mode: 'standalone' | 'embed'`, un `*-form-embed.component.ts` cuyo FK al padre se inyecta en submit (no se declara como control) y una segunda factory de columnas `getXEmbedColumns(...)` que elimina la columna del FK al padre. Sin el flag, la regeneración del hijo no cambia. Un hijo que se gestiona solo desde su padre sigue teniendo, por defecto, su propia entrada en el menú lateral; para ocultarla usa `front.hideFromNavigation` ([Configurar un módulo frontend](../../../guides/frontend/configure-a-frontend-module/)).
 
 **En el padre:** `widget.type: grid-elements-manager` sobre la property de relación que apunta al hijo. Esto le dice al codegen que emita, en el detail shell del padre, una sección que monta `<au-{child}-list mode="embed" [parentFilter]=... [parentDefaults]=...>`. El codegen lee el YAML del hijo para encontrar la FK de back-reference (la property cuya `relationship.type` es `many-to-one` y cuyo `modulePath` apunta al padre) y cablea ese campo en `parentFilter` y `parentDefaults`.
 

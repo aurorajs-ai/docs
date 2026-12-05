@@ -72,9 +72,18 @@ Coger un módulo frontend recién scaffoldeado y configurarlo a través de su `*
 
 8. **(Opcional) Opta al módulo al modo embed.** Si este módulo es un HIJO que debe editarse dentro del detail de su padre, declara `front.embedSupport: true` a nivel raíz. El codegen emite entonces la lista polimórfica (`mode: 'standalone' | 'embed'`), el componente form-embed y la factory de columnas embed. El YAML del PADRE declara aparte `widget.type: grid-elements-manager` sobre la property que apunta aquí. Concepto: [Embed mode (padre-hijo)](../../../concepts/frontend/embed-mode/). Receta: [Implementar un widget grid-elements-manager](../implement-grid-elements-manager/).
 
-9. **Personaliza campos más allá de lo que el YAML expresa.** La plantilla del form-component emite los marcadores `AURORA:FORM-FIELDS-START/END` alrededor del bloque de campos. Cualquier cosa que escribas dentro de esa región sobrevive a la regeneración byte por byte — validadores custom, reordenamientos manuales, markup libre, todo lo que el layout no exprese de forma declarativa. Concepto: [Regiones de preservación](../../../concepts/frontend/preservation-regions/).
+9. **(Opcional) Saca del menú lateral un módulo hijo.** Un módulo que se gestiona desde el detalle de su padre mediante el modo embed sigue teniendo, por defecto, su propia entrada en el menú lateral. Declara `front.hideFromNavigation: true` y el siguiente `catalyst generate` no añadirá su entrada a `<bc>.navigation.ts`. El valor por defecto es `false` y las rutas se siguen generando. La bandera nunca borra una entrada que ya exista: ese fichero se puede editar a mano, así que elimina la entrada antigua tú mismo.
 
-10. **Regenera.**
+   ```yaml
+   front:
+     embedSupport: true
+     hideFromNavigation: true
+   ```
+
+
+10. **Personaliza campos más allá de lo que el YAML expresa.** La plantilla del form-component emite los marcadores `AURORA:FORM-FIELDS-START/END` alrededor del bloque de campos. Cualquier cosa que escribas dentro de esa región sobrevive a la regeneración byte por byte — validadores custom, reordenamientos manuales, markup libre, todo lo que el layout no exprese de forma declarativa. Concepto: [Regiones de preservación](../../../concepts/frontend/preservation-regions/).
+
+11. **Regenera.**
 
    ```bash
    catalyst generate front module --name=<bounded-context>/<module> --force
@@ -82,7 +91,7 @@ Coger un módulo frontend recién scaffoldeado y configurarlo a través de su `*
 
    Para escenarios embed, regenera el **hijo primero** para que el regen del padre pueda leer el YAML del hijo con `embedSupport: true` ya puesto.
 
-11. **Añade las keys de traducción.** Aurora publica `Aurora.NoResults` para los estados vacíos; el resto te toca. Las labels de campos, los headers de columnas de la lista, el título de la card del widget embed y las labels de las secciones del form vienen de tus ficheros transloco usando keys derivadas de los nombres del bounded context, del módulo y del agregado.
+12. **Añade las keys de traducción.** Aurora publica `Aurora.NoResults` para los estados vacíos; el resto te toca. Las labels de campos, los headers de columnas de la lista, el título de la card del widget embed y las labels de las secciones del form vienen de tus ficheros transloco usando keys derivadas de los nombres del bounded context, del módulo y del agregado.
 
 ## Verifica que funcionó
 
