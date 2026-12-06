@@ -61,7 +61,7 @@ El lockfile guarda ahora `{ name, source }` para el paquete, y `blueprint/packag
    catalyst upgrade
    ```
 
-   Se niega a continuar cuando falta el lockfile, cuando `aurora/scaffold` no existe o cuando hay archivos rastreados modificados. Renderiza el scaffold y cada paquete bloqueado y los fusiona. Descarga de nuevo cada framework solution desde su `source` en la etiqueta igual a la versión de la CLI, así que cada repositorio debe ser accesible con tus credenciales de git y tener esa etiqueta; si no, la actualización se detiene antes de cambiar nada y nombra la entrada, la URL y la etiqueta.
+   Se niega a continuar cuando falta el lockfile, cuando `aurora/scaffold` no existe o cuando hay archivos rastreados modificados. Renderiza el scaffold, cada paquete bloqueado y, cuando `aurora.lock.yaml` declara un `pipeline`, los archivos de ese conjunto, y los fusiona. Descarga de nuevo cada framework solution desde su `source` en la etiqueta igual a la versión de la CLI, así que cada repositorio debe ser accesible con tus credenciales de git y tener esa etiqueta; si no, la actualización se detiene antes de cambiar nada y nombra la entrada, la URL y la etiqueta.
 
 2. **Resuelve los conflictos y ejecuta los pasos posteriores a la fusión**, como arriba. La actualización también imprime los comandos `pnpm db:generate --name <package>` de los paquetes cuyo backend cambió.
 

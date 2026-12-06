@@ -86,7 +86,7 @@ frontend:
 
 ## El lockfile
 
-`aurora.lock.yaml`, en la raíz del proyecto, tiene dos claves: `cliVersion` (la versión de la CLI que renderizó la punta de `aurora/scaffold`) y `packages` (los paquetes instalados, sin duplicados y ordenados). Cualquier otra clave es un error. Cada entrada de `packages` es un nombre simple (un paquete `framework` que incluye la CLI) o un objeto `{ name, source }` (una `framework-solution`, donde `source` es la URL de su repositorio):
+`aurora.lock.yaml`, en la raíz del proyecto, tiene dos claves obligatorias, `cliVersion` (la versión de la CLI que renderizó la punta de `aurora/scaffold`) y `packages` (los paquetes instalados, sin duplicados y ordenados), y una opcional, `pipeline` (el conjunto de pipeline de despliegue que instaló el proyecto, como `<plataforma-ci>/<plataforma-alojamiento>`, por ejemplo `github/coolify`). Cualquier otra clave es un error. Cada entrada de `packages` es un nombre simple (un paquete `framework` que incluye la CLI) o un objeto `{ name, source }` (una `framework-solution`, donde `source` es la URL de su repositorio):
 
 ```yaml
 cliVersion: 3.2.0
@@ -94,7 +94,10 @@ packages:
   - identity
   - name: business-partner-portal
     source: <repository-url>
+pipeline: github/coolify
 ```
+
+`pipeline` no aparece cuando el proyecto no tiene un conjunto de pipeline, y la CLI nunca lo deduce de los archivos del proyecto. Lo escribe `catalyst pipeline`; `catalyst add` y `catalyst upgrade` renderizan los archivos del conjunto declarado. Un valor que no sean dos segmentos no vacíos separados por una barra es un error.
 
 `catalyst add <package> --from <repository-url>` escribe la forma de objeto. `catalyst add` y `catalyst upgrade` descargan cada entrada `source` en la etiqueta igual a la versión de la CLI. Por cada una, el renderizado escribe además su manifiesto en `blueprint/packages/<package>.yaml` del proyecto: no lo edites.
 

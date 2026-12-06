@@ -40,6 +40,8 @@ El tarball público de la CLI incluye solo el scaffold, el harness y los paquete
 
 `aurora.lock.yaml`, en la raíz del proyecto, es el único registro de lo que está instalado. Guarda los paquetes instalados y la versión de la CLI que renderizó la punta de la rama de proveedor. Un paquete del framework es un nombre simple; una framework solution es una entrada `{ name, source }`, donde `source` es el repositorio del que viene. No hay versión por paquete: la CLI, los paquetes del core y los paquetes del catálogo comparten una sola versión. Los comandos que necesitan el conjunto instalado se niegan a ejecutarse sin el lockfile.
 
+El lockfile registra además, de forma opcional, el conjunto de pipeline de despliegue que instaló el proyecto (`pipeline: github/coolify`). Una vez declarado, `catalyst add` y `catalyst upgrade` renderizan los archivos del conjunto como cualquier otro archivo de paquete, de modo que una corrección de la plantilla llega al proyecto por la misma fusión a tres bandas y tus cambios en esos archivos se conservan. Un lockfile sin el campo no renderiza ningún archivo de pipeline: la CLI nunca deduce un conjunto a partir de los archivos que encuentra.
+
 ### La rama de proveedor
 
 `catalyst new` crea una rama llamada `aurora/scaffold`. Contiene lo que Aurora generaría para tu proyecto: el scaffold más todo el conjunto de paquetes instalados. Tanto `catalyst add` como `catalyst upgrade` funcionan igual:

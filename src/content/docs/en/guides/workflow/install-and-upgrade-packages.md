@@ -61,7 +61,7 @@ The lockfile now holds `{ name, source }` for the package, and `blueprint/packag
    catalyst upgrade
    ```
 
-   It refuses when the lockfile is missing, when `aurora/scaffold` does not exist or when tracked files are dirty. It renders the scaffold and every locked package and merges them. It fetches each framework solution again from its `source` at the tag equal to the CLI version, so every repository must be reachable with your git credentials and carry that tag; otherwise the upgrade stops before changing anything and names the entry, the URL and the tag.
+   It refuses when the lockfile is missing, when `aurora/scaffold` does not exist or when tracked files are dirty. It renders the scaffold, every locked package and, when `aurora.lock.yaml` declares a `pipeline`, that set's files, and merges them. It fetches each framework solution again from its `source` at the tag equal to the CLI version, so every repository must be reachable with your git credentials and carry that tag; otherwise the upgrade stops before changing anything and names the entry, the URL and the tag.
 
 2. **Resolve conflicts and run the post-merge steps**, as above. The upgrade also prints the `pnpm db:generate --name <package>` commands for the packages whose backend changed.
 

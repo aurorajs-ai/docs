@@ -86,7 +86,7 @@ frontend:
 
 ## The lockfile
 
-`aurora.lock.yaml` in the project root has two keys: `cliVersion` (the CLI version that rendered the tip of `aurora/scaffold`) and `packages` (the installed packages, deduplicated and sorted). Any other key is an error. Each entry of `packages` is either a plain name (a `framework` package the CLI ships) or an object `{ name, source }` (a `framework-solution`, with `source` the URL of its repository):
+`aurora.lock.yaml` in the project root has two required keys, `cliVersion` (the CLI version that rendered the tip of `aurora/scaffold`) and `packages` (the installed packages, deduplicated and sorted), and one optional key, `pipeline` (the deploy pipeline set the project installed, as `<ci-platform>/<hosting-platform>`, for example `github/coolify`). Any other key is an error. Each entry of `packages` is either a plain name (a `framework` package the CLI ships) or an object `{ name, source }` (a `framework-solution`, with `source` the URL of its repository):
 
 ```yaml
 cliVersion: 3.2.0
@@ -94,7 +94,10 @@ packages:
   - identity
   - name: business-partner-portal
     source: <repository-url>
+pipeline: github/coolify
 ```
+
+`pipeline` is absent when the project has no pipeline set, and the CLI never infers it from the files in the project. `catalyst pipeline` writes it; `catalyst add` and `catalyst upgrade` render the declared set's files. A value that is not two non-empty segments separated by a slash is an error.
 
 `catalyst add <package> --from <repository-url>` writes the object form. `catalyst add` and `catalyst upgrade` fetch every `source` entry at the tag equal to the CLI version. For each one, the render also writes its manifest to `blueprint/packages/<package>.yaml` of the project: never edit it.
 

@@ -32,9 +32,13 @@ DESCRIPTION
   anything, when the "aurora/scaffold" branch is missing or when a tracked file has staged or unstaged changes
   (untracked files do not count): commit or stash them first.
   2. It renders the scaffold of the running CLI plus every locked package into a temporary directory, with the
-  composition files generated from the package manifests and the lockfile updated to the running CLI version. The
-  install, the backend/.env copy and the GraphQL codegen are not part of that rendering, so pnpm-lock.yaml, backend/.env
-  and backend/src/@api/graphql.ts never enter it.
+  composition files generated from the package manifests and the lockfile updated to the running CLI version. When
+  aurora.lock.yaml declares a pipeline set ("pipeline: <ci-platform>/<hosting-platform>", recorded by "catalyst
+  pipeline"), the rendering also holds that set's files from the running CLI, so a template fix reaches the project
+  through the merge; when it declares none, the rendering holds no pipeline file, whatever files the project has. A
+  declared set the running CLI does not ship stops the command before anything is committed. The install, the
+  backend/.env copy and the GraphQL codegen are not part of that rendering, so pnpm-lock.yaml, backend/.env and
+  backend/src/@api/graphql.ts never enter it.
   3. It commits that rendering on "aurora/scaffold" as a child of its tip, without switching branches or touching the
   working tree. When the rendering equals the tip it creates no commit, and it reports the scaffold as up to date only
   when the tip is already contained in the checked-out branch; otherwise it runs the merge again.

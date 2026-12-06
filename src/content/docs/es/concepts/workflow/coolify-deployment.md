@@ -7,7 +7,7 @@ description: Cómo catalyst provision, pipeline, deploy y backup llevan un proye
 
 Llevar un proyecto generado a un servidor significaba servidores montados a mano, workflows copiados y secretos pegados en paneles, nada de ello reproducible. Dos proyectos en un mismo servidor se pisaban la configuración, y nadie podía saber si un servidor seguía coincidiendo con lo que el equipo creía.
 
-Ahora la CLI trata el despliegue como una declaración. `aurora.yaml` establece cómo deben ser el servidor, los entornos y las copias de seguridad. `catalyst provision` hace que el servidor coincida con ella, `catalyst pipeline` escribe los archivos de CI y `catalyst deploy` dispara una publicación. Hoy solo existe el proveedor `coolify`. Un servidor accesible únicamente a través de una VPN también se puede desplegar: un entorno puede declarar un runner propio que `provision` instala en ese servidor.
+Ahora la CLI trata el despliegue como una declaración. `aurora.yaml` establece cómo deben ser el servidor, los entornos y las copias de seguridad. `catalyst provision` hace que el servidor coincida con ella, `catalyst pipeline` instala los archivos de CI y `catalyst deploy` dispara una publicación. Hoy solo existe el proveedor `coolify`. Un servidor accesible únicamente a través de una VPN también se puede desplegar: un entorno puede declarar un runner propio que `provision` instala en ese servidor.
 
 ## Cómo funciona
 
@@ -23,7 +23,7 @@ Ahora la CLI trata el despliegue como una declaración. `aurora.yaml` establece 
 
 **La capa de aplicación** crea únicamente lo que `aurora.yaml` declara para cada entorno. La CLI nunca lee los paquetes instalados ni el remoto de Git para decidir: existe una base de datos porque se declara `back.database`, y Redis porque se declara `back.redis: true`. Las variables de ejecución del backend salen de un archivo cifrado del repositorio (`.env.<env>.enc`, SOPS con una clave age) que `provision` descifra en memoria en tu portátil, más las que deriva la propia CLI (el par de claves OAuth y los valores de conexión a la base de datos y a Redis). La aplicación contiene exactamente esa unión: una variable añadida a mano en el panel se elimina en la siguiente ejecución.
 
-**La capa de publicación** se construye en GitHub Actions. El workflow generado construye las imágenes de la mitad que cambió, las sube a GitHub Container Registry como `<image>:<sha>` y, en un trabajo aparte, se conecta al servidor por SSH para iniciar el despliegue de Coolify de esa aplicación. La imagen del backend se ejecuta bajo PM2. `catalyst deploy` solo sube la rama de origen del entorno a `environments/<env>`, que es el disparador del workflow.
+**La capa de publicación** se construye en GitHub Actions. El workflow generado construye las imágenes de la mitad que cambió, las sube a GitHub Container Registry como `<image>:<sha>` y, en un trabajo aparte, se conecta al servidor por SSH para iniciar el despliegue de Coolify de esa aplicación. Cuando el commit anterior al push ya no está en el checkout, como tras un push forzado, el workflow no puede compararse con él y construye y despliega las dos mitades. La imagen del backend se ejecuta bajo PM2. `catalyst deploy` solo sube la rama de origen del entorno a `environments/<env>`, que es el disparador del workflow.
 
 ### Cómo se permite a CI desplegar
 
