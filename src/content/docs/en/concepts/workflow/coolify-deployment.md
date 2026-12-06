@@ -7,7 +7,7 @@ description: How catalyst provision, pipeline, deploy and backup take a project 
 
 Shipping a scaffolded project to a server used to mean hand-built servers, copied workflows and secrets pasted into dashboards, none of it reproducible. Two projects on one server overwrote each other's configuration, and nobody could tell whether a server still matched what the team believed.
 
-The CLI now treats the deployment as a declaration. `aurora.yaml` states what the server, the environments and the backups should be. `catalyst provision` makes the server match it, `catalyst pipeline` writes the CI files, and `catalyst deploy` triggers a release. Only the `coolify` provider exists today. A server reachable only through a VPN is deployable too: an environment can declare a self-hosted runner that `provision` installs on that server.
+The CLI now treats the deployment as a declaration. `aurora.yaml` states what the server, the environments and the backups should be. `catalyst provision` makes the server match it, `catalyst pipeline` installs the CI files, and `catalyst deploy` triggers a release. Only the `coolify` provider exists today. A server reachable only through a VPN is deployable too: an environment can declare a self-hosted runner that `provision` installs on that server.
 
 ## How it works
 
@@ -23,7 +23,7 @@ The CLI now treats the deployment as a declaration. `aurora.yaml` states what th
 
 **The application layer** creates only what `aurora.yaml` declares for each environment. The CLI never reads the installed packages or the Git remote to decide: a database exists because `back.database` is declared, Redis because `back.redis: true`. The backend's runtime variables come from an encrypted file in the repository (`.env.<env>.enc`, SOPS with an age key) that `provision` decrypts in memory on your laptop, plus the ones the CLI derives itself (the OAuth key pair, database and Redis connection values). The application holds exactly that union: a variable added by hand in the dashboard is removed on the next run.
 
-**The release layer** builds on GitHub Actions. The generated workflow builds the images of the half that changed, pushes them to GitHub Container Registry as `<image>:<sha>`, and then, in a separate job, connects to the server over SSH to start the Coolify deployment of that application. The backend image runs under PM2. `catalyst deploy` only pushes the environment's source branch to `environments/<env>`, which is the workflow's trigger.
+**The release layer** builds on GitHub Actions. The generated workflow builds the images of the half that changed, pushes them to GitHub Container Registry as `<image>:<sha>`, and then, in a separate job, connects to the server over SSH to start the Coolify deployment of that application. When the commit before the push is no longer in the checkout, as after a force push, the workflow cannot diff against it and builds and deploys both halves. The backend image runs under PM2. `catalyst deploy` only pushes the environment's source branch to `environments/<env>`, which is the workflow's trigger.
 
 ### How CI is allowed to deploy
 

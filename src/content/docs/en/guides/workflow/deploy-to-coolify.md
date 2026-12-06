@@ -46,7 +46,7 @@ Run the frontend and backend of a scaffolded project on a Coolify server that `c
 
 3. **Set the frontend's backend URL.** In `frontend/src/environments/environment.<config>.ts`, `api` holds two absolute URLs fixed at build time: the backend's public URL plus `/graphql`, and plus `/api`.
 
-4. **Generate the pipeline.** `catalyst pipeline` asks only for the hosting platform (choose `coolify`) and writes `.github/workflows/deploy.yml`, both Dockerfiles and their ignore files. You own them afterwards.
+4. **Install the pipeline.** Commit your work first, then run `catalyst pipeline`. It asks only for the hosting platform (choose `coolify`), records `pipeline: github/coolify` in `aurora.lock.yaml` and merges `.github/workflows/deploy.yml`, both Dockerfiles and their ignore files into your branch through `aurora/scaffold`, with a merge commit. The files are yours to edit: later `catalyst upgrade` runs merge template fixes into them and keep your changes. The command refuses to run when the lockfile is missing or records another CLI version (run `catalyst upgrade` first).
 
 5. **Encrypt the variables.** From `backend/`:
 
@@ -107,14 +107,14 @@ A GitHub-hosted runner cannot reach a server that is only reachable through a VP
        runner: true
    ```
 
-4. **Provision and regenerate the workflow.**
+4. **Provision and update the workflow.**
 
    ```bash
    catalyst provision --env prod
-   catalyst pipeline --force      # only if the workflow predates the build and deploy jobs
+   catalyst upgrade               # only if the workflow predates the build and deploy jobs
    ```
 
-   `provision` installs and registers the runner and sets the repository variable `<ENV>_DEPLOY_RUNNER`. You export no variable for it: the CLI asks `gh` for a one-hour registration token for each server.
+   `catalyst upgrade` renders the pipeline set declared in `aurora.lock.yaml` and merges the template's current workflow into yours. `provision` installs and registers the runner and sets the repository variable `<ENV>_DEPLOY_RUNNER`. You export no variable for it: the CLI asks `gh` for a one-hour registration token for each server.
 5. **Deploy** with `catalyst deploy --env prod`. The build jobs run on GitHub-hosted runners and the deploy job runs on the server.
 
 To go back to a hosted runner, remove `runner` (or set it to `false`) and run `catalyst provision --env prod` again: the runner is removed from the server and from GitHub, and the variable is deleted.
@@ -130,6 +130,15 @@ catalyst backup list --env prod
 ```
 
 `catalyst backup restore --env prod --copy <id>` replaces the database and the uploads with that copy, with no confirmation prompt.
+
+### Adopt a project that already holds the pipeline files
+
+1. Run `catalyst upgrade` first if the lockfile records an older CLI version.
+2. Run `catalyst pipeline` once and choose the same set. `aurora/scaffold` has no base for those files yet, so git merges them as two additions of the same path: files identical to the set merge cleanly and files that differ conflict once.
+3. Resolve the conflicts, then `git add` and `git commit`.
+4. Push `aurora/scaffold` together with your branch: from then on every upgrade is a true three-way merge.
+
+To restore one pipeline file to its pristine rendering, run `git checkout aurora/scaffold -- <path>`. There is no overwrite flag. To undo a conflicted run, `git merge --abort`; to undo a completed one, `git reset --hard ORIG_HEAD`.
 
 ## Verify it worked
 

@@ -40,6 +40,8 @@ The public CLI tarball carries only the scaffold, the harness and the framework 
 
 `aurora.lock.yaml` at the project root is the only record of what is installed. It holds the installed packages and the CLI version that rendered the tip of the vendor branch. A framework package is a plain name; a framework solution is a `{ name, source }` entry, where `source` is the repository it came from. There is no per-package version: the CLI, the core packages and the catalog packages share one version. Commands that need the installed set refuse to run without the lockfile.
 
+The lockfile also records, optionally, the deploy pipeline set the project installed (`pipeline: github/coolify`). Once declared, `catalyst add` and `catalyst upgrade` render the set's files like any other package file, so a template fix reaches the project through the same three-way merge and your edits to those files are kept. A lockfile without the field renders no pipeline file: the CLI never infers a set from the files it finds.
+
 ### The vendor branch
 
 `catalyst new` creates a branch named `aurora/scaffold`. It holds what Aurora would generate for your project: the scaffold plus the whole set of installed packages. Both `catalyst add` and `catalyst upgrade` work the same way:
