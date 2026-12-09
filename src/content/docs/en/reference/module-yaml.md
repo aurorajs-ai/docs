@@ -94,6 +94,42 @@ Declared in the `widget` block of a property.
 
 Both string-list types are valid only on `type: array` with `arrayOptions.type: varchar`. Any other declaration stops generation and names the property. The procedure for `hint` and the choice between the two list widgets is in [Configure a frontend module](../../guides/frontend/configure-a-frontend-module/).
 
+## Front keys
+
+Declared in the `front` block of the module. This section covers `front.displayField`; the other `front` keys are in [Configure a frontend module](../../guides/frontend/configure-a-frontend-module/).
+
+`front.displayField` is declared on the TARGET module and sets the label that the selector widgets (`select`, `multiple-select` and the `search-select` family) show for one of its rows, in the option list and in the trigger. `grid-select-element` does not read it. It takes two shapes:
+
+| Shape | Example | Meaning |
+| --- | --- | --- |
+| Field name | `name` | The label is that field. Unset means `name`. |
+| Template | `'{code} - {name}'` | Each `{field}` expands to the field value. Text outside the braces is kept as is. A null field expands to an empty string. |
+
+### Relation path placeholder
+
+A template may read a field of a to-one relation of the target with `{<relation>.<field>}`:
+
+```yaml
+# blueprint/business-partner-portal/business-partner.module.yaml
+front:
+  displayField: '{tenant.name} ({tin})'
+```
+
+The path is the declaration. Every selector of that target loads the relation and nothing else needs configuring: option lists, async search and load-more pages, and the relation filter of the list. A selector that labels its selected value from the record (`async-search-select`, and the many-to-many `multiple-search-select` and `async-multiple-search-select`) reloads that value from the target by id when the record opens, with the same relations. That is one extra request per such selector. The reload changes labels, never the linked ids. A null relation renders an empty segment.
+
+`catalyst generate` validates the template when it loads the schema, before it writes any file:
+
+| Rule | If broken |
+| --- | --- |
+| Exactly two segments, `<relation>.<field>`. | A longer path stays literal text. |
+| `<relation>` is a to-one relation of the target: a `many-to-one`, or a `one-to-one`. | A to-many relation, or an unknown name, stops generation. |
+| The template has at least one flat placeholder. | Generation stops. |
+| On a `hasTenant: true` target, the relation declares `traversableInTenantScope: true`. | Generation stops. The generator never adds the flag. |
+
+Consumers that need a single field (the foreign-key column of a list, the delete toast, the free-text search column) use the first flat placeholder (`tin` above) and do not load the relation. A template without relation paths generates exactly what it did before.
+
+Not supported: searching options by the related field, `grid-select-element` (use `webComponent.displayFields`), paths of two or more hops, to-many relations in a label, and the target's own list columns showing the dotted label.
+
 ## List filters
 
 There is no `filterable` or `filter` key. The filter of each list column is derived from the property type: a `date` gets a range, an `enum` a multi-select, a many-to-one a search over the related records, and `json` or `blob` none. The mapping is in [Typed table filters reference](../frontend/typed-table-filters/#from-yaml-type-to-filter-type).

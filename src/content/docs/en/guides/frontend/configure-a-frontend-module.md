@@ -81,9 +81,11 @@ Take a freshly-scaffolded frontend module and configure it through its `*.module
    ```
 
 
-10. **Customize fields beyond the YAML's reach.** The form-component template emits `AURORA:FORM-FIELDS-START/END` markers around the field block. Anything you write inside that region survives regeneration byte-for-byte — custom validators, hand-tuned field reorderings, freeform markup, anything the layout cannot express declaratively. Concept: [Preservation regions](../../../concepts/frontend/preservation-regions/).
+10. **Label a relational selector with a field of a relation.** A selector shows the target's `front.displayField`. To show a field of a to-one relation of the target, put a path placeholder in that template, in the TARGET module's YAML: `front.displayField: '{tenant.name} ({tin})'`. The path is the declaration: every selector of that target loads `tenant` and shows it in the label, with no other key to set. Keep at least one flat placeholder (`{tin}`), one hop only, and on a `hasTenant: true` target mark the relation `traversableInTenantScope: true` yourself. Rules and limits: [Module YAML keys](../../../reference/module-yaml/#front-keys). Regenerate the target and every module that selects it (step 12).
 
-11. **Regenerate.**
+11. **Customize fields beyond the YAML's reach.** The form-component template emits `AURORA:FORM-FIELDS-START/END` markers around the field block. Anything you write inside that region survives regeneration byte-for-byte — custom validators, hand-tuned field reorderings, freeform markup, anything the layout cannot express declaratively. Concept: [Preservation regions](../../../concepts/frontend/preservation-regions/).
+
+12. **Regenerate.**
 
    ```bash
    catalyst generate front module --name=<bounded-context>/<module> --force
@@ -91,7 +93,7 @@ Take a freshly-scaffolded frontend module and configure it through its `*.module
 
    For embed scenarios, regenerate the **child first** so the parent's regen can read the child's YAML with `embedSupport: true` already in place.
 
-12. **Add the translation keys.** Aurora ships `Aurora.NoResults` for empty states; everything else is on you. Field labels, list column headers, the embed widget card title, and the form section labels all come from your transloco files using keys derived from the bounded context, module, and aggregate names.
+13. **Add the translation keys.** Aurora ships `Aurora.NoResults` for empty states; everything else is on you. Field labels, list column headers, the embed widget card title, and the form section labels all come from your transloco files using keys derived from the bounded context, module, and aggregate names.
 
 ## Verify it worked
 
