@@ -81,9 +81,11 @@ Coger un módulo frontend recién scaffoldeado y configurarlo a través de su `*
    ```
 
 
-10. **Personaliza campos más allá de lo que el YAML expresa.** La plantilla del form-component emite los marcadores `AURORA:FORM-FIELDS-START/END` alrededor del bloque de campos. Cualquier cosa que escribas dentro de esa región sobrevive a la regeneración byte por byte — validadores custom, reordenamientos manuales, markup libre, todo lo que el layout no exprese de forma declarativa. Concepto: [Regiones de preservación](../../../concepts/frontend/preservation-regions/).
+10. **Etiqueta un selector relacional con un campo de una relación.** Un selector muestra el `front.displayField` del destino. Para mostrar un campo de una relación a-uno del destino, escribe un placeholder con ruta en esa plantilla, en el YAML del módulo DESTINO: `front.displayField: '{tenant.name} ({tin})'`. La ruta es la declaración: todos los selectores de ese destino cargan `tenant` y lo muestran en la etiqueta, sin ninguna otra clave que configurar. Conserva al menos un placeholder plano (`{tin}`), un solo salto, y en un destino con `hasTenant: true` marca tú mismo la relación con `traversableInTenantScope: true`. Reglas y límites: [Claves del YAML de módulo](../../../reference/module-yaml/#claves-de-front). Regenera el destino y cada módulo que lo selecciona (paso 12).
 
-11. **Regenera.**
+11. **Personaliza campos más allá de lo que el YAML expresa.** La plantilla del form-component emite los marcadores `AURORA:FORM-FIELDS-START/END` alrededor del bloque de campos. Cualquier cosa que escribas dentro de esa región sobrevive a la regeneración byte por byte — validadores custom, reordenamientos manuales, markup libre, todo lo que el layout no exprese de forma declarativa. Concepto: [Regiones de preservación](../../../concepts/frontend/preservation-regions/).
+
+12. **Regenera.**
 
    ```bash
    catalyst generate front module --name=<bounded-context>/<module> --force
@@ -91,7 +93,7 @@ Coger un módulo frontend recién scaffoldeado y configurarlo a través de su `*
 
    Para escenarios embed, regenera el **hijo primero** para que el regen del padre pueda leer el YAML del hijo con `embedSupport: true` ya puesto.
 
-12. **Añade las keys de traducción.** Aurora publica `Aurora.NoResults` para los estados vacíos; el resto te toca. Las labels de campos, los headers de columnas de la lista, el título de la card del widget embed y las labels de las secciones del form vienen de tus ficheros transloco usando keys derivadas de los nombres del bounded context, del módulo y del agregado.
+13. **Añade las keys de traducción.** Aurora publica `Aurora.NoResults` para los estados vacíos; el resto te toca. Las labels de campos, los headers de columnas de la lista, el título de la card del widget embed y las labels de las secciones del form vienen de tus ficheros transloco usando keys derivadas de los nombres del bounded context, del módulo y del agregado.
 
 ## Verifica que funcionó
 

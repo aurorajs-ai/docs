@@ -94,6 +94,42 @@ Se declaran en el bloque `widget` de una propiedad.
 
 Ambos tipos de lista de strings solo son válidos en `type: array` con `arrayOptions.type: varchar`. Cualquier otra declaración detiene la generación y nombra la propiedad. El procedimiento para `hint` y la elección entre los dos widgets de lista están en [Configurar un módulo frontend](../../guides/frontend/configure-a-frontend-module/).
 
+## Claves de front
+
+Se declaran en el bloque `front` del módulo. Esta sección cubre `front.displayField`; las demás claves de `front` están en [Configurar un módulo frontend](../../guides/frontend/configure-a-frontend-module/).
+
+`front.displayField` se declara en el módulo DESTINO y fija la etiqueta que los widgets selectores (`select`, `multiple-select` y la familia `search-select`) muestran para una de sus filas, tanto en la lista de opciones como en el disparador. `grid-select-element` no la lee. Admite dos formas:
+
+| Forma | Ejemplo | Significado |
+| --- | --- | --- |
+| Nombre de campo | `name` | La etiqueta es ese campo. Sin declarar, vale `name`. |
+| Plantilla | `'{code} - {name}'` | Cada `{campo}` se sustituye por el valor del campo. El texto fuera de las llaves se conserva tal cual. Un campo nulo se sustituye por una cadena vacía. |
+
+### Placeholder con ruta de relación
+
+Una plantilla puede leer un campo de una relación a-uno del destino con `{<relación>.<campo>}`:
+
+```yaml
+# blueprint/business-partner-portal/business-partner.module.yaml
+front:
+  displayField: '{tenant.name} ({tin})'
+```
+
+La ruta es la declaración. Todos los selectores de ese destino cargan la relación y no hay nada más que configurar: listas de opciones, páginas de búsqueda asíncrona y de «cargar más», y el filtro de relación de la lista. Un selector que etiqueta su valor seleccionado a partir del registro (`async-search-select`, y los muchos-a-muchos `multiple-search-select` y `async-multiple-search-select`) vuelve a cargar ese valor desde el destino por id al abrir el registro, con las mismas relaciones. Eso supone una petición extra por cada selector así. La recarga cambia etiquetas, nunca los ids enlazados. Una relación nula pinta un segmento vacío.
+
+`catalyst generate` valida la plantilla al cargar el esquema, antes de escribir ningún fichero:
+
+| Regla | Si no se cumple |
+| --- | --- |
+| Exactamente dos segmentos, `<relación>.<campo>`. | Una ruta más larga se queda como texto literal. |
+| `<relación>` es una relación a-uno del destino: un `many-to-one` o un `one-to-one`. | Una relación a-muchos, o un nombre desconocido, detiene la generación. |
+| La plantilla tiene al menos un placeholder plano. | La generación se detiene. |
+| En un destino con `hasTenant: true`, la relación declara `traversableInTenantScope: true`. | La generación se detiene. El generador nunca añade la bandera. |
+
+Los consumidores que necesitan un único campo (la columna de la clave foránea de una lista, el aviso de borrado, la columna de búsqueda de texto libre) usan el primer placeholder plano (`tin` arriba) y no cargan la relación. Una plantilla sin rutas de relación genera exactamente lo mismo que antes.
+
+No se admite: buscar opciones por el campo relacionado, `grid-select-element` (usa `webComponent.displayFields`), rutas de dos o más saltos, relaciones a-muchos en una etiqueta, ni que las columnas de la propia lista del destino muestren la etiqueta con puntos.
+
 ## Filtros de lista
 
 No existe una clave `filterable` ni `filter`. El filtro de cada columna de una lista se deriva del tipo de la propiedad: un `date` recibe un rango, un `enum` un multiselector, una relación muchos-a-uno una búsqueda sobre los registros relacionados, y `json` o `blob` ninguno. La correspondencia está en la [referencia de filtros tipados de tabla](../frontend/typed-table-filters/#del-tipo-yaml-al-tipo-de-filtro).
