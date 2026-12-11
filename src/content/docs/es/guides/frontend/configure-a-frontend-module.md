@@ -29,9 +29,14 @@ Coger un módulo frontend recién scaffoldeado y configurarlo a través de su `*
    | `multiple-search-select`            | many-to-many, 50–500 opciones, filter sync                           |
    | `async-search-select`               | many-to-one con 1000+ opciones, búsqueda paginada en servidor        |
    | `async-multiple-search-select`      | many-to-many con 1000+ opciones, búsqueda paginada en servidor       |
-   | `grid-select-element`               | many-to-one renderizado como diálogo tabla                           |
+   | `grid-select-element`               | many-to-one elegido en un diálogo paginado en servidor          |
    | `grid-select-multiple-elements`     | many-to-many renderizado como tabla multi-fila                       |
    | `grid-elements-manager`             | CRUD one-to-many embebido dentro del detail del padre                |
+
+   `grid-select-element` abre un diálogo que pagina, ordena y busca en el servidor, así que la tabla destino nunca se carga entera en el formulario. No declares nada más que `widget.type: grid-select-element` y la `relationship`: las columnas del diálogo y las que admiten búsqueda salen de las columnas estándar que declara el módulo DESTINO, y la búsqueda alcanza también las columnas de relación del destino. El selector no tiene filtros por columna. El disparador muestra la etiqueta del valor enlazado del registro, construida con el `front.displayField` del destino, nunca con la página cargada en ese momento. Una relación que no es `nullable: false` muestra un botón de limpiar que pone el valor a `null`; una relación `nullable: false` no lo muestra. Dos cosas que debes saber:
+
+   - El destino debe exponer una lectura paginada: su `LIST_CONFIG` alimenta el selector, así que un destino que excluye la paginación falla en la comprobación de tipos al generar.
+   - En un módulo `hasTenant: true`, la lectura del registro carga la relación del selector, así que declara tú mismo `relationship.traversableInTenantScope: true` en ella ([Acotar un módulo por tenant](../../backend/scope-a-module-by-tenant/)).
 
    Para un `string[]` de texto libre que el usuario escribe (no un conjunto cerrado entre el que elegir), usa en cambio un widget de lista de cadenas. Ambos renderizan el control `<au-string-list>` y solo son válidos en `type: array` con `arrayOptions.type: varchar`; cualquier otra declaración aborta la generación antes de escribir ningún archivo, y el error nombra la propiedad.
 

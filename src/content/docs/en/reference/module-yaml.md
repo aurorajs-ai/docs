@@ -98,7 +98,7 @@ Both string-list types are valid only on `type: array` with `arrayOptions.type: 
 
 Declared in the `front` block of the module. This section covers `front.displayField`; the other `front` keys are in [Configure a frontend module](../../guides/frontend/configure-a-frontend-module/).
 
-`front.displayField` is declared on the TARGET module and sets the label that the selector widgets (`select`, `multiple-select` and the `search-select` family) show for one of its rows, in the option list and in the trigger. `grid-select-element` does not read it. It takes two shapes:
+`front.displayField` is declared on the TARGET module and sets the label that the selector widgets (`select`, `multiple-select` and the `search-select` family) show for one of its rows, in the option list and in the trigger. `grid-select-element` reads it too, for its trigger label only: its dialog columns come from the target's standalone columns. It takes two shapes:
 
 | Shape | Example | Meaning |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ front:
   displayField: '{tenant.name} ({tin})'
 ```
 
-The path is the declaration. Every selector of that target loads the relation and nothing else needs configuring: option lists, async search and load-more pages, and the relation filter of the list. A selector that labels its selected value from the record (`async-search-select`, and the many-to-many `multiple-search-select` and `async-multiple-search-select`) reloads that value from the target by id when the record opens, with the same relations. That is one extra request per such selector. The reload changes labels, never the linked ids. A null relation renders an empty segment.
+The path is the declaration. Every selector of that target loads the relation and nothing else needs configuring: option lists, async search and load-more pages, and the relation filter of the list. A selector that labels its selected value from the record (`async-search-select`, `grid-select-element`, and the many-to-many `multiple-search-select` and `async-multiple-search-select`) reloads that value from the target by id when the record opens, with the same relations. That is one extra request per such selector. The reload changes labels, never the linked ids. A null relation renders an empty segment.
 
 `catalyst generate` validates the template when it loads the schema, before it writes any file:
 
@@ -128,7 +128,7 @@ The path is the declaration. Every selector of that target loads the relation an
 
 Consumers that need a single field (the foreign-key column of a list, the delete toast, the free-text search column) use the first flat placeholder (`tin` above) and do not load the relation. A template without relation paths generates exactly what it did before.
 
-Not supported: searching options by the related field, `grid-select-element` (use `webComponent.displayFields`), paths of two or more hops, to-many relations in a label, and the target's own list columns showing the dotted label.
+Not supported: searching options by the related field, paths of two or more hops, to-many relations in a label, and the target's own list columns showing the dotted label.
 
 ## List filters
 
