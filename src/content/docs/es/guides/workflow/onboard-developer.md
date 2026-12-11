@@ -98,6 +98,8 @@ B3. **Abre el pull request de incorporación, con tu entrada del roster.** Añá
 
    Arranca el proyecto con `pnpm dev` desde la raíz. Para el primer inicio de sesión, consulta [Añadir IAM + OAuth](../../../tutorials/getting-started/add-iam-oauth/).
 
+   En un worktree de git, `pnpm dev` asigna a ese worktree sus propios puertos de backend y frontend, para que no choque con el checkout principal. `scripts/dev-ports.ts` lee el par del checkout principal en `frontend/angular.json`: el backend de `AURORA_BACKEND_PORT` en la configuración de build `local`, el frontend del puerto de `serve` (la configuración `local` tiene prioridad sobre `options`, y 4200 es el valor por defecto). Un worktree recibe ese par más un desplazamiento entre 1 y 99 calculado a partir de su ruta, y `pnpm dev` imprime las dos URL al arrancar. Si dos worktrees obtienen el mismo desplazamiento, el segundo falla con `EADDRINUSE`. El panel `core:dev` solo se ejecuta cuando el `package.json` de la raíz declara ese script. `pnpm dev:wt` ejecuta antes `pnpm install`, para un worktree cuyas dependencias aún no están instaladas.
+
 3. **Instala tu daemon del despachador.** Desde el checkout principal, con `main` activa y sin cambios en ficheros versionados:
 
    ```bash
