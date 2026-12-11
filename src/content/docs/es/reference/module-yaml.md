@@ -98,7 +98,7 @@ Ambos tipos de lista de strings solo son válidos en `type: array` con `arrayOpt
 
 Se declaran en el bloque `front` del módulo. Esta sección cubre `front.displayField`; las demás claves de `front` están en [Configurar un módulo frontend](../../guides/frontend/configure-a-frontend-module/).
 
-`front.displayField` se declara en el módulo DESTINO y fija la etiqueta que los widgets selectores (`select`, `multiple-select` y la familia `search-select`) muestran para una de sus filas, tanto en la lista de opciones como en el disparador. `grid-select-element` no la lee. Admite dos formas:
+`front.displayField` se declara en el módulo DESTINO y fija la etiqueta que los widgets selectores (`select`, `multiple-select` y la familia `search-select`) muestran para una de sus filas, tanto en la lista de opciones como en el disparador. `grid-select-element` también la lee, solo para la etiqueta del disparador: las columnas de su diálogo salen de las columnas estándar del destino. Admite dos formas:
 
 | Forma | Ejemplo | Significado |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ front:
   displayField: '{tenant.name} ({tin})'
 ```
 
-La ruta es la declaración. Todos los selectores de ese destino cargan la relación y no hay nada más que configurar: listas de opciones, páginas de búsqueda asíncrona y de «cargar más», y el filtro de relación de la lista. Un selector que etiqueta su valor seleccionado a partir del registro (`async-search-select`, y los muchos-a-muchos `multiple-search-select` y `async-multiple-search-select`) vuelve a cargar ese valor desde el destino por id al abrir el registro, con las mismas relaciones. Eso supone una petición extra por cada selector así. La recarga cambia etiquetas, nunca los ids enlazados. Una relación nula pinta un segmento vacío.
+La ruta es la declaración. Todos los selectores de ese destino cargan la relación y no hay nada más que configurar: listas de opciones, páginas de búsqueda asíncrona y de «cargar más», y el filtro de relación de la lista. Un selector que etiqueta su valor seleccionado a partir del registro (`async-search-select`, `grid-select-element` y los muchos-a-muchos `multiple-search-select` y `async-multiple-search-select`) vuelve a cargar ese valor desde el destino por id al abrir el registro, con las mismas relaciones. Eso supone una petición extra por cada selector así. La recarga cambia etiquetas, nunca los ids enlazados. Una relación nula pinta un segmento vacío.
 
 `catalyst generate` valida la plantilla al cargar el esquema, antes de escribir ningún fichero:
 
@@ -128,7 +128,7 @@ La ruta es la declaración. Todos los selectores de ese destino cargan la relaci
 
 Los consumidores que necesitan un único campo (la columna de la clave foránea de una lista, el aviso de borrado, la columna de búsqueda de texto libre) usan el primer placeholder plano (`tin` arriba) y no cargan la relación. Una plantilla sin rutas de relación genera exactamente lo mismo que antes.
 
-No se admite: buscar opciones por el campo relacionado, `grid-select-element` (usa `webComponent.displayFields`), rutas de dos o más saltos, relaciones a-muchos en una etiqueta, ni que las columnas de la propia lista del destino muestren la etiqueta con puntos.
+No se admite: buscar opciones por el campo relacionado, rutas de dos o más saltos, relaciones a-muchos en una etiqueta, ni que las columnas de la propia lista del destino muestren la etiqueta con puntos.
 
 ## Filtros de lista
 

@@ -29,9 +29,14 @@ Take a freshly-scaffolded frontend module and configure it through its `*.module
    | `multiple-search-select`            | many-to-many, 50–500 options, sync filter                         |
    | `async-search-select`               | many-to-one with 1000+ options, server-side paginated search      |
    | `async-multiple-search-select`      | many-to-many with 1000+ options, server-side paginated search     |
-   | `grid-select-element`               | many-to-one rendered as a table-style picker dialog               |
+   | `grid-select-element`               | many-to-one picked in a server-paginated dialog                  |
    | `grid-select-multiple-elements`     | many-to-many rendered as a multi-row table picker                 |
    | `grid-elements-manager`             | one-to-many CRUD embedded inside the parent's detail              |
+
+   `grid-select-element` opens a dialog that pages, sorts and searches on the server, so the target table is never loaded whole into the form. Declare nothing beyond `widget.type: grid-select-element` and the `relationship`: the dialog columns and the searchable ones come from the standalone columns the TARGET module declares, and the search reaches the relation columns of the target too. There are no per-column filters in the picker. The trigger shows the label of the record's linked value, built from the target's `front.displayField`, never from the page currently loaded. A relation that is not `nullable: false` shows a clear button that sets the value to `null`; a `nullable: false` relation shows none. Two things to know:
+
+   - The target must expose a paginated read: its `LIST_CONFIG` feeds the picker, so a target that excludes pagination fails type-checking at generation.
+   - On a `hasTenant: true` module, the record read loads the picker relation, so declare `relationship.traversableInTenantScope: true` on it yourself ([Scope a module by tenant](../../backend/scope-a-module-by-tenant/)).
 
    For a free-text `string[]` the user types (not a closed set to pick from), use a string-list widget instead. Both render the `<au-string-list>` control and are valid **only** on `type: array` with `arrayOptions.type: varchar`; any other declaration aborts generation before a file is written, and the error names the property.
 
