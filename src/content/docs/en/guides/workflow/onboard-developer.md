@@ -98,6 +98,8 @@ B3. **Open the onboarding pull request, with your roster entry.** Add yourself t
 
    Run the project with `pnpm dev` from the root. See [Add IAM + OAuth](../../../tutorials/getting-started/add-iam-oauth/) for the first login.
 
+   In a git worktree, `pnpm dev` gives that worktree its own backend and frontend ports, so it does not clash with the main checkout. `scripts/dev-ports.ts` reads the main checkout's pair from `frontend/angular.json`: the backend from `AURORA_BACKEND_PORT` in the `local` build configuration, the frontend from the `serve` port (the `local` configuration wins over `options`, and 4200 is the default). A worktree gets that pair plus an offset between 1 and 99 derived from its path, and `pnpm dev` prints both URLs on startup. If two worktrees land on the same offset, the second one fails with `EADDRINUSE`. The `core:dev` pane runs only when the root `package.json` declares that script. `pnpm dev:wt` runs `pnpm install` first, for a worktree whose dependencies are not installed yet.
+
 3. **Install your dispatcher daemon.** From the main checkout, with `main` checked out and a clean tracked tree:
 
    ```bash
