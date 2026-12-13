@@ -51,7 +51,7 @@ Documentar una pantalla de módulo para los usuarios finales, en un idioma, de m
    1. ...
    ```
 
-   Si el proceso cruza varias pantallas, narra aquí toda la secuencia, en el capítulo de su primer paso obligatorio, y enlaza la sección de cada una de las otras pantallas. Los demás capítulos no llevan marcador para él.
+   Si el proceso cruza varias pantallas, narra aquí toda la secuencia, en el capítulo de su primer paso obligatorio (la pantalla de un paso es la `route` de su acción en `blueprint/<bc>/actions.yaml`), y enlaza la sección de cada una de las otras pantallas. Los demás capítulos no llevan marcador para él.
 
 5. **Opcionalmente, añade un recorrido de pantalla.** Solo para lo que es específico de esta pantalla. Crea `blueprint/<bc>/manual/<lang>/tours/<module>.yaml`, con el mismo nombre que el archivo del capítulo:
 

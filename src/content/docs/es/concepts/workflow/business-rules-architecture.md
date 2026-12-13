@@ -209,7 +209,7 @@ Pasos:
 
 1. Setup pnpm + Node 26, `pnpm install --frozen-lockfile`.
 2. `pnpm br:validate` — falla en errores estructurales del catálogo de reglas.
-3. `pnpm processes:validate` — falla si un catálogo de procesos incumple su esquema o apunta a una pantalla o regla que no existe.
+3. `pnpm processes:validate` — falla si un catálogo de procesos incumple su esquema o apunta a una acción o regla que no existe.
 4. `pnpm manual:compile` — falla si a un capítulo del manual le falta cobertura de marcadores en algún idioma, o si una acción guiada apunta a una ruta que ningún elemento de la navegación tiene.
 5. `pnpm br:generate` seguido de un `git diff` contra `business-rules-index.json` y `INDEX.md`, ignorando las líneas de marca de tiempo — falla si el índice commiteado se ha desviado del regenerado (en teoría el pre-commit hook lo previene, pero el CI es el cinturón y los tirantes).
 6. `pnpm br:validate:citations || true` — advisory, nunca bloquea.

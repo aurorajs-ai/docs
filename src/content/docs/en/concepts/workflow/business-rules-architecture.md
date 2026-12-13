@@ -209,7 +209,7 @@ Steps:
 
 1. Setup pnpm + Node 26, `pnpm install --frozen-lockfile`.
 2. `pnpm br:validate` — fails on structural errors in the rules catalog.
-3. `pnpm processes:validate` — fails when a process catalog breaks its schema or points at a missing screen or rule.
+3. `pnpm processes:validate` — fails when a process catalog breaks its schema or points at a missing action or rule.
 4. `pnpm manual:compile` — fails when a manual chapter lacks marker coverage in any language, or when a guided action points at a route that no navigation item has.
 5. `pnpm br:generate` followed by a `git diff` against `business-rules-index.json` and `INDEX.md`, ignoring the timestamp lines — fails if the committed index drifted from the regenerated one (in theory the pre-commit hook prevents this, but CI is the belt-and-braces).
 6. `pnpm br:validate:citations || true` — advisory, never blocks.
