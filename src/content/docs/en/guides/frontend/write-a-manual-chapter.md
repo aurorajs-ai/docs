@@ -51,7 +51,7 @@ Document one module screen for end users, in one language, so that it appears in
    1. ...
    ```
 
-   When the process crosses several screens, narrate the whole sequence here, in the chapter of its first mandatory step, and link the section of each other screen's chapter. The other chapters carry no marker for it.
+   When the process crosses several screens, narrate the whole sequence here, in the chapter of its first mandatory step (the screen of a step is the `route` of its action in `blueprint/<bc>/actions.yaml`), and link the section of each other screen's chapter. The other chapters carry no marker for it.
 
 5. **Optionally, add a screen tour.** Only for what is specific to this screen. Create `blueprint/<bc>/manual/<lang>/tours/<module>.yaml`, named like the chapter file:
 

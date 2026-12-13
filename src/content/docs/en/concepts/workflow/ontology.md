@@ -27,7 +27,7 @@ Each layer uses the one below it:
 
 - A rule is about an object. Its "Trigger en" field names the object and the operation that trigger it, for example "`equipment` (creation and update)".
 - An action takes the user to the screen of an object.
-- A process orders the screens the user goes through towards a goal, and cites the rules that constrain it.
+- A process orders the actions the user goes through towards a goal, and cites the rules that constrain it. Each step is the id of an action.
 
 ### One artifact per question
 
@@ -63,7 +63,6 @@ When a sentence of a requirement has no obvious home, its shape decides:
 
 - **Objects have no business names.** The module YAML carries technical descriptions in English. A business user does not read them, and objects and fields have no per-language labels.
 - **An action takes the user somewhere; it does not execute.** It opens a screen, can open the creation form with fixed-option fields already selected, and can start a guided tour. It never saves: the user always confirms.
-- **A process step names a screen, not an action.** The step `fiscal.tax` and the action with `route: /fiscal/tax` point at the same screen with two identifiers. The step does not say whether the user creates or opens either.
 - **Rules are prose.** The validator checks their structure, and the semantic audit looks for contradictions between pairs of rules. No formal check proves that two rules do not collide.
 - **The model is not available at runtime.** Neither the module YAML nor the rule catalog is loaded into the application. The assistant knows the application through the manual and the actions, not through the data model.
 

@@ -27,7 +27,7 @@ Cada capa usa la de abajo:
 
 - Una regla habla de un objeto. Su campo «Trigger en» nombra el objeto y la operación que la disparan, por ejemplo «`equipment` (creación y actualización)».
 - Una acción lleva al usuario a la pantalla de un objeto.
-- Un proceso ordena las pantallas por las que pasa el usuario hacia un objetivo, y cita las reglas que lo limitan.
+- Un proceso ordena las acciones por las que pasa el usuario hacia un objetivo, y cita las reglas que lo limitan. Cada paso es el id de una acción.
 
 ### Un artefacto por pregunta
 
@@ -63,7 +63,6 @@ Cuando una frase de un requisito no tiene un sitio obvio, su forma lo decide:
 
 - **Los objetos no tienen nombre de negocio.** El YAML del módulo lleva descripciones técnicas en inglés. Una persona de negocio no las lee, y no hay etiquetas por idioma para objetos y campos.
 - **Una acción lleva, no ejecuta.** Abre una pantalla, puede abrir el formulario de alta con campos de opciones fijas ya elegidos y puede arrancar un recorrido guiado. Nunca guarda: el usuario confirma siempre.
-- **Un paso de proceso nombra una pantalla, no una acción.** El paso `fiscal.tax` y la acción con `route: /fiscal/tax` señalan la misma pantalla con dos identificadores. El paso tampoco dice si el usuario crea o abre.
 - **Las reglas son prosa.** El validador comprueba su estructura y la auditoría semántica busca contradicciones entre parejas de reglas. Ninguna comprobación formal demuestra que dos reglas no chocan.
 - **El modelo no está disponible en ejecución.** Ni el YAML de los módulos ni el catálogo de reglas se cargan en la aplicación. El asistente conoce la aplicación por el manual y por las acciones, no por el modelo de datos.
 
