@@ -47,12 +47,23 @@ Guardar una definición genera **una regla por fila**, con sus condiciones y acc
 El consumidor llama a `evaluate(entityType, item, options)` cuando su propio proceso lo decide.
 
 1. El motor lee las reglas activas de la entidad en cada llamada. No hay caché, así que una edición se aplica en la siguiente evaluación.
-2. Las reglas se procesan una a una en **prioridad** ascendente, que se deriva de la posición de la definición y después de la fila. Los empates se resuelven por orden de creación.
-3. Una regla se cumple cuando se cumplen todas sus condiciones. Una regla sin condiciones se cumple siempre.
-4. Si se cumple, sus acciones se ejecutan antes de evaluar la siguiente regla, de modo que una regla posterior ve los efectos persistidos de las anteriores. Los hechos leídos durante la ejecución se memorizan, y la memoria se vacía tras cada regla que ejecutó alguna acción.
-5. Una regla cumplida con la marca *parar aquí* termina la evaluación después de sus propias acciones. El resultado la nombra en `stoppedAtRuleId`.
+2. Una llamada es un **paso** con dos fases. **Recolección**: las reglas se evalúan una a una en **prioridad** ascendente, que se deriva de la posición de la definición y después de la fila (los empates se resuelven por orden de creación). Una regla se cumple cuando se cumplen todas sus condiciones; una regla sin condiciones se cumple siempre. En esta fase no se ejecuta ninguna acción, y todas las condiciones leen los mismos hechos memorizados.
+3. Una regla cumplida con la marca *parar aquí* termina la recolección: se recoge, las reglas posteriores ni se evalúan ni aparecen en el resultado, y el resultado la nombra en `stoppedAtRuleId`. Las reglas recogidas antes y la propia regla marcada siguen aplicando sus acciones.
+4. **Aplicación**: las acciones de las reglas recogidas se ejecutan en el orden de las reglas y después por el orden propio de cada acción, cada una en su propio punto de guardado.
+5. Antes de aplicar, el motor descarta las acciones que una exclusión declarada elimina (ver más abajo).
 
 La ejecución es de una sola pasada: ninguna regla se evalúa dos veces y ninguna acción inicia una evaluación nueva. Las reglas se acumulan: todas las que se cumplen actúan, salvo que intervenga una marca de parada.
+
+**Ninguna condición ve una acción del mismo paso.** Una regla que deba cumplirse según lo que escribió la acción de otra pertenece a un *paso posterior*, y un paso posterior es otra llamada a `evaluate`, que lee los efectos persistidos de la primera. Por ejemplo, un consumidor puede evaluar una tabla de identificación y después una tabla de negocio que ve el proveedor que asoció la primera.
+
+### Excluir acciones
+
+Dos acciones recogidas en el mismo paso pueden ser incompatibles: aprobar una factura que otra regla retiene. La declaración de la acción puede listar en `excludes` los códigos de acción que la excluyen. Cuando se recoge en el mismo paso cualquier *otra* acción de uno de esos códigos, el motor no ejecuta la acción excluida y la informa con estado `excluded` y código de error `ACTION_EXCLUDED`, con el nombre de las acciones que la excluyen y de sus reglas.
+
+- La decisión se toma sobre lo recogido, antes de ejecutar ninguna acción: no importa el desenlace de la acción excluyente (un `APPROVE` excluido sigue excluido aunque falle el `HOLD` que lo excluye) ni la prioridad.
+- `excluded` no es `failed`: la acción nunca se ejecutó y no hubo nada que deshacer.
+- La exclusión mutua elimina ambas acciones.
+- **El motor no infiere ninguna exclusión.** Solo se aplica lo que lista la declaración; un consumidor que no declara ninguna no obtiene ninguna. En el arranque el registrador rechaza una entrada que nombre la propia acción o un código que la entidad no ofrece (`MOVE_TO_STATE` cuenta solo en una entidad con `stateMachines`).
 
 **Aislamiento de fallos.** Cada acción se ejecuta en su propio punto de guardado (savepoint) de la transacción de la evaluación. Una acción que falla se deshace sola y se informa como fallida; las demás acciones se ejecutan igualmente. Un código de campo, operador o acción que el catálogo conserva pero que el código en ejecución ya no registra produce un error explícito en el resultado, nunca un salto silencioso.
 
@@ -70,9 +81,9 @@ Una entidad que declara `stateMachines` se adhiere a la acción integrada `MOVE_
 
 ## Compromisos y límites
 
-- Un campo que una acción puede cambiar debe resolverse desde el estado persistido, usando las `options` que pasa el motor (llevan la transacción de la ejecución), no desde el elemento en memoria, que el motor nunca muta.
+- Los hechos están congelados dentro de un paso. Un campo que una acción puede cambiar debería resolverse desde el estado persistido, usando las `options` que pasa el motor (llevan la transacción de la ejecución), no desde el elemento en memoria, que el motor nunca muta: eso es lo que lee un paso posterior.
 - Un efecto externo irreversible (un correo, una llamada a otro sistema) no debe ejecutarse dentro de una acción: un savepoint no puede deshacerlo y la transacción del consumidor aún puede revertirse. Emítelo como evento después de confirmar la transacción. Las acciones que cambian estado siguen siendo síncronas.
-- No hay encadenamiento ni segunda pasada.
+- No hay encadenamiento dentro de un paso ni segunda pasada: una regla no puede reaccionar a una acción de la misma evaluación.
 - El paquete requiere `identity` y se instala con `catalyst add automation`.
 
 ## Relacionado

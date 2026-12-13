@@ -52,7 +52,7 @@ Let administrators author decision tables over one of your aggregates, and run t
 
    A malformed declaration, or registering the same `entityType` twice in a process, fails the boot with a message that names the entry.
 
-2. **Read facts from persisted state when an action can change them.** If an earlier action of the same evaluation can change a field, resolve it from the database using the `options` the engine passes (`resolve: async (item, options) => ...`), not from `item`.
+2. **Read facts from persisted state when an action can change them.** Conditions never see an action of the same `evaluate` call, but a later call does. Resolve a field an action can change from the database using the `options` the engine passes (`resolve: async (item, options) => ...`), not from `item`, so the later call reads the new value. A rule that must match on what another rule's action wrote goes in a later step: a second `evaluate` call.
 
 3. **Evaluate when your process decides.** Inject `AUTOMATION_RULES_ENGINE_EVALUATOR`:
 
@@ -60,11 +60,19 @@ Let administrators author decision tables over one of your aggregates, and run t
    const result = await this.evaluator.evaluate('Invoice', invoice, repositoryOptions);
    ```
 
-   Pass your transaction in `repositoryOptions` to join it; without one the engine opens its own. The call throws when `entityType` was not registered in this process. The result lists each rule in the order it ran, each condition outcome (`held`, `not-held`, `error`), each action status (`succeeded`, `failed`) and `stoppedAtRuleId`. The engine stores none of it: log it if you need a trace.
+   Pass your transaction in `repositoryOptions` to join it; without one the engine opens its own. The call throws when `entityType` was not registered in this process. The result lists each rule in the order it ran, each condition outcome (`held`, `not-held`, `error`), each action status (`succeeded`, `failed`, `excluded`) and `stoppedAtRuleId`. The engine stores none of it: log it if you need a trace.
 
-4. **Optionally add an operator.** The six built-in operators cover most cases. For another one, call `registerOperator` at boot with a code, a label, a `valueKind` (`NONE`, `SINGLE` or `LIST`), the `valueTypes` it accepts and an `evaluate(fact, operand)` function.
+4. **Optionally declare that an action excludes others.** When two actions must never run in the same step (approve an invoice another rule holds), list on the one that must give way the codes that exclude it:
 
-5. **Optionally opt into `MOVE_TO_STATE`.** Add `stateMachines` to the registration, one binding per state field:
+   ```ts
+   { code: 'APPROVE', label: 'Approve', excludes: ['HOLD', 'REVIEW'], execute: async (context) => { /* ... */ } }
+   ```
+
+   If any other action of those codes is collected in the same `evaluate` call, `APPROVE` does not run and the result reports it `excluded` with error code `ACTION_EXCLUDED`, whatever the outcome of the excluding action. The engine infers nothing: without `excludes`, every collected action runs. The boot fails if an entry names the action itself or a code the entity does not offer.
+
+5. **Optionally add an operator.** The six built-in operators cover most cases. For another one, call `registerOperator` at boot with a code, a label, a `valueKind` (`NONE`, `SINGLE` or `LIST`), the `valueTypes` it accepts and an `evaluate(fact, operand)` function.
+
+6. **Optionally opt into `MOVE_TO_STATE`.** Add `stateMachines` to the registration, one binding per state field:
 
    ```ts
    stateMachines: [{
@@ -76,20 +84,22 @@ Let administrators author decision tables over one of your aggregates, and run t
 
    The consumer keeps owning the column. The `field` must be the one the machine was registered with. `MOVE_TO_STATE` is reserved: declaring an action with that code fails the boot.
 
-6. **Author the rules.** In the Automation section of the admin panel, create a definition for your entity, add condition and action columns, then rows. Saving generates the rules.
+7. **Author the rules.** In the Automation section of the admin panel, create a definition for your entity, add condition and action columns, then rows. Saving generates the rules.
 
 ## Verify it worked
 
 - After boot, your entity, fields, action types and operators appear in the Automation screens.
 - Create a definition with a row that matches a test item, call `evaluate`, and check that the result lists the rule with `isMatched: true` and the action as `succeeded`.
 - Add a *stop here* row above another matching row and confirm `stoppedAtRuleId` names it and the later rule is absent from the result.
+- If you declared `excludes`, collect both actions in one step and confirm the excluded one is reported `excluded`.
 
 ## Troubleshooting
 
 - **A field is missing in the panel after a code change.** Registration runs at boot: restart the backend.
 - **The result reports `ACTION_TYPE_NOT_REGISTERED` or `FIELD_NOT_REGISTERED`.** The catalog still holds a code the running code no longer registers (dropped codes are never deleted). Re-register it or remove the rule that uses it.
-- **A condition on a field reads a stale value.** The field resolves from the in-memory item while an earlier action changes it. Resolve it from persisted state through `options`.
-- **The boot fails with "Invalid rules engine declaration".** The message names the entity and the entry: a duplicate code, a missing or unexpected `options` resolver, or an empty `stateMachines` list (omit it to opt out).
+- **A rule does not match what another rule's action just wrote.** By design: no condition sees an action of the same `evaluate` call. Move that rule to a later step, a second `evaluate` call, and resolve the field from persisted state through `options`.
+- **An action is reported `excluded`.** Another collected action of a code in its `excludes` is in the same step. The error names the excluding actions and their rules; it is not a failure.
+- **The boot fails with "Invalid rules engine declaration".** The message names the entity and the entry: a duplicate code, a missing or unexpected `options` resolver, or an `excludes` entry that names the action itself or an unknown code, or an empty `stateMachines` list (omit it to opt out).
 
 ## Related
 
