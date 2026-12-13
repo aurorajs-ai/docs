@@ -24,8 +24,8 @@ Es el camino canónico. Seis pasos, y el último es el único específico de bus
 3. **`/openspec-apply-change`.** Claude implementa el cambio. El catálogo permanece intacto en este punto.
 4. **`/openspec-archive-change <name>`.** El cambio se mueve a `openspec/changes/archive/`.
 5. **`/business-rules:promote [<archive-name>]`.** Aquí es donde el catálogo se actualiza. El comando corre en dos mitades dentro de la misma sesión.
-   - Primero el script aplica las acciones deterministas: las derogaciones reciben `state: derogated` + nota de derogación, las reglas nuevas reciben un scaffold con el siguiente ID secuencial bajo `state: proposed` y placeholders `[VERIFICAR]`, y el índice se regenera.
-   - A continuación Claude lee la propuesta, el design, las specs, el código y los tests, y escribe el body real de cada regla nueva — `Enunciado`, tabla exhaustiva de casos, `Implementa`, `Tests`. Tras tu confirmación, cambia `state: proposed` por `active`.
+   - Primero el script aplica las acciones deterministas: cada derogación mueve la sección de la regla a una fila de lápida en `_tombstones.md`, las reglas nuevas reciben un scaffold con el siguiente ID secuencial bajo `state: proposed` y placeholders `[VERIFICAR]`, y el índice se regenera.
+   - A continuación Claude lee la propuesta, el design, las specs, el código y los tests, y escribe el body real de cada regla nueva — `Enunciado`, tabla exhaustiva de casos, `Implementa`, `Tests` — y rellena las sucesoras de cada lápida. Tras tu confirmación, cambia `state: proposed` por `active`.
 6. **Commit.** El pre-commit hook regenera el índice y valida el catálogo. El commit aterriza.
 
 La forma de la sección `## Business rules affected` en la propuesta importa. Claude te la escribe en el paso 1; si tienes que editarla a mano, la shape es:
@@ -79,37 +79,39 @@ Para fixes ad-hoc fuera de un cambio OpenSpec.
 
 ### Crear una regla nueva
 
-1. Abre el `.md` destino y añade una nueva sección `## BR-<ID>`, donde `<ID>` es el siguiente número secuencial para el prefijo del fichero (no reutilices IDs derogados).
+1. Abre el `.md` destino y añade una nueva sección `## BR-<ID>`, donde `<ID>` es el siguiente número secuencial para el prefijo del fichero (no reutilices un ID listado en `_tombstones.md`: `pnpm br:validate` lo rechaza).
 2. Rellena la tabla de metadata, `Enunciado`, tabla exhaustiva de casos e `Implementa` (la espina obligatoria — ver [Anatomía de una business rule](../../../concepts/workflow/business-rule-anatomy/)).
 3. Marca `[VERIFICAR]` o `[ASUNCIÓN]` solo en celdas en las que realmente tengas dudas.
 4. `pnpm br:generate && pnpm br:validate` (o deja que el pre-commit hook lo haga).
 
 ### Derogar una regla
 
-Las reglas no se editan en su semántica. Para retirar o reemplazar una:
+Las reglas no se editan en su semántica. Para retirar o reemplazar una, sácala de su fichero de agregado y déjala como lápida (*tombstone*: una fila que conserva su ID reservado, sin el texto):
 
 1. Localiza la regla: `pnpm br:check BR-PROD-EVENT-005`.
-2. En su `.md`, modifica la tabla de metadata:
-
-   ```diff
-   | Campo       | Valor                                |
-   | ----------- | ------------------------------------ |
-   - | Estado      | `active`                             |
-   + | Estado      | `derogated`                          |
-   | Severidad   | `blocking`                           |
-   - | Origen      | retro-documentada                    |
-   + | Origen      | retro-documentada (derogada por BR-PROD-EVENT-007) |
-   ```
-
-3. Añade una sección `### Derogación` al final del body:
+2. Borra la sección completa de la regla en el `.md` de su agregado, desde su heading `## BR-PROD-EVENT-005 —` hasta el siguiente heading `## `.
+3. Añade una fila a `blueprint/<bc>/business-rules/_tombstones.md`, donde `<bc>` es el directorio del fichero en el que vivía la regla. Si el fichero aún no existe, créalo con su cabecera:
 
    ```markdown
-   ### Derogación
+   # Lápidas de production-planning
 
-   Derogada el 2026-06-15 por **BR-PROD-EVENT-007**. Razón breve: <motivo>.
+   > Reglas derogadas de este bounded context. Su identificador no se reutiliza. El texto completo está en
+   > el historial de git y en el cambio que la derogó.
+
+   | ID | Título | Derogada | Cambio | Sucesoras |
+   | --- | --- | --- | --- | --- |
+   | BR-PROD-EVENT-005 | <título de la regla> | 2026-06-15 | `openspec/changes/archive/<name>/` | BR-PROD-EVENT-007 |
    ```
 
-4. Si hay una regla sustituta, créala bajo un ID nuevo (la derogada nunca se reutiliza). Cruza-refiérelo en `Reglas relacionadas` de la sustituta:
+   | Columna     | Contenido                                                                                                                   |
+   | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+   | `ID`        | El ID de la regla. Queda reservado para siempre.                                                                            |
+   | `Título`    | El título del heading de la regla. Una barra vertical dentro del título se escribe `\|`.                                    |
+   | `Derogada`  | Fecha ISO `YYYY-MM-DD`.                                                                                                     |
+   | `Cambio`    | Dónde viven el texto completo y el motivo: `openspec/changes/archive/<name>/`, una tarea del Backlog `T-<n>` o un commit `` `<sha>` ``. |
+   | `Sucesoras` | IDs separados por coma de las reglas que la reemplazan, o `—` si se retiró sin sustituta.                                   |
+
+4. Si hay una regla sustituta, créala bajo un ID nuevo e inclúyelo en `Sucesoras`. Cruza-refiere la antigua en `Reglas relacionadas` de la sustituta:
 
    ```markdown
    - **BR-PROD-EVENT-005** (derogada por esta regla)
@@ -117,7 +119,19 @@ Las reglas no se editan en su semántica. Para retirar o reemplazar una:
 
 5. `pnpm br:generate && pnpm br:validate`.
 
-El body de la regla derogada permanece en el fichero para siempre, para que las citas históricas en código, commits y tickets sigan siendo legibles. El catálogo crece monotónicamente — derogar nunca borra.
+La lápida conserva tres cosas que el fichero del agregado ya no lleva: el ID queda reservado, así que `br:validate` rechaza una regla nueva que lo tome; las citas del ID en código, commits y tickets siguen resolviendo, de modo que las anotaciones `@rule` no se vuelven huérfanas; y `pnpm br:check BR-PROD-EVENT-005` muestra la fecha, el cambio y las sucesoras. El texto completo de la regla se recupera con `git log -S "## BR-PROD-EVENT-005 —" -- blueprint/<bc>/business-rules/` y en el cambio indicado en `Cambio`.
+
+`/business-rules:promote` hace los pasos 2 y 3 por cada `deroga` de una propuesta archivada, con la fecha de hoy y el cambio archivado como `Cambio`. Deja `Sucesoras` en `—`, y Claude rellena el ID de la sucesora en la segunda mitad del comando, cuando la regla nueva ya tiene su número real.
+
+### Mover las reglas derogadas a lápidas
+
+Un proyecto cuyos ficheros de agregado aún contienen reglas en estado `derogated` falla en `pnpm br:validate`. El error nombra cada regla y el script de migración. Ejecútalo una sola vez:
+
+```bash
+npx tsx scripts/business-rules/migrate-tombstones.ts
+```
+
+Por cada regla derogada, el script lee la fecha, el cambio y los IDs de las sucesoras de su nota `### Derogación`, elimina la sección y añade la fila de lápida. Imprime una línea de revisión por cada regla movida: comprueba las sucesoras, porque una nota que menciona una regla relacionada y no una sustituta produce una sucesora errónea. Una regla cuya nota no tiene fecha o no nombra ningún cambio se queda donde está y el script termina con código `1`: añade la línea que falta a la nota y vuelve a ejecutarlo. Después ejecuta `pnpm br:generate && pnpm br:validate` y haz commit. Los scripts viajan en la plantilla del proyecto, así que `catalyst upgrade` los trae.
 
 ### Modificar una regla (= derogar + crear)
 
@@ -149,7 +163,7 @@ Normalmente no hace falta correrlo a mano; el pre-commit hook lo hace automátic
 
 ### `pnpm br:validate`
 
-Validador estructural. Falla con exit code `1` en errores que abortan el commit (frontmatter inválido, IDs duplicados, valores ilegales de `Estado`/`Severidad`); sale con `2` en warnings que no bloquean (paths en `Implementa` que no existen en disco).
+Validador estructural. Falla con exit code `1` en errores que abortan el commit (frontmatter inválido, IDs duplicados, valores ilegales de `Estado`/`Severidad`, una regla nueva que toma el ID de una lápida, una regla en estado `derogated` dejada en un fichero de agregado, una fila de lápida mal formada); sale con `2` en warnings que no bloquean (paths en `Implementa` que no existen en disco).
 
 ```bash
 pnpm br:validate
@@ -161,7 +175,7 @@ Re-córrelo después de cada edición del catálogo. El pre-commit hook lo encad
 
 ### `pnpm br:validate:citations`
 
-Recorre `backend/src/` y `frontend/src/` buscando anotaciones `@rule BR-...` y las cruza con el catálogo. Reporta huérfanas (citas a IDs inexistentes) y zombis (reglas activas con cero citas durante más de 30 días). Advisory — nunca bloquea el commit ni el PR.
+Recorre `backend/src/` y `frontend/src/` buscando anotaciones `@rule BR-...` y las cruza con el catálogo. Reporta huérfanas (citas a IDs que no existen ni como regla ni como lápida) y zombis (reglas activas con cero citas durante más de 30 días). Advisory — nunca bloquea el commit ni el PR.
 
 ```bash
 pnpm br:validate:citations
@@ -181,7 +195,7 @@ Validación dirigida. Cuatro modos según el argumento:
 # Modo 1 — por agregado (lista las reglas del agregado):
 pnpm br:check production-planning/production-order-position-event
 
-# Modo 2 — por regla (detalle completo de una regla):
+# Modo 2 — por regla (detalle completo de una regla; para el ID de una lápida, su fecha, cambio y sucesoras):
 pnpm br:check BR-PROD-HEADER-001
 
 # Modo 3a — por branch (diff vs main):
