@@ -54,7 +54,7 @@ Tres constraints hacen del ID una moneda estable que viaja por código, prosa, c
 
 - **En mayúsculas, deliberadamente.** Resalta visualmente en cualquier contexto — comentarios JSDoc, subjects de commits, descripciones de PR, tickets de soporte.
 - **Abreviaturas estables.** Un BC y un agregado pueden usar su nombre largo o una forma corta, pero la forma elegida es permanente para ese agregado. `BR-PROD-EVENT-*` y `BR-PRODUCTION-EVENT-*` no pueden coexistir para el mismo agregado.
-- **Los números nunca se reutilizan.** Cuando una regla se deroga, su `NNN` queda quemado permanentemente. La siguiente regla coge el número siguiente. Esto garantiza que las citas históricas no se vuelvan ambiguas: un comentario en código que cita `BR-PROD-EVENT-005` siempre resuelve a la misma regla, esté activa o derogada.
+- **Los números nunca se reutilizan.** Cuando una regla se deroga, su `NNN` queda quemado permanentemente: la lápida mantiene reservado el ID, y la siguiente regla coge el número siguiente. Esto garantiza que las citas históricas no se vuelvan ambiguas: un comentario en código que cita `BR-PROD-EVENT-005` siempre resuelve a la misma regla, esté activa o derogada.
 
 La primera regla que un fichero recibe establece su prefijo; las siguientes lo heredan. Cuando `/business-rules:promote` scaffolda una regla nueva, infiere el prefijo de las reglas existentes; para ficheros vacíos, la propuesta debe declarar el prefijo explícitamente.
 
@@ -124,7 +124,7 @@ Cada regla declara dos dimensiones ortogonales en su tabla de metadata.
 | Valor       | Significado                                                                                                                                |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `active`    | Implementada en código y vigente.                                                                                                          |
-| `derogated` | Retirada o sustituida. Su ID queda quemado permanentemente. El body se mantiene para que las citas históricas se sigan leyendo.            |
+| `derogated` | Retirada o sustituida. Existe solo como fila de lápida; su ID queda reservado para siempre y las citas históricas siguen resolviendo.     |
 | `proposed`  | Documentada pero todavía no implementada. El uso legítimo es el gap producto-↔-código — hacer auditable una regla deseada pero sin shippear. |
 
 **Severidad** es lo que ocurre si la regla se rompe.
@@ -202,6 +202,10 @@ Ediciones que **no** cuentan como cambios semánticos (y por tanto sí están pe
 - Resolver un marcador `[VERIFICAR]` o `[ASUNCIÓN]` una vez confirmada la respuesta.
 - Añadir filas a la tabla de casos que cubran más espacio sin contradecir lo cubierto.
 
+### Dónde vive una regla derogada
+
+Una regla derogada sale de su fichero de agregado y queda como una fila de `blueprint/<bc>/business-rules/_tombstones.md` (una lápida): ID, título, fecha de derogación, el cambio que guarda el texto completo y el motivo, y las reglas sucesoras. Así, el fichero de un agregado muestra solo lo que está en vigor, y el texto completo de una regla retirada queda a un `git log -S` de distancia. El índice generado conserva cada lápida en `byId` con `state: derogated`, de modo que el ID sigue reservado y las citas `@rule` que lo nombran siguen resolviendo.
+
 La guía de mantenimiento detalla la mecánica de derogación + creación.
 
 ## Por qué existe cada constraint
@@ -210,6 +214,6 @@ Una pregunta sutil es por qué el formato es exactamente este. Tres razones gobi
 
 - **El catálogo debe sobrevivir a los resets de contexto de la IA.** Una futura sesión de Claude Code, sin memoria de esta conversación, tiene que poder localizar, citar y razonar sobre una regla. Eso requiere IDs estables, un frontmatter machine-parseable y una shape de body lo suficientemente consistente para que un hook la resuma en unos miles de caracteres.
 - **El catálogo debe sobrevivir a la rotación del equipo.** Un dev nuevo leyendo `BR-PROD-EVENT-007` debería aprender qué dice la regla, dónde se enforza y qué la precede. Eso requiere el `Enunciado`, la tabla de casos, la lista `Implementa` y el bloque `Reglas relacionadas`.
-- **El catálogo no debe convertirse en una wishlist.** Cada constraint que fuerza framing post-implementación (el estado `active` solo después de que el código aterrice, `proposed` solo para gaps producto-↔-código documentados, derogación que nunca borra) está para mantener el catálogo pegado a lo que el código realmente hace.
+- **El catálogo no debe convertirse en una wishlist.** Cada constraint que fuerza framing post-implementación (el estado `active` solo después de que el código aterrice, `proposed` solo para gaps producto-↔-código documentados, una regla derogada conserva su ID como lápida) está para mantener el catálogo pegado a lo que el código realmente hace.
 
 Para las piezas en movimiento que convierten esos constraints en automatización real — scripts, hooks, slash commands, skill, workflow de CI — consulta [Arquitectura del sistema](../business-rules-architecture/).

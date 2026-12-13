@@ -89,13 +89,15 @@ Ubicación: `blueprint/business-rules-index.json`. Generado, nunca editado a man
 }
 ```
 
+Cada lápida de un fichero `_tombstones.md` (ver [Anatomía de una business rule](../business-rule-anatomy/)) es también una entrada de `byId`, con `state: "derogated"`, `filePath` apuntando al fichero de lápidas y un objeto `tombstone` (`derogatedOn`, `change`, `successors`). Las lápidas cuentan en `totalRules` y `derogatedRules`, y no aparecen en `byBoundedContext`, `byAggregate`, `byKeyword` ni `byPath`: esos mapas llevan al lector a las reglas que gobiernan algo.
+
 Cinco consumidores dependen de él: `audit.ts` (salud + drift), `check.ts` (sus cuatro modos), `promote.ts` (para localizar reglas a derogar), `validate-citations.ts` (para cruzar IDs `@rule`) y el hook `inject-prompt-context.ts` (para puntuar relevancia contra un prompt).
 
 Las claves están en inglés a propósito. El JSON es un artefacto estructural consumido por tooling; la mezcla bilingüe solo aplica al contenido de las reglas, nunca a las claves de formato.
 
 ### 4. El índice humano (`docs/business-rules/INDEX.md`)
 
-Ubicación: `docs/business-rules/INDEX.md`. Generado por el mismo script que produce el índice JSON, en la misma pasada. Una tabla plana con todas las reglas (ID, título, BCs, agregados, estado, severidad, last_updated, link) ordenadas por ID. Es la forma más rápida de que un humano obtenga una visión global sin abrir docenas de ficheros.
+Ubicación: `docs/business-rules/INDEX.md`. Generado por el mismo script que produce el índice JSON, en la misma pasada. Una tabla plana con todas las reglas vigentes (ID, título, BCs, agregados, estado, severidad, last_updated, link) ordenadas por ID, seguida de una tabla aparte con las lápidas (ID, título, fecha, cambio, sucesoras, link). Es la forma más rápida de que un humano obtenga una visión global sin abrir docenas de ficheros.
 
 Como el índice JSON, se sobrescribe en cada regeneración. Las ediciones manuales se pierden.
 
@@ -115,7 +117,7 @@ El índice se deriva de los ficheros `.md` que hay en disco, así que su único 
 | `validate-catalog.ts`    | Valida frontmatter contra `_schema.json` (Ajv), IDs únicos, valores legales de `Estado`/`Severidad`, existencia de paths en `Implementa` (warn). | `pnpm br:validate`, CI.                                                       |
 | `validate-citations.ts`  | Recorre `backend/src/` y `frontend/src/` buscando `@rule BR-...`. Reporta huérfanas y zombis.                                                    | `pnpm br:validate:citations`, paso del audit.                                  |
 | `audit.ts`               | Reporte estructural en cuatro secciones (Salud, Drift, Asunciones, Apuntadores cross-BC). Salida humana o `--json`.                              | `/business-rules:audit` paso 1. **No** expuesto como `pnpm br:*` (ver abajo). |
-| `promote.ts`             | Lee un `proposal.md` archivado, parsea `## Business rules affected`, aplica acciones (mantiene/deroga/extiende/Nuevas), regenera el índice. Soporta `--dry-run`. | `/business-rules:promote` paso 1.                                              |
+| `promote.ts`             | Lee un `proposal.md` archivado, parsea `## Business rules affected`, aplica acciones (mantiene/deroga/extiende/Nuevas; un `deroga` escribe la fila de lápida), regenera el índice. Soporta `--dry-run`. | `/business-rules:promote` paso 1.                                              |
 | `document.ts`            | Bootstrap retroactivo. Valida el agregado, lista fuentes relevantes, crea un scaffold con solo el frontmatter. **No** genera reglas autónomamente — esa parte la pone el LLM en el paso 2. | `/business-rules:document` paso 1.                                            |
 | `check.ts`               | Validación dirigida en cuatro modos: por agregado, por regla, por branch / PR (`gh` + git diff), por working tree.                              | `pnpm br:check`.                                                              |
 
@@ -144,7 +146,7 @@ Ficheros bajo `.claude/commands/business-rules/`. El nombre de la subcarpeta se 
 
 | Comando                                 | Qué hace                                                                                                                                                                       |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/business-rules:promote [<archive>]`   | Cristaliza las acciones declaradas en una propuesta OpenSpec archivada: aplica derogaciones, scaffolda reglas nuevas y continúa la sesión rellenando los bodies.                |
+| `/business-rules:promote [<archive>]`   | Cristaliza las acciones declaradas en una propuesta OpenSpec archivada: escribe una fila de lápida por cada derogación, scaffolda reglas nuevas y continúa la sesión rellenando los bodies.                |
 | `/business-rules:document <bc>/<agg>`   | Bootstrap retroactivo para un agregado todavía sin fichero de catálogo. Lee YAML + `CONTEXT.md` + código + tests, propone reglas candidatas y las escribe con confirmación.      |
 | `/business-rules:audit [<bc>]`          | Reporte estructural (salud, drift, asunciones, apuntadores cross-BC) seguido de un análisis pairwise semántico que Claude redacta en la misma sesión.                          |
 | `/business-rules:check [<args>]`        | Wrapper en Claude Code de `pnpm br:check`. Útil cuando el dev ya está en una sesión de Claude Code y quiere la salida renderizada en la conversación.                          |
@@ -251,7 +253,7 @@ La forma más limpia de ver la arquitectura en movimiento es seguir un cambio ú
 
 **3. Archive.** `/openspec-archive-change` mueve el cambio a `openspec/changes/archive/`. El catálogo sigue intacto.
 
-**4. Promote.** `/business-rules:promote` lee el `proposal.md` archivado, parsea `## Business rules affected` y corre `promote.ts`: aplica derogaciones a los `.md` afectados, crea scaffolds para reglas nuevas con el siguiente ID secuencial en `state: proposed` y placeholders `[VERIFICAR]`, y regenera `business-rules-index.json`. Claude entonces continúa la misma sesión — leyendo proposal, design, spec, código y tests — y rellena el body real de cada regla con `Enunciado`, `Casos exhaustivos`, `Implementa` y `Tests`. Cuando el dev confirma, Claude cambia `state: proposed` por `active`.
+**4. Promote.** `/business-rules:promote` lee el `proposal.md` archivado, parsea `## Business rules affected` y corre `promote.ts`: cada derogación elimina la sección de la regla de su `.md` y añade su fila a `_tombstones.md`, crea scaffolds para reglas nuevas con el siguiente ID secuencial en `state: proposed` y placeholders `[VERIFICAR]`, y regenera `business-rules-index.json`. Claude entonces continúa la misma sesión — leyendo proposal, design, spec, código y tests — y rellena el body real de cada regla con `Enunciado`, `Casos exhaustivos`, `Implementa` y `Tests`. Cuando el dev confirma, Claude cambia `state: proposed` por `active`.
 
 **5. Commit.** Cuando el dev commitea los cambios del catálogo, el pre-commit hook detecta los `.md` staged y corre `br:generate` + `br:validate`. Si algo está mal (un ID duplicado, un valor ilegal de `Estado`, un typo en el frontmatter), el commit aborta con un puntero preciso. El índice regenerado se añade al mismo commit.
 

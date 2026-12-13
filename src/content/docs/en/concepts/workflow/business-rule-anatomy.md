@@ -54,7 +54,7 @@ Three constraints make IDs stable currency across code, prose, commits, and PRs:
 
 - **Uppercase, deliberately.** They stand out in every context — JSDoc comments, commit subjects, PR descriptions, support tickets.
 - **Stable abbreviations.** A BC and an aggregate may use either their long name or a short form, but the chosen form is permanent for that aggregate. `BR-PROD-EVENT-*` and `BR-PRODUCTION-EVENT-*` can never coexist for the same aggregate.
-- **Numbers never reuse.** When a rule is derogated, its `NNN` is permanently burned. The next rule gets the next number. This guarantees historical citations stay unambiguous: a code comment that cites `BR-PROD-EVENT-005` always resolves to the same rule, whether that rule is currently active or derogated.
+- **Numbers never reuse.** When a rule is derogated, its `NNN` is permanently burned: the ID stays reserved by its tombstone, and the next rule gets the next number. This guarantees historical citations stay unambiguous: a code comment that cites `BR-PROD-EVENT-005` always resolves to the same rule, whether that rule is currently active or derogated.
 
 The first rule a file ever gets establishes its prefix; subsequent rules in the file inherit it. When `/business-rules:promote` scaffolds a new rule, it infers the prefix from the file's existing rules; for empty files, the proposal must declare the prefix explicitly.
 
@@ -124,7 +124,7 @@ Every rule declares two orthogonal dimensions in its metadata table.
 | Value       | Meaning                                                                                                                                    |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `active`    | Implemented in code and currently in force.                                                                                                |
-| `derogated` | Retired or replaced. Its ID is permanently burned. The body remains so historical citations stay readable.                                 |
+| `derogated` | Retired or replaced. It exists only as a tombstone row; its ID is permanently reserved so historical citations still resolve.              |
 | `proposed`  | Documented but not yet implemented. The legitimate use case is product-↔-code gap — making an intended-but-unshipped rule auditable.       |
 
 **Severity** is what happens if the rule is broken.
@@ -202,6 +202,10 @@ Edits that **do not** count as semantic changes (and are therefore allowed in pl
 - Resolving a `[VERIFICAR]` or `[ASUNCIÓN]` marker once the answer is confirmed.
 - Adding rows to the case table that cover more space without contradicting what was covered.
 
+### Where a derogated rule lives
+
+A derogated rule leaves its aggregate file and becomes one row of `blueprint/<bc>/business-rules/_tombstones.md`: ID, title, derogation date, the change that holds the full text and the reason, and the successor rules. The catalog an aggregate file shows is therefore only what is in force, and the full text of a retired rule is one `git log -S` away. The generated index keeps every tombstone in `byId` with `state: derogated`, so the ID stays reserved and `@rule` citations of it still resolve.
+
 The maintenance guide walks through the mechanics of derogation + creation in detail.
 
 ## Why every constraint exists
@@ -210,6 +214,6 @@ A subtle question is why the format is this specific. Three reasons drive most o
 
 - **The catalog must survive AI context resets.** A future Claude Code session, with no memory of this conversation, must be able to find, cite, and reason about a rule. That requires stable IDs, machine-parseable frontmatter, and a body shape consistent enough to be summarized by a hook into a few thousand characters.
 - **The catalog must survive team rotation.** A new developer reading `BR-PROD-EVENT-007` should learn what the rule says, where it's enforced, and what came before it. That requires the `Enunciado`, the case table, the `Implementa` list, and the `Reglas relacionadas` block.
-- **The catalog must not become a wishlist.** Every constraint that forces post-implementation framing (state = `active` only after the code lands, `proposed` only for documented product-↔-code gaps, derogation never deletes) is there to keep the catalog tightly bound to what the code actually does.
+- **The catalog must not become a wishlist.** Every constraint that forces post-implementation framing (state = `active` only after the code lands, `proposed` only for documented product-↔-code gaps, a derogated rule keeps its ID as a tombstone) is there to keep the catalog tightly bound to what the code actually does.
 
 For the moving parts that turn those constraints into actual automation — the scripts, the hooks, the slash commands, the skill, the CI workflow — see [System architecture](../business-rules-architecture/).

@@ -24,8 +24,8 @@ This is the canonical path. Six steps, the last of which is the only one specifi
 3. **`/openspec-apply-change`.** Claude implements the change. The catalog stays untouched at this stage.
 4. **`/openspec-archive-change <name>`.** The change moves to `openspec/changes/archive/`.
 5. **`/business-rules:promote [<archive-name>]`.** This is where the catalog gets updated. The command runs in two halves in the same session.
-   - First, the script applies the deterministic actions: derogations get `state: derogated` + a derogation note, new rules get a scaffold with the next sequential ID under `state: proposed` and `[VERIFICAR]` placeholders, and the index is regenerated.
-   - Then Claude reads the proposal, the design, the specs, the code, and the tests, and writes the real body of every new rule — `Enunciado`, exhaustive case table, `Implementa`, `Tests`. After your confirmation it switches `state: proposed` to `active`.
+   - First, the script applies the deterministic actions: each derogation moves the rule's section to a tombstone row in `_tombstones.md`, new rules get a scaffold with the next sequential ID under `state: proposed` and `[VERIFICAR]` placeholders, and the index is regenerated.
+   - Then Claude reads the proposal, the design, the specs, the code, and the tests, and writes the real body of every new rule — `Enunciado`, exhaustive case table, `Implementa`, `Tests` — and fills in the successors of each tombstone. After your confirmation it switches `state: proposed` to `active`.
 6. **Commit.** The pre-commit hook regenerates the index and validates the catalog. The commit lands.
 
 The form of the proposal's `## Business rules affected` section matters. Claude writes it for you in step 1; if you have to edit it by hand, the shape is:
@@ -79,37 +79,39 @@ For ad-hoc fixes outside an OpenSpec change.
 
 ### Create a new rule
 
-1. Open the target `.md` and append a new `## BR-<ID>` section, where `<ID>` is the next sequential number for the file's prefix (do not reuse derogated IDs).
+1. Open the target `.md` and append a new `## BR-<ID>` section, where `<ID>` is the next sequential number for the file's prefix (do not reuse an ID listed in `_tombstones.md`: `pnpm br:validate` rejects it).
 2. Fill in the metadata table, `Enunciado`, exhaustive case table, and `Implementa` (the required spine — see [Anatomy of a business rule](../../../concepts/workflow/business-rule-anatomy/)).
 3. Mark `[VERIFICAR]` or `[ASUNCIÓN]` only on cells you actually have doubts about.
 4. `pnpm br:generate && pnpm br:validate` (or let the pre-commit hook do it).
 
 ### Derogate a rule
 
-Rules are never edited in their semantics. To retire or replace one:
+Rules are never edited in their semantics. To retire or replace one, move it out of its aggregate file and into a tombstone:
 
 1. Find the rule: `pnpm br:check BR-PROD-EVENT-005`.
-2. In its `.md`, change the metadata table:
-
-   ```diff
-   | Campo       | Valor                                |
-   | ----------- | ------------------------------------ |
-   - | Estado      | `active`                             |
-   + | Estado      | `derogated`                          |
-   | Severidad   | `blocking`                           |
-   - | Origen      | retro-documentada                    |
-   + | Origen      | retro-documentada (derogada por BR-PROD-EVENT-007) |
-   ```
-
-3. Append a `### Derogación` section at the end of the rule body:
+2. Delete the rule's whole section from its aggregate `.md`, from its `## BR-PROD-EVENT-005 —` heading up to the next `## ` heading.
+3. Append one row to `blueprint/<bc>/business-rules/_tombstones.md`, where `<bc>` is the directory of the file the rule lived in. Create the file with its header when it does not exist yet:
 
    ```markdown
-   ### Derogación
+   # Lápidas de production-planning
 
-   Derogada el 2026-06-15 por **BR-PROD-EVENT-007**. Razón breve: <motivo>.
+   > Reglas derogadas de este bounded context. Su identificador no se reutiliza. El texto completo está en
+   > el historial de git y en el cambio que la derogó.
+
+   | ID | Título | Derogada | Cambio | Sucesoras |
+   | --- | --- | --- | --- | --- |
+   | BR-PROD-EVENT-005 | <título de la regla> | 2026-06-15 | `openspec/changes/archive/<name>/` | BR-PROD-EVENT-007 |
    ```
 
-4. If there is a replacement rule, create it under a fresh ID (the derogated one is never reused). Cross-reference in the replacement's `Reglas relacionadas`:
+   | Column      | Content                                                                                                                |
+   | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+   | `ID`        | The rule ID. Reserved for good.                                                                                        |
+   | `Título`    | The title of the rule heading. A pipe inside it is written `\|`.                                                       |
+   | `Derogada`  | ISO date `YYYY-MM-DD`.                                                                                                 |
+   | `Cambio`    | Where the full text and the reason live: `openspec/changes/archive/<name>/`, a Backlog task `T-<n>` or a commit `` `<sha>` ``. |
+   | `Sucesoras` | Comma-separated IDs of the rules that replace it, or `—` when it was retired with no replacement.                     |
+
+4. If there is a replacement rule, create it under a fresh ID and list it in `Sucesoras`. Cross-reference the old one in the replacement's `Reglas relacionadas`:
 
    ```markdown
    - **BR-PROD-EVENT-005** (derogada por esta regla)
@@ -117,7 +119,19 @@ Rules are never edited in their semantics. To retire or replace one:
 
 5. `pnpm br:generate && pnpm br:validate`.
 
-The derogated rule body stays in the file forever so historical citations in code, commits, and tickets stay readable. The catalog grows monotonically — derogation never deletes.
+A tombstone keeps three things the aggregate file no longer carries: the ID stays reserved, so `br:validate` rejects a new rule that takes it; citations of the ID in code, commits and tickets still resolve, so `@rule` annotations never become orphans; and `pnpm br:check BR-PROD-EVENT-005` prints the date, the change and the successors. The rule's full text is recovered with `git log -S "## BR-PROD-EVENT-005 —" -- blueprint/<bc>/business-rules/` and in the change named in `Cambio`.
+
+`/business-rules:promote` does steps 2 and 3 for every `deroga` of an archived proposal, with today's date and the archived change as `Cambio`. It leaves `Sucesoras` as `—`, and Claude fills in the successor ID in the second half of the command, once the new rule has its real number.
+
+### Move derogated rules to tombstones
+
+A project whose aggregate files still hold rules in state `derogated` fails `pnpm br:validate`. The error names each rule and the migration script. Run it once:
+
+```bash
+npx tsx scripts/business-rules/migrate-tombstones.ts
+```
+
+For every derogated rule, the script reads the date, the change and the successor IDs from its `### Derogación` note, removes the section and appends the tombstone row. It prints one review line per moved rule: check the successors, because a note that mentions a related rule rather than a replacement yields a wrong one. A rule whose note has no date or names no change stays in place and the script exits `1`: add the missing line to the note and run it again. Then run `pnpm br:generate && pnpm br:validate` and commit. The scripts ship with the project template, so `catalyst upgrade` brings them.
 
 ### Modify a rule (= derogate + create)
 
@@ -149,7 +163,7 @@ You normally do not need to run it by hand; the pre-commit hook does it automati
 
 ### `pnpm br:validate`
 
-Structural validator. Fails with exit code `1` on errors that abort the commit (invalid frontmatter, duplicate IDs, illegal `Estado`/`Severidad`); exits `2` on warnings that do not block (paths in `Implementa` that do not exist on disk).
+Structural validator. Fails with exit code `1` on errors that abort the commit (invalid frontmatter, duplicate IDs, illegal `Estado`/`Severidad`, a new rule that takes a tombstone ID, a rule in state `derogated` left in an aggregate file, a malformed tombstone row); exits `2` on warnings that do not block (paths in `Implementa` that do not exist on disk).
 
 ```bash
 pnpm br:validate
@@ -161,7 +175,7 @@ Re-run after every catalog edit. The pre-commit hook chains it after `br:generat
 
 ### `pnpm br:validate:citations`
 
-Walks `backend/src/` and `frontend/src/` looking for `@rule BR-...` annotations and crosses them with the catalog. Reports orphans (citations to IDs that do not exist) and zombies (active rules with zero citations for more than 30 days). Advisory — never blocks the commit or the PR.
+Walks `backend/src/` and `frontend/src/` looking for `@rule BR-...` annotations and crosses them with the catalog. Reports orphans (citations to IDs that exist neither as a rule nor as a tombstone) and zombies (active rules with zero citations for more than 30 days). Advisory — never blocks the commit or the PR.
 
 ```bash
 pnpm br:validate:citations
@@ -181,7 +195,7 @@ Targeted validation. Four modes depending on the argument:
 # Mode 1 — by aggregate (lists the aggregate's rules):
 pnpm br:check production-planning/production-order-position-event
 
-# Mode 2 — by rule (full detail of one rule):
+# Mode 2 — by rule (full detail of one rule; for a tombstone ID, its date, change and successors):
 pnpm br:check BR-PROD-HEADER-001
 
 # Mode 3a — by branch (diff vs main):
