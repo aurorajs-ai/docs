@@ -52,7 +52,7 @@ Permitir que los administradores redacten tablas de decisión sobre uno de tus a
 
    Una declaración mal formada, o registrar dos veces el mismo `entityType` en un proceso, hace fallar el arranque con un mensaje que nombra la entrada.
 
-2. **Lee los hechos del estado persistido cuando una acción pueda cambiarlos.** Si una acción anterior de la misma evaluación puede cambiar un campo, resuélvelo desde la base de datos con las `options` que pasa el motor (`resolve: async (item, options) => ...`), no desde `item`.
+2. **Lee los hechos del estado persistido cuando una acción pueda cambiarlos.** Las condiciones nunca ven una acción de la misma llamada a `evaluate`, pero una llamada posterior sí. Resuelve un campo que una acción puede cambiar desde la base de datos con las `options` que pasa el motor (`resolve: async (item, options) => ...`), no desde `item`, para que la llamada posterior lea el valor nuevo. Una regla que deba cumplirse según lo que escribió la acción de otra va en un paso posterior: una segunda llamada a `evaluate`.
 
 3. **Evalúa cuando tu proceso lo decida.** Inyecta `AUTOMATION_RULES_ENGINE_EVALUATOR`:
 
@@ -60,11 +60,19 @@ Permitir que los administradores redacten tablas de decisión sobre uno de tus a
    const result = await this.evaluator.evaluate('Invoice', invoice, repositoryOptions);
    ```
 
-   Pasa tu transacción en `repositoryOptions` para unirte a ella; sin transacción, el motor abre la suya. La llamada lanza una excepción si `entityType` no se registró en este proceso. El resultado lista cada regla en el orden en que se ejecutó, el desenlace de cada condición (`held`, `not-held`, `error`), el estado de cada acción (`succeeded`, `failed`) y `stoppedAtRuleId`. El motor no guarda nada de esto: regístralo tú si necesitas una traza.
+   Pasa tu transacción en `repositoryOptions` para unirte a ella; sin transacción, el motor abre la suya. La llamada lanza una excepción si `entityType` no se registró en este proceso. El resultado lista cada regla en el orden en que se ejecutó, el desenlace de cada condición (`held`, `not-held`, `error`), el estado de cada acción (`succeeded`, `failed`, `excluded`) y `stoppedAtRuleId`. El motor no guarda nada de esto: regístralo tú si necesitas una traza.
 
-4. **Opcionalmente, añade un operador.** Los seis operadores integrados cubren la mayoría de los casos. Para otro, llama a `registerOperator` al arrancar con un código, una etiqueta, un `valueKind` (`NONE`, `SINGLE` o `LIST`), los `valueTypes` que acepta y una función `evaluate(fact, operand)`.
+4. **Opcionalmente, declara que una acción excluye a otras.** Cuando dos acciones no deban ejecutarse nunca en el mismo paso (aprobar una factura que otra regla retiene), lista en la que debe ceder los códigos que la excluyen:
 
-5. **Opcionalmente, adhiérete a `MOVE_TO_STATE`.** Añade `stateMachines` al registro, un enlace por campo de estado:
+   ```ts
+   { code: 'APPROVE', label: 'Approve', excludes: ['HOLD', 'REVIEW'], execute: async (context) => { /* ... */ } }
+   ```
+
+   Si en la misma llamada a `evaluate` se recoge cualquier otra acción de esos códigos, `APPROVE` no se ejecuta y el resultado la informa como `excluded` con el código de error `ACTION_EXCLUDED`, sea cual sea el desenlace de la acción excluyente. El motor no infiere nada: sin `excludes`, se ejecutan todas las acciones recogidas. El arranque falla si una entrada nombra la propia acción o un código que la entidad no ofrece.
+
+5. **Opcionalmente, añade un operador.** Los seis operadores integrados cubren la mayoría de los casos. Para otro, llama a `registerOperator` al arrancar con un código, una etiqueta, un `valueKind` (`NONE`, `SINGLE` o `LIST`), los `valueTypes` que acepta y una función `evaluate(fact, operand)`.
+
+6. **Opcionalmente, adhiérete a `MOVE_TO_STATE`.** Añade `stateMachines` al registro, un enlace por campo de estado:
 
    ```ts
    stateMachines: [{
@@ -76,20 +84,22 @@ Permitir que los administradores redacten tablas de decisión sobre uno de tus a
 
    El consumidor sigue siendo dueño de la columna. El `field` debe ser el mismo con el que se registró la máquina. `MOVE_TO_STATE` está reservado: declarar una acción con ese código hace fallar el arranque.
 
-6. **Redacta las reglas.** En la sección Automation del panel de administración, crea una definición para tu entidad, añade columnas de condición y de acción, y después filas. Al guardar se generan las reglas.
+7. **Redacta las reglas.** En la sección Automation del panel de administración, crea una definición para tu entidad, añade columnas de condición y de acción, y después filas. Al guardar se generan las reglas.
 
 ## Verifica que funciona
 
 - Tras el arranque, tu entidad, sus campos, sus tipos de acción y tus operadores aparecen en las pantallas de Automation.
 - Crea una definición con una fila que coincida con un elemento de prueba, llama a `evaluate` y comprueba que el resultado lista la regla con `isMatched: true` y la acción como `succeeded`.
 - Añade una fila *parar aquí* por encima de otra fila que también se cumple y confirma que `stoppedAtRuleId` la nombra y que la regla posterior no aparece en el resultado.
+- Si declaraste `excludes`, recoge las dos acciones en un mismo paso y confirma que la excluida se informa como `excluded`.
 
 ## Solución de problemas
 
 - **Falta un campo en el panel tras un cambio de código.** El registro se ejecuta al arrancar: reinicia el backend.
 - **El resultado informa `ACTION_TYPE_NOT_REGISTERED` o `FIELD_NOT_REGISTERED`.** El catálogo conserva un código que el código en ejecución ya no registra (los códigos eliminados nunca se borran). Vuelve a registrarlo o elimina la regla que lo usa.
-- **Una condición sobre un campo lee un valor obsoleto.** El campo se resuelve desde el elemento en memoria mientras una acción anterior lo cambia. Resuélvelo desde el estado persistido mediante `options`.
-- **El arranque falla con "Invalid rules engine declaration".** El mensaje nombra la entidad y la entrada: un código duplicado, un resolvedor `options` ausente o inesperado, o una lista `stateMachines` vacía (omítela para no adherirte).
+- **Una regla no se cumple con lo que otra acaba de escribir.** Es así por diseño: ninguna condición ve una acción de la misma llamada a `evaluate`. Mueve esa regla a un paso posterior, una segunda llamada a `evaluate`, y resuelve el campo desde el estado persistido mediante `options`.
+- **Una acción se informa como `excluded`.** En el mismo paso hay otra acción recogida con un código de su `excludes`. El error nombra las acciones excluyentes y sus reglas; no es un fallo.
+- **El arranque falla con "Invalid rules engine declaration".** El mensaje nombra la entidad y la entrada: un código duplicado, un resolvedor `options` ausente o inesperado, una entrada `excludes` que nombra la propia acción o un código desconocido, o una lista `stateMachines` vacía (omítela para no adherirte).
 
 ## Relacionado
 

@@ -47,12 +47,23 @@ Saving a definition generates **one rule per row**, with its conditions and acti
 The consumer calls `evaluate(entityType, item, options)` when its own process decides.
 
 1. The engine reads the active rules of the entity on every call. There is no cache, so an edit applies to the next evaluation.
-2. Rules are processed one at a time in ascending **priority**, which derives from the position of the definition and then of the row. Ties are broken by creation order.
-3. A rule matches when all its conditions hold. A rule with no conditions always matches.
-4. If it matches, its actions run before the next rule is evaluated, so a later rule sees the persisted effects of earlier ones. Facts read during the run are memoized, and the memo is cleared after every rule that ran an action.
-5. A matched rule with the *stop here* flag ends the evaluation after its own actions. The result names it in `stoppedAtRuleId`.
+2. One call is one **step** with two phases. **Collect**: rules are evaluated one at a time in ascending **priority**, which derives from the position of the definition and then of the row (ties are broken by creation order). A rule matches when all its conditions hold; a rule with no conditions always matches. No action runs during this phase, and every condition reads the same memoized facts.
+3. A matched rule with the *stop here* flag ends the collection: it is collected, later rules are neither evaluated nor reported, and the result names it in `stoppedAtRuleId`. The rules collected before it, and the flagged one, still apply their actions.
+4. **Apply**: the actions of the collected rules run in rule order, then by the action's own order, each in its own savepoint.
+5. Before applying, the engine drops the actions that a declared exclusion removes (see below).
 
 The run is a single pass: no rule is evaluated twice and no action starts a new evaluation. Rules accumulate: every matching rule acts, unless a stop flag intervenes.
+
+**No condition sees an action of the same step.** A rule that must match on what another rule's action wrote belongs to a *later step*, and a later step is another `evaluate` call, which reads the persisted effects of the first. For example, a consumer can evaluate an identification table, then a business table that sees the supplier the first one associated.
+
+### Excluding actions
+
+Two actions collected in the same step can be incompatible: approving an invoice that another rule holds. The action declaration can list in `excludes` the action codes that exclude it. When any *other* action of one of those codes is collected in the same step, the engine does not run the excluded action and reports it with status `excluded` and error code `ACTION_EXCLUDED`, naming the excluding actions and their rules.
+
+- The decision is taken on the collection, before any action runs: the outcome of the excluding action does not matter (an excluded `APPROVE` stays excluded when the `HOLD` that excludes it fails), and neither does priority.
+- `excluded` is not `failed`: the action never ran, nothing was rolled back.
+- Mutual exclusion removes both actions.
+- **The engine infers no exclusion.** Only what the declaration lists applies; a consumer that declares none gets none. At boot the registrar rejects an entry that names the action itself or a code the entity does not offer (`MOVE_TO_STATE` counts only for an entity with `stateMachines`).
 
 **Failure isolation.** Each action runs in its own savepoint of the evaluation's transaction. A failing action is rolled back alone and reported as failed; the other actions still run. A field, operator or action code that the catalog holds but the running code no longer registers produces an explicit error in the result, never a silent skip.
 
@@ -70,9 +81,9 @@ An entity that declares `stateMachines` opts into the built-in `MOVE_TO_STATE` a
 
 ## Trade-offs and limits
 
-- A field an action can change must be resolved from persisted state, using the `options` the engine passes (they carry the run's transaction), not from the in-memory item, which the engine never mutates.
+- Facts are frozen inside a step. A field an action can change should be resolved from persisted state, using the `options` the engine passes (they carry the run's transaction), not from the in-memory item, which the engine never mutates: that is what a later step reads.
 - An irreversible external effect (an e-mail, a call to another system) must not run inside an action: a savepoint cannot undo it and the consumer's transaction may still roll back. Emit it as an event after the transaction commits. Actions that change state stay synchronous.
-- There is no chaining and no second pass.
+- There is no chaining inside a step and no second pass: a rule cannot react to an action of the same evaluation.
 - The package requires `identity` and installs with `catalyst add automation`.
 
 ## Related
