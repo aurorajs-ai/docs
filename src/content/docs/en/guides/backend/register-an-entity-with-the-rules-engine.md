@@ -57,10 +57,12 @@ Let administrators author decision tables over one of your aggregates, and run t
 3. **Evaluate when your process decides.** Inject `AUTOMATION_RULES_ENGINE_EVALUATOR`:
 
    ```ts
-   const result = await this.evaluator.evaluate('Invoice', invoice, repositoryOptions);
+   const result = await this.evaluator.evaluate('Invoice', invoice, repositoryOptions, {
+     accountId: handlerMeta.currentAccount?.id ?? null,
+   });
    ```
 
-   Pass your transaction in `repositoryOptions` to join it; without one the engine opens its own. The call throws when `entityType` was not registered in this process. The result lists each rule in the order it ran, each condition outcome (`held`, `not-held`, `error`), each action status (`succeeded`, `failed`, `excluded`) and `stoppedAtRuleId`. The engine stores none of it: log it if you need a trace.
+   Pass your transaction in `repositoryOptions` to join it; without one the engine opens its own. The call throws when `entityType` was not registered in this process. The result lists each rule in the order it ran, each condition outcome (`held`, `not-held`, `error`), each action status (`succeeded`, `failed`, `excluded`) and `stoppedAtRuleId`. `context.accountId` is required: pass the account that caused the evaluation, or `null` when the system acted. The engine also stores the call as one row of `automation/rules-engine-decision` (facts, every evaluated rule, `contentHash`, account), in the same transaction: you need no trace of your own. Query it by `entityId` and `itemId`; it is read-only and survives the deletion of the item.
 
 4. **Optionally declare that an action excludes others.** When two actions must never run in the same step (approve an invoice another rule holds), list on the one that must give way the codes that exclude it:
 
@@ -91,6 +93,7 @@ Let administrators author decision tables over one of your aggregates, and run t
 - After boot, your entity, fields, action types and operators appear in the Automation screens.
 - Create a definition with a row that matches a test item, call `evaluate`, and check that the result lists the rule with `isMatched: true` and the action as `succeeded`.
 - Add a *stop here* row above another matching row and confirm `stoppedAtRuleId` names it and the later rule is absent from the result.
+- Query `automationGetRulesEngineDecisions` by `entityId` and `itemId` and confirm one row per `evaluate` call, with the facts and the rules that were evaluated, matched or not.
 - If you declared `excludes`, collect both actions in one step and confirm the excluded one is reported `excluded`.
 
 ## Troubleshooting
