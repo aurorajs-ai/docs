@@ -21,6 +21,7 @@ Si quieres _hacer_ algo, usa las [guías](../guides/). Si necesitas datos exacto
 - **[Scaffolding de un módulo](./backend/module-scaffolding/)** — qué genera la CLI para un módulo de backend y cómo el lockfile vigila las ediciones a mano.
 - **[Escritura de propiedades](./backend/property-writability/)** — cómo `readOnly` y `createOnly` deciden quién puede escribir un valor en el formulario, los contratos de la API y el pipeline de escritura.
 - **[Motor de informes](./backend/report-engine/)** — cómo se ejecutan los informes de agregación curados: cubos como lista blanca en tiempo de compilación y ejecución por informe almacenado.
+- **[Contexto de petición](./backend/request-context/)** — el contexto asíncrono que dice a cualquier capa quién actúa, sobre qué tenants y con qué id de correlación, en peticiones, jobs, crons y sockets.
 - **[Motor de reglas](./backend/rules-engine/)** — reglas de negocio que los administradores redactan como tablas de decisión sobre los campos y acciones que declara un bounded context.
 - **[Vistas guardadas de tabla](./backend/table-views/)** — vistas de un listado en el servidor (personales, compartidas por tenant) y la fila predeterminada que guarda la vista activa de la cuenta.
 - **[Máquina de estados configurable](./backend/state-machine/)** — un ciclo de vida cuyos estados y transiciones editan los administradores sin desplegar.

@@ -21,6 +21,7 @@ If you want to _do_ something, use the [how-to guides](../guides/). If you need 
 - **[Backend module scaffolding](./backend/module-scaffolding/)** — what the CLI generates for a backend module, and how the lockfile keeps hand edits in check.
 - **[Property writability](./backend/property-writability/)** — how `readOnly` and `createOnly` decide who may write a value across the form, the API contracts and the write pipeline.
 - **[Report engine](./backend/report-engine/)** — how curated aggregation reports run: cubes as a compile-time whitelist and execution by stored report.
+- **[Request context](./backend/request-context/)** — the asynchronous context that tells any layer who acts, on which tenants and under which correlation id, across requests, jobs, crons and sockets.
 - **[Rules engine](./backend/rules-engine/)** — business rules that administrators author as decision tables over the fields and actions a bounded context declares.
 - **[Saved table views](./backend/table-views/)** — server-side views of a list (personal, shared by tenant) and the default row that keeps the account's active view.
 - **[Configurable state machine](./backend/state-machine/)** — a lifecycle whose states and transitions administrators edit without a deploy.
