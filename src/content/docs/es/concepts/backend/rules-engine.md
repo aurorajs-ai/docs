@@ -44,7 +44,7 @@ Guardar una definición genera **una regla por fila**, con sus condiciones y acc
 
 ### Una evaluación
 
-El consumidor llama a `evaluate(entityType, item, options)` cuando su propio proceso lo decide.
+El consumidor llama a `evaluate(entityType, item, options, context)` cuando su propio proceso lo decide. `context` es obligatorio y lleva `accountId`: la cuenta que causó la evaluación, o `null` cuando actuó el sistema.
 
 1. El motor lee las reglas activas de la entidad en cada llamada. No hay caché, así que una edición se aplica en la siguiente evaluación.
 2. Una llamada es un **paso** con dos fases. **Recolección**: las reglas se evalúan una a una en **prioridad** ascendente, que se deriva de la posición de la definición y después de la fila (los empates se resuelven por orden de creación). Una regla se cumple cuando se cumplen todas sus condiciones; una regla sin condiciones se cumple siempre. En esta fase no se ejecuta ninguna acción, y todas las condiciones leen los mismos hechos memorizados.
@@ -67,7 +67,22 @@ Dos acciones recogidas en el mismo paso pueden ser incompatibles: aprobar una fa
 
 **Aislamiento de fallos.** Cada acción se ejecuta en su propio punto de guardado (savepoint) de la transacción de la evaluación. Una acción que falla se deshace sola y se informa como fallida; las demás acciones se ejecutan igualmente. Un código de campo, operador o acción que el catálogo conserva pero que el código en ejecución ya no registra produce un error explícito en el resultado, nunca un salto silencioso.
 
-El motor no persiste ningún resultado ni guarda registro alguno. El consumidor registra el resultado devuelto si necesita una traza.
+### El registro de decisiones
+
+Cada llamada a `evaluate` escribe exactamente una fila del módulo de solo lectura `automation/rules-engine-decision`, dentro de la transacción de la evaluación y después de aplicar las acciones. Se escribe siempre: el motor no infiere que un consumidor no quiera registro. Si el insert falla, la evaluación falla y la transacción del consumidor se revierte.
+
+| Columna | Qué guarda |
+| --- | --- |
+| `entityId`, `itemId` | La entidad y el elemento evaluados. `itemId` es una referencia blanda, sin clave foránea: el motor no conoce la tabla del consumidor. |
+| `accountId` | La cuenta que causó la evaluación, tomada de `context`. |
+| `contentHash` | SHA-256 de una serialización canónica de las reglas activas cargadas en la llamada. Identifica el contenido de la tabla que se usó; es la única referencia a la tabla hasta que existan las versiones. |
+| `stoppedAtRuleId` | La regla en la que se cortó la recolección, si la hubo. Sin clave foránea: la regla puede borrarse más adelante. |
+| `facts` | Todos los hechos resueltos en el paso, por código de campo, incluidos los que solo leyó una acción. Un hecho que se resolvió a nada se guarda como `null`; uno que falló al resolverse no aparece. |
+| `rules` | Una instantánea de cada regla evaluada, se cumpliera o no: sus condiciones (operandos y desenlace) y, si se cumplió, sus acciones (parámetros, estado, salida, error). |
+
+`facts` y `rules` son instantáneas congeladas a propósito: si un administrador edita la tabla después, la decisión conserva lo que se ejecutó. Las filas nunca se editan ni se borran, tampoco cuando el elemento se elimina después. La API generada solo expone consultas. El consumidor lee las decisiones por `entityId` e `itemId`; no necesita una traza propia.
+
+El `contentHash` cubre lo que determina el comportamiento: los ids de las reglas, el orden de evaluación, la marca de parada y cada condición y acción. Ignora los nombres de las reglas y los ids de condiciones y acciones, que guardar una definición regenera.
 
 ### Mover elementos por una máquina de estados
 
@@ -77,12 +92,13 @@ Una entidad que declara `stateMachines` se adhiere a la acción integrada `MOVE_
 
 - Los administradores necesitan cambiar condiciones y consecuencias sin esperar a una versión.
 - La misma decisión se toma a partir de varios atributos de un elemento (proveedor, importe, canal) y las combinaciones se multiplican.
-- Quieres que toda decisión automática sea explicable: el resultado lista cada regla, el desenlace de cada condición y el estado de cada acción.
+- Quieres que toda decisión automática sea explicable: el resultado lista cada regla, el desenlace de cada condición y el estado de cada acción, y el motor conserva esa explicación junto con los hechos que la produjeron.
 
 ## Compromisos y límites
 
 - Los hechos están congelados dentro de un paso. Un campo que una acción puede cambiar debería resolverse desde el estado persistido, usando las `options` que pasa el motor (llevan la transacción de la ejecución), no desde el elemento en memoria, que el motor nunca muta: eso es lo que lee un paso posterior.
 - Un efecto externo irreversible (un correo, una llamada a otro sistema) no debe ejecutarse dentro de una acción: un savepoint no puede deshacerlo y la transacción del consumidor aún puede revertirse. Emítelo como evento después de confirmar la transacción. Las acciones que cambian estado siguen siendo síncronas.
+- Las decisiones nunca se purgan ni se archivan, y no hay pantalla en `automation` para consultarlas: hoy las lee el consumidor que las consulta.
 - No hay encadenamiento dentro de un paso ni segunda pasada: una regla no puede reaccionar a una acción de la misma evaluación.
 - El paquete requiere `identity` y se instala con `catalyst add automation`.
 

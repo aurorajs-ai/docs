@@ -57,10 +57,12 @@ Permitir que los administradores redacten tablas de decisión sobre uno de tus a
 3. **Evalúa cuando tu proceso lo decida.** Inyecta `AUTOMATION_RULES_ENGINE_EVALUATOR`:
 
    ```ts
-   const result = await this.evaluator.evaluate('Invoice', invoice, repositoryOptions);
+   const result = await this.evaluator.evaluate('Invoice', invoice, repositoryOptions, {
+     accountId: handlerMeta.currentAccount?.id ?? null,
+   });
    ```
 
-   Pasa tu transacción en `repositoryOptions` para unirte a ella; sin transacción, el motor abre la suya. La llamada lanza una excepción si `entityType` no se registró en este proceso. El resultado lista cada regla en el orden en que se ejecutó, el desenlace de cada condición (`held`, `not-held`, `error`), el estado de cada acción (`succeeded`, `failed`, `excluded`) y `stoppedAtRuleId`. El motor no guarda nada de esto: regístralo tú si necesitas una traza.
+   Pasa tu transacción en `repositoryOptions` para unirte a ella; sin transacción, el motor abre la suya. La llamada lanza una excepción si `entityType` no se registró en este proceso. El resultado lista cada regla en el orden en que se ejecutó, el desenlace de cada condición (`held`, `not-held`, `error`), el estado de cada acción (`succeeded`, `failed`, `excluded`) y `stoppedAtRuleId`. `context.accountId` es obligatorio: pasa la cuenta que causó la evaluación, o `null` cuando actuó el sistema. El motor además guarda la llamada como una fila de `automation/rules-engine-decision` (hechos, cada regla evaluada, `contentHash`, cuenta), en la misma transacción: no necesitas una traza propia. Consúltala por `entityId` e `itemId`; es de solo lectura y sobrevive al borrado del elemento.
 
 4. **Opcionalmente, declara que una acción excluye a otras.** Cuando dos acciones no deban ejecutarse nunca en el mismo paso (aprobar una factura que otra regla retiene), lista en la que debe ceder los códigos que la excluyen:
 
@@ -91,6 +93,7 @@ Permitir que los administradores redacten tablas de decisión sobre uno de tus a
 - Tras el arranque, tu entidad, sus campos, sus tipos de acción y tus operadores aparecen en las pantallas de Automation.
 - Crea una definición con una fila que coincida con un elemento de prueba, llama a `evaluate` y comprueba que el resultado lista la regla con `isMatched: true` y la acción como `succeeded`.
 - Añade una fila *parar aquí* por encima de otra fila que también se cumple y confirma que `stoppedAtRuleId` la nombra y que la regla posterior no aparece en el resultado.
+- Consulta `automationGetRulesEngineDecisions` por `entityId` e `itemId` y confirma una fila por llamada a `evaluate`, con los hechos y las reglas evaluadas, se cumplieran o no.
 - Si declaraste `excludes`, recoge las dos acciones en un mismo paso y confirma que la excluida se informa como `excluded`.
 
 ## Solución de problemas

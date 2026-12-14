@@ -44,7 +44,7 @@ Saving a definition generates **one rule per row**, with its conditions and acti
 
 ### One evaluation
 
-The consumer calls `evaluate(entityType, item, options)` when its own process decides.
+The consumer calls `evaluate(entityType, item, options, context)` when its own process decides. `context` is required and carries `accountId`: the account that caused the evaluation, or `null` when the system acted.
 
 1. The engine reads the active rules of the entity on every call. There is no cache, so an edit applies to the next evaluation.
 2. One call is one **step** with two phases. **Collect**: rules are evaluated one at a time in ascending **priority**, which derives from the position of the definition and then of the row (ties are broken by creation order). A rule matches when all its conditions hold; a rule with no conditions always matches. No action runs during this phase, and every condition reads the same memoized facts.
@@ -67,7 +67,22 @@ Two actions collected in the same step can be incompatible: approving an invoice
 
 **Failure isolation.** Each action runs in its own savepoint of the evaluation's transaction. A failing action is rolled back alone and reported as failed; the other actions still run. A field, operator or action code that the catalog holds but the running code no longer registers produces an explicit error in the result, never a silent skip.
 
-The engine persists no result and keeps no log. The consumer logs the returned result if it needs a trace.
+### The decision record
+
+Every `evaluate` call writes exactly one row of the read-only module `automation/rules-engine-decision`, inside the evaluation's transaction and after the actions are applied. It is written always: the engine does not infer that a consumer wants no record. If the insert fails, the evaluation fails and the consumer's transaction rolls back.
+
+| Column | What it holds |
+| --- | --- |
+| `entityId`, `itemId` | The entity and the item evaluated. `itemId` is a soft reference, with no foreign key: the engine does not know the consumer's table. |
+| `accountId` | The account that caused the evaluation, from `context`. |
+| `contentHash` | SHA-256 of a canonical serialization of the active rules loaded for the call. It identifies the content of the table that was used; it is the only table reference until versions exist. |
+| `stoppedAtRuleId` | The rule the collection stopped at, if any. No foreign key: the rule may be deleted later. |
+| `facts` | Every fact resolved in the step, by field code, including the ones only an action read. A fact that resolved to nothing is stored as `null`; a fact that failed to resolve is absent. |
+| `rules` | A snapshot of every evaluated rule, matched or not: its conditions (operands and outcome) and, for a matched rule, its actions (parameters, status, output, error). |
+
+`facts` and `rules` are deliberate frozen snapshots: if an administrator edits the table later, the decision keeps what ran. Rows are never edited or deleted, also when the item is deleted afterwards. The generated API exposes queries only. A consumer reads decisions by `entityId` and `itemId`; it needs no trace of its own.
+
+The `contentHash` covers what drives behavior: rule ids, evaluation order, the stop flag, and each condition and action. It ignores rule names and the ids of conditions and actions, which saving a definition regenerates.
 
 ### Moving items through a state machine
 
@@ -77,12 +92,13 @@ An entity that declares `stateMachines` opts into the built-in `MOVE_TO_STATE` a
 
 - Administrators need to change conditions and consequences without a release.
 - The same decision is made from several attributes of one item (supplier, amount, channel) and the combinations multiply.
-- You want every automatic decision to be explainable: the result lists each rule, each condition outcome and each action status.
+- You want every automatic decision to be explainable: the result lists each rule, each condition outcome and each action status, and the engine keeps that explanation with the facts that produced it.
 
 ## Trade-offs and limits
 
 - Facts are frozen inside a step. A field an action can change should be resolved from persisted state, using the `options` the engine passes (they carry the run's transaction), not from the in-memory item, which the engine never mutates: that is what a later step reads.
 - An irreversible external effect (an e-mail, a call to another system) must not run inside an action: a savepoint cannot undo it and the consumer's transaction may still roll back. Emit it as an event after the transaction commits. Actions that change state stay synchronous.
+- Decisions are never purged or archived, and there is no screen in `automation` to browse them: today the reader is the consumer that queries them.
 - There is no chaining inside a step and no second pass: a rule cannot react to an action of the same evaluation.
 - The package requires `identity` and installs with `catalyst add automation`.
 
