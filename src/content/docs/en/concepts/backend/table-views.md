@@ -60,7 +60,7 @@ Column changes made by hand (visibility, order, pinning) do not reach the server
 | `toolsDeleteOwnTableView(id)` | delete a view |
 | `toolsSetActiveTableView(payload)` | record the account's active view of a list (`tableId`, `viewId` or `null`) in its default row |
 
-These are the only writes. `set-active` only ever touches the caller's own default row and needs the read permission of the list; it does not check that `viewId` is visible, because the pointer never grants access to another view. The generated admin screen of the module is read-only, so an administrator cannot bypass the ownership rules.
+These are the only writes. `set-active` only ever touches the caller's own default row and needs the read permission of the list; it does not check that `viewId` is visible, because the pointer never grants access to another view. The module has no administration screen and no generic read API: these five operations are the whole surface, so no permission can bypass the ownership rules. Its only permission is `tools.tableView.share`.
 
 ### Deleting an account
 

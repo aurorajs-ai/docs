@@ -60,7 +60,7 @@ Los cambios de columnas hechos a mano (visibilidad, orden, pinning) no llegan al
 | `toolsDeleteOwnTableView(id)` | eliminar una vista |
 | `toolsSetActiveTableView(payload)` | registrar en su fila predeterminada la vista activa de la cuenta en un listado (`tableId`, `viewId` o `null`) |
 
-Son las únicas escrituras. `set-active` solo toca la fila predeterminada de quien llama y exige el permiso de lectura del listado; no comprueba que `viewId` sea visible, porque el puntero nunca da acceso a la vista de otra cuenta. La pantalla de administración generada del módulo es de solo lectura, así que un administrador no puede saltarse las reglas de propiedad.
+Son las únicas escrituras. `set-active` solo toca la fila predeterminada de quien llama y exige el permiso de lectura del listado; no comprueba que `viewId` sea visible, porque el puntero nunca da acceso a la vista de otra cuenta. El módulo no tiene pantalla de administración ni API de lectura genérica: estas cinco operaciones son toda su superficie, así que ningún permiso permite saltarse las reglas de propiedad. Su único permiso es `tools.tableView.share`.
 
 ### Eliminar una cuenta
 
