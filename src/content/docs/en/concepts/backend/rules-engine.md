@@ -98,7 +98,7 @@ An entity that declares `stateMachines` opts into the built-in `MOVE_TO_STATE` a
 
 - Facts are frozen inside a step. A field an action can change should be resolved from persisted state, using the `options` the engine passes (they carry the run's transaction), not from the in-memory item, which the engine never mutates: that is what a later step reads.
 - An irreversible external effect (an e-mail, a call to another system) must not run inside an action: a savepoint cannot undo it and the consumer's transaction may still roll back. Emit it as an event after the transaction commits. Actions that change state stay synchronous.
-- Decisions are never purged or archived, and there is no screen in `automation` to browse them: today the reader is the consumer that queries them.
+- Decisions are never purged or archived. A read-only screen in `automation` lists them, filtered by entity and by item, and opens each decision with its facts, the evaluated rules, their conditions and their actions. Its navigation entry requires `automation.rulesEngineDecision.access`, and its data requires `automation.rulesEngineDecision.get`. A consumer can also query decisions by `entityId` and `itemId`.
 - There is no chaining inside a step and no second pass: a rule cannot react to an action of the same evaluation.
 - The package requires `identity` and installs with `catalyst add automation`.
 

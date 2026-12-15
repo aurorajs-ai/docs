@@ -98,7 +98,7 @@ Una entidad que declara `stateMachines` se adhiere a la acción integrada `MOVE_
 
 - Los hechos están congelados dentro de un paso. Un campo que una acción puede cambiar debería resolverse desde el estado persistido, usando las `options` que pasa el motor (llevan la transacción de la ejecución), no desde el elemento en memoria, que el motor nunca muta: eso es lo que lee un paso posterior.
 - Un efecto externo irreversible (un correo, una llamada a otro sistema) no debe ejecutarse dentro de una acción: un savepoint no puede deshacerlo y la transacción del consumidor aún puede revertirse. Emítelo como evento después de confirmar la transacción. Las acciones que cambian estado siguen siendo síncronas.
-- Las decisiones nunca se purgan ni se archivan, y no hay pantalla en `automation` para consultarlas: hoy las lee el consumidor que las consulta.
+- Las decisiones nunca se purgan ni se archivan. En `automation` hay una pantalla de solo lectura que las lista, con filtro por entidad y por elemento, y que abre cada decisión con sus hechos, las reglas evaluadas, sus condiciones y sus acciones. La entrada del menú exige `automation.rulesEngineDecision.access` y los datos exigen `automation.rulesEngineDecision.get`. Un consumidor también puede consultarlas por `entityId` e `itemId`.
 - No hay encadenamiento dentro de un paso ni segunda pasada: una regla no puede reaccionar a una acción de la misma evaluación.
 - El paquete requiere `identity` y se instala con `catalyst add automation`.
 
