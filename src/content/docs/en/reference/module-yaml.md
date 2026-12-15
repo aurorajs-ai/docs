@@ -15,6 +15,9 @@ The file name is always `<module>.module.yaml`, one per module, directly inside 
 | `hasTenant` | boolean | Generated reads and writes are scoped to the caller's tenants. See [Tenant scope](../../concepts/backend/tenant-scope/). |
 | `hasCustomFields` | boolean | Opts the aggregate into runtime custom fields. See the [custom fields reference](../custom-fields/). |
 | `excludedOperations` | list | Operations the generator does not emit. See [Exclude CLI-generated APIs from a module](../../guides/backend/exclude-generated-apis/). |
+| `hasMcp` | boolean | Exposes the module, read-only, through the MCP server of the `mcp` package. The generated field schema carries the property descriptions and an MCP module entry, registered in `project.composition.ts`. Without it, the field schema is unchanged. See [Expose modules to Claude through MCP](../../guides/backend/expose-modules-through-mcp/). |
+
+`hasMcp` must be a literal boolean, or the load fails naming the module. A module that declares `hasMcp: true` and lists `paginate` in `excludedOperations` fails generation with `[mcp-requires-paginate ERROR]` before any file is written. The flag reaches only the module that declares it, never its children.
 
 ## Property flags
 
