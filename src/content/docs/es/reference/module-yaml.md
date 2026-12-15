@@ -15,6 +15,9 @@ El archivo se llama siempre `<module>.module.yaml`, uno por módulo, directament
 | `hasTenant` | booleano | Las lecturas y escrituras generadas se acotan a los tenants del llamante. Consulta [Alcance por tenant](../../concepts/backend/tenant-scope/). |
 | `hasCustomFields` | booleano | Activa en el agregado los campos personalizados en tiempo de ejecución. Consulta la [referencia de campos personalizados](../custom-fields/). |
 | `excludedOperations` | lista | Operaciones que el generador no emite. Consulta [Excluir APIs](../../guides/backend/exclude-generated-apis/). |
+| `hasMcp` | booleano | Expone el módulo, en solo lectura, a través del servidor MCP del paquete `mcp`. El field schema generado lleva las descripciones de las propiedades y una entrada de módulo MCP, registrada en `project.composition.ts`. Sin él, el field schema no cambia. Consulta [Exponer módulos a Claude mediante MCP](../../guides/backend/expose-modules-through-mcp/). |
+
+`hasMcp` tiene que ser un booleano literal, o la carga falla nombrando el módulo. Un módulo que declara `hasMcp: true` e incluye `paginate` en `excludedOperations` hace fallar la generación con `[mcp-requires-paginate ERROR]` antes de escribir ningún fichero. El flag solo afecta al módulo que lo declara, nunca a sus hijos.
 
 ## Flags de propiedad
 

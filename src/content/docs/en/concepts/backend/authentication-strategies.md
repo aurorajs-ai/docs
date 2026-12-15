@@ -86,7 +86,7 @@ In `aurora-hub` mode the satellite issues nothing. On each request it validates 
 
 ### Tokens, revocation and sessions
 
-The access token is a JWT with exactly these claims: `sub` (the account), `jti` (the id of its `o_auth_access_token` row), `client_id` and `aud` (the application code), `iss`, `iat` and `exp`. Its header is `typ: at+jwt` with a `kid` (RFC 9068). It carries no permissions, roles or tenants: those come from the account, not from the token. An impersonation token adds an `act` claim.
+The access token is a JWT with exactly these claims: `sub` (the account), `jti` (the id of its `o_auth_access_token` row), `client_id` and `aud` (the application code), `iss`, `iat` and `exp`. Its header is `typ: at+jwt` with a `kid` (RFC 9068). It carries no permissions, roles or tenants: those come from the account, not from the token. An impersonation token adds an `act` claim. A token requested with `resource` equal to `MCP_RESOURCE_URL` has that URL as its `aud` instead, and it is accepted only by the [MCP server](../mcp-server/).
 
 On a hub, the guard loads the token's row on **every** request and rejects it when the row is missing, revoked or expired, or when the account is missing or inactive. A token is therefore revocable at once, and a `hub_session` cookie, which shares the signing key but has `typ: hub-session+jwt`, is rejected as a Bearer.
 
@@ -115,5 +115,6 @@ A satellite cannot read the hub's rows, so it caches the account by `jti` for fi
 
 - [Account impersonation](../account-impersonation/) — act as another account without sharing a password.
 - [Account self-service](../account-self-service/) — password reset, change of password and two-factor sign-in.
+- [MCP server](../mcp-server/) — a Claude custom connector signs in as a CIMD client and gets a token confined to `/mcp`.
 - [Connect a satellite to an Aurora Hub](/aurora-catalyst-docs/en/tutorials/getting-started/install-satellite/) — the practical recipe.
 - [`catalyst keys`](/aurora-catalyst-docs/en/reference/cli-commands/keys/) — generate the RSA key pair.

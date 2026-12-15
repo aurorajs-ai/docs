@@ -86,7 +86,7 @@ En modo `aurora-hub` el satélite no emite nada. En cada petición valida el Bea
 
 ### Tokens, revocación y sesiones
 
-El access token es un JWT con exactamente estos claims: `sub` (la cuenta), `jti` (el id de su fila `o_auth_access_token`), `client_id` y `aud` (el código de la aplicación), `iss`, `iat` y `exp`. Su cabecera es `typ: at+jwt` con un `kid` (RFC 9068). No lleva permisos, roles ni tenants: esos datos salen de la cuenta, no del token. Un token de suplantación añade un claim `act`.
+El access token es un JWT con exactamente estos claims: `sub` (la cuenta), `jti` (el id de su fila `o_auth_access_token`), `client_id` y `aud` (el código de la aplicación), `iss`, `iat` y `exp`. Su cabecera es `typ: at+jwt` con un `kid` (RFC 9068). No lleva permisos, roles ni tenants: esos datos salen de la cuenta, no del token. Un token de suplantación añade un claim `act`. Un token pedido con `resource` igual a `MCP_RESOURCE_URL` lleva en cambio esa URL como `aud`, y solo lo acepta el [servidor MCP](../mcp-server/).
 
 En un hub, el guard carga la fila del token en **cada** petición y lo rechaza si la fila falta, está revocada o ha expirado, o si la cuenta falta o está inactiva. Por eso un token se puede revocar al instante, y una cookie `hub_session`, que comparte la clave de firma pero tiene `typ: hub-session+jwt`, se rechaza como Bearer.
 
@@ -115,5 +115,6 @@ Un satélite no puede leer las filas del hub, así que guarda la cuenta en cach�
 
 - [Suplantación de cuentas](../account-impersonation/) — actuar como otra cuenta sin compartir contraseña.
 - [Autoservicio de la cuenta](../account-self-service/) — restablecer y cambiar la contraseña, e inicio de sesión en dos pasos.
+- [Servidor MCP](../mcp-server/) — un conector personalizado de Claude inicia sesión como cliente CIMD y recibe un token confinado a `/mcp`.
 - [Conectar un satélite a un Aurora Hub](/aurora-catalyst-docs/es/tutorials/getting-started/install-satellite/) — la receta práctica.
 - [`catalyst keys`](/aurora-catalyst-docs/es/reference/cli-commands/keys/) — genera el par de claves RSA.
