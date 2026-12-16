@@ -120,6 +120,11 @@ export default defineConfig({
               items: [{ autogenerate: { directory: 'guides/frontend' } }],
             },
             {
+              label: 'Mobile',
+              translations: { es: 'Móvil' },
+              items: [{ autogenerate: { directory: 'guides/mobile' } }],
+            },
+            {
               label: 'Workflow',
               translations: { es: 'Workflow' },
               items: [{ autogenerate: { directory: 'guides/workflow' } }],
@@ -196,6 +201,11 @@ export default defineConfig({
               label: 'Frontend',
               translations: { es: 'Frontend' },
               items: [{ autogenerate: { directory: 'concepts/frontend' } }],
+            },
+            {
+              label: 'Mobile',
+              translations: { es: 'Móvil' },
+              items: [{ autogenerate: { directory: 'concepts/mobile' } }],
             },
             {
               label: 'Workflow',
