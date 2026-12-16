@@ -140,6 +140,34 @@ catalyst backup list --env prod
 
 To restore one pipeline file to its pristine rendering, run `git checkout aurora/scaffold -- <path>`. There is no overwrite flag. To undo a conflicted run, `git merge --abort`; to undo a completed one, `git reset --hard ORIG_HEAD`.
 
+### Give each environment its own OAuth key files
+
+Follow these steps if the project was provisioned with `backend/oauth-private.key` and `backend/oauth-public.key`. `provision` reads only the [files named after the environment](../../../reference/aurora-yaml-deployment/#oauth-keys), and stops until they exist. Do not guess which environment a pair belongs to: compare its `kid`, the identifier of the key.
+
+1. **Read the `kid` the environment uses now.** It needs `OAUTH_STRATEGY=local-provider`; with any other value the list of keys is empty.
+
+   ```bash
+   curl -s https://<backend-domain>/.well-known/jwks.json
+   ```
+
+2. **Compute the `kid` of the pair on your laptop**, from its public key:
+
+   ```bash
+   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createHash("sha256").update(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"pem",type:"spki"})).digest("hex").slice(0,16))' backend/oauth-public.key
+   ```
+
+3. **If both are equal, copy the pair to the new names.** Replace `<env>` with the name of the environment in `aurora.yaml`:
+
+   ```bash
+   cp -p backend/oauth-private.key backend/oauth-private.<env>.key
+   cp -p backend/oauth-public.key backend/oauth-public.<env>.key
+   ```
+
+4. **Repeat for every environment.** Two environments that return the same `kid` share the pair: copy it to the names of both.
+5. **Delete `oauth-private.key` and `oauth-public.key`** when every environment has its pair.
+
+If no pair on any laptop matches, the running backend container still holds it, in `/app/backend/.keys/` unless the encrypted file overrides the paths. Copy it from there **before the next deployment**, which replaces the container.
+
 ## Verify it worked
 
 - `catalyst provision --env prod` run a second time reports no changes.
@@ -154,6 +182,7 @@ To restore one pipeline file to its pristine rendering, run `git checkout aurora
 - **`provision` fails when it requests the registration token or lists runners.** The `gh` account lacks admin rights on `project.repo`.
 - **A variable changed in `provision` but the application did not change.** An application that was already deployed applies the change at its next deployment: push a change to its folder, or redeploy from the Coolify dashboard.
 - **The backend does not boot after the first deploy.** Check that the mailer settings are present and that `OAUTH_STRATEGY` is `local-provider`. With `none` or unset, every sign-in is refused.
+- **`provision` stops and names missing `oauth-*.<env>.key` files.** The environment already holds a pair that this checkout does not have. Copy the files from the checkout that has them, or [rename the old pair](#give-each-environment-its-own-oauth-key-files). Do not create them with `catalyst keys --env`.
 - **`provision` fails for the registry.** The token must be a classic token with `read:packages`. A later project's token replaces the server's login for every project on it.
 - **You need the Coolify dashboard.** `provision` prints an SSH tunnel command; the dashboard port stays closed in the firewall.
 

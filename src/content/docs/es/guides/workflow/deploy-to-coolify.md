@@ -140,6 +140,34 @@ catalyst backup list --env prod
 
 Para restaurar un archivo del pipeline a su renderizado original, ejecuta `git checkout aurora/scaffold -- <ruta>`. No existe un indicador para sobrescribir. Para deshacer una ejecución con conflictos, `git merge --abort`; para deshacer una terminada, `git reset --hard ORIG_HEAD`.
 
+### Da a cada entorno sus propios archivos de claves OAuth
+
+Sigue estos pasos si el proyecto se aprovisionó con `backend/oauth-private.key` y `backend/oauth-public.key`. `provision` solo lee los [archivos que llevan el nombre del entorno](../../../reference/aurora-yaml-deployment/#claves-oauth) y se detiene hasta que existan. No adivines a qué entorno pertenece un par: compara su `kid`, el identificador de la clave.
+
+1. **Lee el `kid` que usa ahora el entorno.** Necesita `OAUTH_STRATEGY=local-provider`; con cualquier otro valor la lista de claves está vacía.
+
+   ```bash
+   curl -s https://<backend-domain>/.well-known/jwks.json
+   ```
+
+2. **Calcula el `kid` del par que tienes en tu portátil**, a partir de su clave pública:
+
+   ```bash
+   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createHash("sha256").update(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"pem",type:"spki"})).digest("hex").slice(0,16))' backend/oauth-public.key
+   ```
+
+3. **Si los dos coinciden, copia el par a los nombres nuevos.** Sustituye `<env>` por el nombre del entorno en `aurora.yaml`:
+
+   ```bash
+   cp -p backend/oauth-private.key backend/oauth-private.<env>.key
+   cp -p backend/oauth-public.key backend/oauth-public.<env>.key
+   ```
+
+4. **Repite los pasos con cada entorno.** Si dos entornos devuelven el mismo `kid`, comparten el par: cópialo a los nombres de ambos.
+5. **Borra `oauth-private.key` y `oauth-public.key`** cuando todos los entornos tengan su par.
+
+Si no coincide ningún par de ningún portátil, el contenedor del backend en marcha todavía lo tiene, en `/app/backend/.keys/` salvo que el archivo cifrado cambie las rutas. Cópialo desde allí **antes del siguiente despliegue**, que sustituye el contenedor.
+
 ## Verifica que funciona
 
 - `catalyst provision --env prod` ejecutado por segunda vez no informa de cambios.
@@ -151,6 +179,7 @@ Para restaurar un archivo del pipeline a su renderizado original, ejecuta `git c
 
 - **El workflow no puede conectar.** Sin runner propio, el puerto SSH del servidor debe ser accesible desde los runners alojados por GitHub. Si el servidor está detrás de una VPN o de una restricción de direcciones, declara `runner: true`.
 - **El trabajo de despliegue espera y ningún runner lo recoge.** El runner está desconectado. Comprueba que el servidor tiene HTTPS saliente hacia los hosts de la lista anterior y ejecuta `catalyst provision audit --env prod`, que informa de un servicio del runner que no está en marcha.
+- **`provision` se detiene e indica que faltan archivos `oauth-*.<env>.key`.** El entorno ya tiene un par que no está en este checkout. Copia los archivos desde el checkout que los tiene, o [cambia el nombre del par antiguo](#da-a-cada-entorno-sus-propios-archivos-de-claves-oauth). No los crees con `catalyst keys --env`.
 - **`provision` falla al pedir el token de registro o al listar runners.** La cuenta de `gh` no tiene permisos de administrador sobre `project.repo`.
 - **Una variable cambió en `provision` pero la aplicación no cambió.** Una aplicación ya desplegada aplica el cambio en su siguiente despliegue: sube un cambio a su carpeta, o redespliega desde el panel de Coolify.
 - **El backend no arranca tras el primer despliegue.** Comprueba que los ajustes del mailer están presentes y que `OAUTH_STRATEGY` es `local-provider`. Con `none` o sin definir, se rechaza todo inicio de sesión.
