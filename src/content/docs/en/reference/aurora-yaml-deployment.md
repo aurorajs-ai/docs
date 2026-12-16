@@ -165,18 +165,28 @@ They are never written to `aurora.yaml`, a file or a log.
 
 ## Variables `provision` derives
 
-`provision` stores the variables of `<back.dir>/<dot_env_enc>` in the backend application, together with `OAUTH_PRIVATE_KEY` and `OAUTH_PUBLIC_KEY` (read from `<back.dir>/oauth-private.key` and `oauth-public.key`; see [OAuth keys](#oauth-keys)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` and `DATABASE_SCHEMA` when `back.database` is declared, and `REDIS_HOST`, `REDIS_PORT` and `REDIS_PASSWORD` when `back.redis` is `true`. Declaring one of these in the encrypted file for that environment is an error that names the key and the file.
+`provision` stores the variables of `<back.dir>/<dot_env_enc>` in the backend application, together with `OAUTH_PRIVATE_KEY` and `OAUTH_PUBLIC_KEY` (read from `<back.dir>/oauth-private.<env>.key` and `oauth-public.<env>.key`; see [OAuth keys](#oauth-keys)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` and `DATABASE_SCHEMA` when `back.database` is declared, and `REDIS_HOST`, `REDIS_PORT` and `REDIS_PASSWORD` when `back.redis` is `true`. Declaring one of these in the encrypted file for that environment is an error that names the key and the file.
 
 ### OAuth keys
 
-Every secret the backend stores encrypted (mailbox passwords, file-storage credentials) is encrypted with this pair, so `provision` never replaces the pair an environment already holds with a new one:
+Each environment has its own pair: `<back.dir>/oauth-private.<env>.key` and `<back.dir>/oauth-public.<env>.key`. The pair signs the tokens and encrypts every secret the backend stores (mailbox passwords, file-storage credentials). Replacing it signs everybody out and makes those secrets undecryptable.
 
-- Both files exist: `provision` uploads them. Replacing them on purpose rotates the keys and makes the stored secrets undecryptable.
-- Both files are missing and the environment holds no `OAUTH_PRIVATE_KEY` yet: `provision` generates a pair, writes it to `<back.dir>/` and uploads it. Environments that share `back.dir` get the same pair.
-- Both files are missing and the environment already holds `OAUTH_PRIVATE_KEY`: `provision` stops before writing any variable and names the missing files. Run it from the checkout that holds the pair, or copy the pair there.
-- Only one file exists: `provision` stops and generates nothing.
+`provision` never uses the pair of another environment, even when both share `back.dir`, nor files without the environment in their name:
 
-The files are ignored by git (`backend/.gitignore`), so a new clone or a git worktree does not have them. In a worktree, `pnpm dev` (through `scripts/worktree-link.sh`) links them from the main checkout when they exist there.
+| Files of the environment | The environment holds `OAUTH_PRIVATE_KEY` | `provision` |
+| --- | --- | --- |
+| Both exist | Yes or no | Uploads them |
+| One or both are missing | Yes | Stops before writing any file or variable, and names the missing files |
+| Both are missing | No | Generates a pair, writes it to those files and uploads it |
+| Only one is missing | No | Stops and generates nothing |
+
+When `provision` stops because the environment already holds a pair, run it from the checkout that has those files, or copy them from there. Never copy the pair of another environment.
+
+[`catalyst keys --env <env>`](../cli-commands/keys/) creates the pair of a new environment before its first `provision`, and never overwrites a file. Do not run it for an environment that already uses a pair: the next `provision` would upload the new one over it.
+
+The files are ignored by git (`backend/.gitignore`), so a new clone or a git worktree does not have them. In a worktree, `pnpm dev` (through `scripts/worktree-link.sh`) links the pairs of every environment from the main checkout when they exist there.
+
+If your project still has `<back.dir>/oauth-private.key` and `oauth-public.key`, see [Give each environment its own OAuth key files](../../guides/workflow/deploy-to-coolify/#give-each-environment-its-own-oauth-key-files).
 
 ## GitHub secrets and variables
 

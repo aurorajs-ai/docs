@@ -165,18 +165,28 @@ Nunca se escriben en `aurora.yaml`, en un archivo ni en un registro.
 
 ## Variables que deriva `provision`
 
-`provision` guarda las variables de `<back.dir>/<dot_env_enc>` en la aplicación del backend, junto con `OAUTH_PRIVATE_KEY` y `OAUTH_PUBLIC_KEY` (leídas de `<back.dir>/oauth-private.key` y `oauth-public.key`; consulta [Claves OAuth](#claves-oauth)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` y `DATABASE_SCHEMA` cuando se declara `back.database`, y `REDIS_HOST`, `REDIS_PORT` y `REDIS_PASSWORD` cuando `back.redis` es `true`. Declarar una de ellas en el archivo cifrado de ese entorno es un error que nombra la clave y el archivo.
+`provision` guarda las variables de `<back.dir>/<dot_env_enc>` en la aplicación del backend, junto con `OAUTH_PRIVATE_KEY` y `OAUTH_PUBLIC_KEY` (leídas de `<back.dir>/oauth-private.<env>.key` y `oauth-public.<env>.key`; consulta [Claves OAuth](#claves-oauth)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` y `DATABASE_SCHEMA` cuando se declara `back.database`, y `REDIS_HOST`, `REDIS_PORT` y `REDIS_PASSWORD` cuando `back.redis` es `true`. Declarar una de ellas en el archivo cifrado de ese entorno es un error que nombra la clave y el archivo.
 
 ### Claves OAuth
 
-El backend cifra con este par todos los secretos que guarda (contraseñas de buzones, credenciales de almacenamiento de archivos). Por eso `provision` nunca sustituye por otro nuevo el par que ya tiene un entorno:
+Cada entorno tiene su propio par: `<back.dir>/oauth-private.<env>.key` y `<back.dir>/oauth-public.<env>.key`. El par firma los tokens y cifra todos los secretos que guarda el backend (contraseñas de buzones, credenciales de almacenamiento de archivos). Si lo sustituyes, se cierran todas las sesiones y esos secretos dejan de poder descifrarse.
 
-- Existen los dos archivos: `provision` los sube. Si los cambias a propósito, rotas las claves y los secretos guardados dejan de poder descifrarse.
-- Faltan los dos archivos y el entorno todavía no tiene `OAUTH_PRIVATE_KEY`: `provision` genera un par, lo escribe en `<back.dir>/` y lo sube. Los entornos que comparten `back.dir` reciben el mismo par.
-- Faltan los dos archivos y el entorno ya tiene `OAUTH_PRIVATE_KEY`: `provision` se detiene antes de escribir ninguna variable e indica qué archivos faltan. Ejecútalo desde el checkout que tiene el par, o copia el par allí.
-- Solo existe uno de los dos archivos: `provision` se detiene y no genera nada.
+`provision` nunca usa el par de otro entorno, aunque los dos compartan `back.dir`, ni archivos que no lleven el entorno en el nombre:
 
-Git ignora estos archivos (`backend/.gitignore`), así que un clon nuevo o un worktree de git no los tiene. En un worktree, `pnpm dev` (mediante `scripts/worktree-link.sh`) los enlaza desde el checkout principal cuando existen allí.
+| Archivos del entorno | El entorno ya tiene `OAUTH_PRIVATE_KEY` | `provision` |
+| --- | --- | --- |
+| Existen los dos | Sí o no | Los sube |
+| Falta uno o faltan los dos | Sí | Se detiene antes de escribir ningún archivo o variable e indica qué archivos faltan |
+| Faltan los dos | No | Genera un par, lo escribe en esos archivos y lo sube |
+| Falta solo uno | No | Se detiene y no genera nada |
+
+Cuando `provision` se detiene porque el entorno ya tiene un par, ejecútalo desde el checkout que tiene esos archivos, o cópialos desde allí. Nunca copies el par de otro entorno.
+
+[`catalyst keys --env <env>`](../cli-commands/keys/) crea el par de un entorno nuevo antes de su primer `provision` y nunca sobrescribe un archivo. No lo ejecutes para un entorno que ya usa un par: el siguiente `provision` subiría el nuevo encima.
+
+Git ignora estos archivos (`backend/.gitignore`), así que un clon nuevo o un worktree de git no los tiene. En un worktree, `pnpm dev` (mediante `scripts/worktree-link.sh`) enlaza los pares de todos los entornos desde el checkout principal cuando existen allí.
+
+Si tu proyecto todavía tiene `<back.dir>/oauth-private.key` y `oauth-public.key`, consulta [Da a cada entorno sus propios archivos de claves OAuth](../../guides/workflow/deploy-to-coolify/#da-a-cada-entorno-sus-propios-archivos-de-claves-oauth).
 
 ## Secretos y variables de GitHub
 
