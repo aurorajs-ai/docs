@@ -10,16 +10,24 @@ A driver confirming a delivery or an operator resolving an incident does not nee
 `mobile/` is that base: an application for Android and iOS built with Ionic 9, Capacitor 9 and Angular 22. It follows the architecture of the web application, not its components. The two share only the code that has no user interface, in `@aurorajs.dev/core-front`.
 
 :::note[Availability]
-`mobile/` lives in the `aurora-catalyst` monorepo. `catalyst new` does not copy it into a generated project, and the CLI generates no mobile screens.
+A project includes `mobile/` only when it was created with `catalyst new --mobile`. No command adds it to an existing project, and the CLI generates no mobile screens.
 :::
 
 ## How it works
+
+### An explicit choice of the project
+
+[`catalyst new --mobile <application-id>`](../../../guides/mobile/create-a-project-with-the-mobile-application/) adds the mobile workspace, its root scripts and the `catalyst-mobile` skill. Without the option, the project holds no trace of them.
+
+The choice is stored in `aurora.lock.yaml`, with the identifier and the name of the application. Both are stored because neither can be derived again: the identifier is permanent once the application is published, and a renamed folder must not rename the application. `catalyst upgrade` reads the choice there and merges the changes of the template into `mobile/`, as it does with the rest of the [scaffold](../../workflow/installable-packages/). It never infers the application from the files it finds.
+
+A new application has no process. It lets the user sign in, explains that no process is available and offers to sign out.
 
 ### Processes, not entities
 
 The web application is organized by bounded context and module. The mobile one is organized by user profile and process: `src/app/processes/<profile>/<process>/`. A process often crosses several bounded contexts, so mirroring them would scatter one job over many folders.
 
-Each process exports a **descriptor** with its route, title, icon and required permissions. The list of descriptors feeds both the menu and the route guard, so the two cannot disagree. After the sign-in, the number of processes the account may use decides the first screen:
+Each process exports a **descriptor** with its route, title, icon and required permissions. The list of descriptors feeds both the menu and the route guard, so the two cannot disagree. One file, `src/app/processes/project-processes.ts`, names the processes of the project; an upgrade keeps what you registered there. After the sign-in, the number of processes the account may use decides the first screen:
 
 | Available processes | What the user sees |
 | --- | --- |
@@ -82,6 +90,7 @@ The look is two independent choices in the environment file. The **palette** set
 
 ## Related
 
+- [Create a project with the mobile application](../../../guides/mobile/create-a-project-with-the-mobile-application/)
 - [Run and configure the mobile application](../../../guides/mobile/run-and-configure-the-mobile-application/)
 - [Add a process to the mobile application](../../../guides/mobile/add-a-mobile-process/)
 - [Authentication strategies](../../backend/authentication-strategies/)

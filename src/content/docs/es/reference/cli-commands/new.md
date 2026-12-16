@@ -15,13 +15,16 @@ Create a new Aurora monorepo project.
 
 ```
 USAGE
-  $ catalyst new NAME [-f]
+  $ catalyst new NAME [-f] [--mobile <value>] [--mobile-name <value>]
 
 ARGUMENTS
   NAME  Name of the project to create.
 
 FLAGS
-  -f, --force  Overwrite existing directory.
+  -f, --force                  Overwrite existing directory.
+      --mobile=<value>         Include the mobile application, with this application identifier (two or more
+                               dot-separated segments, for example com.avvale.orion).
+      --mobile-name=<value>    Name the mobile application shows on the device. Default: the project folder name.
 
 DESCRIPTION
   Create a new Aurora monorepo project.
@@ -36,10 +39,18 @@ DESCRIPTION
   to it. It exists only in the clone that ran "catalyst new" until it is pushed with main: "git push origin main
   aurora/scaffold". A fresh clone gets it with "git fetch origin aurora/scaffold:aurora/scaffold".
 
+  With --mobile <application-id> the project also includes the mobile application: the "mobile/" workspace, its root
+  scripts and workspace entries, and the catalyst-mobile skill, all in that commit. The identifier is the Android
+  application id and the iOS bundle identifier, and --mobile-name is the name the device shows (the project folder name
+  when absent). Both are recorded in aurora.lock.yaml, so "catalyst upgrade", "catalyst add" and "catalyst pipeline" keep
+  the application up to date with the identity of the project. They are validated before anything is written.
+
 EXAMPLES
   $ catalyst new my-project
 
   $ catalyst new my-project --force
+
+  $ catalyst new my-project --mobile com.example.myproject --mobile-name "My Project"
 ```
 
 _See code: [src/commands/new/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/new/index.ts)_

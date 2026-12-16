@@ -10,16 +10,24 @@ Un conductor que confirma una entrega o un operario que resuelve una incidencia 
 `mobile/` es esa base: una aplicación para Android e iOS hecha con Ionic 9, Capacitor 9 y Angular 22. Sigue la arquitectura de la aplicación web, pero no usa sus componentes. Ambas comparten solo el código sin interfaz, en `@aurorajs.dev/core-front`.
 
 :::note[Disponibilidad]
-`mobile/` vive en el monorepo `aurora-catalyst`. `catalyst new` no la copia en los proyectos generados y la CLI no genera pantallas móviles.
+Un proyecto incluye `mobile/` solo si se creó con `catalyst new --mobile`. Ningún comando la añade a un proyecto que ya existe, y la CLI no genera pantallas móviles.
 :::
 
 ## Cómo funciona
+
+### Una elección explícita del proyecto
+
+[`catalyst new --mobile <identificador>`](../../../guides/mobile/create-a-project-with-the-mobile-application/) añade el workspace móvil, sus scripts de la raíz y la skill `catalyst-mobile`. Sin la opción, el proyecto no contiene ningún rastro de ellos.
+
+La elección se guarda en `aurora.lock.yaml`, con el identificador y el nombre de la aplicación. Se guardan los dos porque ninguno se puede volver a deducir: el identificador es permanente una vez publicada la aplicación, y cambiar el nombre de la carpeta no debe cambiar el de la aplicación. `catalyst upgrade` lee ahí la elección y fusiona en `mobile/` los cambios de la plantilla, igual que con el resto del [scaffold](../../workflow/installable-packages/). Nunca la deduce de los archivos que encuentra.
+
+Una aplicación nueva no tiene procesos. Permite iniciar sesión, explica que no hay ningún proceso disponible y ofrece cerrar sesión.
 
 ### Procesos, no entidades
 
 La aplicación web se organiza por bounded context y módulo. La móvil se organiza por perfil de usuario y proceso: `src/app/processes/<perfil>/<proceso>/`. Un proceso suele cruzar varios bounded contexts; si la estructura los copiara, una sola tarea quedaría repartida en muchas carpetas.
 
-Cada proceso exporta un **descriptor** con su ruta, su título, su icono y los permisos que exige. La lista de descriptores alimenta el menú y el guard de la ruta, así que no pueden contradecirse. Tras iniciar sesión, la primera pantalla depende de cuántos procesos puede usar la cuenta:
+Cada proceso exporta un **descriptor** con su ruta, su título, su icono y los permisos que exige. La lista de descriptores alimenta el menú y el guard de la ruta, así que no pueden contradecirse. Un solo fichero, `src/app/processes/project-processes.ts`, nombra los procesos del proyecto; una actualización conserva lo que registraste en él. Tras iniciar sesión, la primera pantalla depende de cuántos procesos puede usar la cuenta:
 
 | Procesos disponibles | Qué ve el usuario |
 | --- | --- |
@@ -82,6 +90,7 @@ El aspecto son dos decisiones independientes en el fichero de entorno. La **pale
 
 ## Relacionado
 
+- [Crear un proyecto con la aplicación móvil](../../../guides/mobile/create-a-project-with-the-mobile-application/)
 - [Ejecutar y configurar la aplicación móvil](../../../guides/mobile/run-and-configure-the-mobile-application/)
 - [Añadir un proceso a la aplicación móvil](../../../guides/mobile/add-a-mobile-process/)
 - [Estrategias de autenticación](../../backend/authentication-strategies/)

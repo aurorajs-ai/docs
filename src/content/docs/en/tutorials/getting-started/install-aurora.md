@@ -16,6 +16,8 @@ catalyst new my-project
 
 This creates an Aurora monorepo (a `backend/` + `frontend/` workspace) named `my-project`, installs its dependencies, writes `backend/.env`, and generates the OAuth signing key pair under `backend/.keys/`. It also commits the scaffold on an `aurora/scaffold` branch, which `catalyst add` and `catalyst upgrade` use later as the merge base. See [`catalyst new`](../../../reference/cli-commands/new/).
 
+If the project needs an application for Android and iOS, decide it now: [create it with `--mobile`](../../../guides/mobile/create-a-project-with-the-mobile-application/). You cannot add it later.
+
 ## 2. Create a database and set the connection
 
 Create an empty PostgreSQL database, then open `backend/.env` and point the `DATABASE_*` block at it:

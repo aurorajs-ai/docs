@@ -39,6 +39,7 @@ If you are new to Aurora, start with the [tutorials](../tutorials/) instead.
 ## Mobile
 
 - **[Add a process to the mobile application](./mobile/add-a-mobile-process/)** — descriptor, routes, pages, data access and permissions of a guided process.
+- **[Create a project with the mobile application](./mobile/create-a-project-with-the-mobile-application/)** — identifier, name, `catalyst new --mobile` and the first native build.
 - **[Run and configure the mobile application](./mobile/run-and-configure-the-mobile-application/)** — OAuth application, allowed origins, browser, Android, iOS and the look.
 
 ## Workflow

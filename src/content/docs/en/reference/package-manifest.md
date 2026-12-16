@@ -86,7 +86,7 @@ frontend:
 
 ## The lockfile
 
-`aurora.lock.yaml` in the project root has two required keys, `cliVersion` (the CLI version that rendered the tip of `aurora/scaffold`) and `packages` (the installed packages, deduplicated and sorted), and one optional key, `pipeline` (the deploy pipeline set the project installed, as `<ci-platform>/<hosting-platform>`, for example `github/coolify`). Any other key is an error. Each entry of `packages` is either a plain name (a `framework` package the CLI ships) or an object `{ name, source }` (a `framework-solution`, with `source` the URL of its repository):
+`aurora.lock.yaml` in the project root has two required keys, `cliVersion` (the CLI version that rendered the tip of `aurora/scaffold`) and `packages` (the installed packages, deduplicated and sorted), and two optional keys: `mobile` (the [mobile application](../../concepts/mobile/mobile-application/) of the project) and `pipeline` (the deploy pipeline set the project installed, as `<ci-platform>/<hosting-platform>`, for example `github/coolify`). Any other key is an error. Each entry of `packages` is either a plain name (a `framework` package the CLI ships) or an object `{ name, source }` (a `framework-solution`, with `source` the URL of its repository):
 
 ```yaml
 cliVersion: 3.2.0
@@ -95,9 +95,19 @@ packages:
   - name: business-partner-portal
     source: <repository-url>
 pipeline: github/coolify
+mobile:
+  id: com.avvale.orion
+  name: Orion
 ```
 
 `pipeline` is absent when the project has no pipeline set, and the CLI never infers it from the files in the project. `catalyst pipeline` writes it; `catalyst add` and `catalyst upgrade` render the declared set's files. A value that is not two non-empty segments separated by a slash is an error.
+
+`mobile` is present only when the project was created with `catalyst new --mobile`. Both of its keys are required:
+
+- `id`: the Android application id and the iOS bundle identifier. Two or more segments separated by dots; each one starts with a letter and holds only letters and digits.
+- `name`: the name the device shows, on one line.
+
+`catalyst add`, `catalyst upgrade` and `catalyst pipeline` render `mobile/` with these values. Without the field they render no mobile file, and the CLI never infers it from the files in the project.
 
 `catalyst add <package> --from <repository-url>` writes the object form. `catalyst add` and `catalyst upgrade` fetch every `source` entry at the tag equal to the CLI version. For each one, the render also writes its manifest to `blueprint/packages/<package>.yaml` of the project: never edit it.
 

@@ -11,7 +11,7 @@ Añadir un proceso guiado que solo vean las cuentas que pueden usarlo.
 
 - La aplicación móvil [funciona y puedes iniciar sesión](../run-and-configure-the-mobile-application/).
 - Las operaciones de backend del proceso ya existen. Aquí no se genera nada: el proceso se escribe a mano.
-- Abre el proceso de referencia, `mobile/src/app/processes/operator/item-resolution/`, y copia su estructura.
+- El proceso de referencia, `mobile/src/app/processes/operator/item-resolution/`, muestra la estructura completa. Solo existe en el repositorio `aurora-catalyst`: un proyecto nuevo no tiene procesos.
 
 Los ejemplos añaden `driver/delivery-confirmation`.
 
@@ -76,29 +76,30 @@ Los ejemplos añaden `driver/delivery-confirmation`.
 
    El comando lee los ficheros de esquema del repositorio, así que no hace falta un backend en marcha.
 
-6. **Añade la ruta** en `mobile/src/app/app.routes.ts`, dentro del padre que lleva `authenticatedGuard`:
+6. **Registra el proceso** en `mobile/src/app/processes/project-processes.ts`: su descriptor, su ruta y el enlace de su API. Es el único fichero que nombra los procesos, y `catalyst upgrade` conserva tus cambios en él.
 
    ```ts
-   {
-     path: DELIVERY_CONFIRMATION_PATH,
-     canActivate: [processGuard(deliveryConfirmationProcess)],
-     loadChildren: () =>
-       import('./processes/driver/delivery-confirmation/delivery-confirmation.routes').then(
-         (module) => module.deliveryConfirmationRoutes,
-       ),
-   },
+   export const projectProcesses: readonly ProcessDescriptor[] = [deliveryConfirmationProcess];
+
+   export const projectRoutes: Routes = [
+     {
+       path: DELIVERY_CONFIRMATION_PATH,
+       canActivate: [processGuard(deliveryConfirmationProcess)],
+       loadChildren: () =>
+         import('./driver/delivery-confirmation/delivery-confirmation.routes').then(
+           (module) => module.deliveryConfirmationRoutes,
+         ),
+     },
+   ];
+
+   export const projectProviders: Provider[] = [
+     { provide: DeliveryConfirmationApi, useClass: ApolloDeliveryConfirmationApi },
+   ];
    ```
 
-7. **Registra el proceso** y enlaza su API en `mobile/src/app/app.config.ts`:
+7. **Tradúcelo.** Añade las mismas claves a `mobile/src/i18n/en.json` y `mobile/src/i18n/es.json`.
 
-   ```ts
-   provideProcesses([itemResolutionProcess, deliveryConfirmationProcess]),
-   { provide: DeliveryConfirmationApi, useClass: ApolloDeliveryConfirmationApi },
-   ```
-
-8. **Tradúcelo.** Añade las mismas claves a `mobile/src/i18n/en.json` y `mobile/src/i18n/es.json`.
-
-9. **Da acceso en el servidor.** Asigna los permisos a un rol de la cuenta. Si el proceso mueve un registro a mano por la máquina de estados, asigna también un rol a esa transición: sin ninguno, nadie puede ejecutarla.
+8. **Da acceso en el servidor.** Asigna los permisos a un rol de la cuenta. Si el proceso mueve un registro a mano por la máquina de estados, asigna también un rol a esa transición: sin ninguno, nadie puede ejecutarla.
 
 ## Comprueba que funcionó
 
@@ -111,7 +112,7 @@ Después inicia sesión con dos cuentas. La que tiene todos los permisos ve el p
 
 ## Solución de problemas
 
-- **El proceso no aparece.** A la cuenta le falta alguno de los permisos, o el descriptor no está en `provideProcesses`.
+- **El proceso no aparece.** A la cuenta le falta alguno de los permisos, o el descriptor no está en `projectProcesses`.
 - **Una página muestra datos antiguos al volver.** Lee en el constructor en lugar de en `ionViewWillEnter`.
 - **El servidor rechaza una subida.** Una mutación con fichero necesita la cabecera `Apollo-Require-Preflight: true`. Copia el `context` del proceso de referencia.
 - **Falla el test de traducciones.** Una clave existe en un solo catálogo o tiene el valor vacío.

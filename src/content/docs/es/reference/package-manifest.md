@@ -86,7 +86,7 @@ frontend:
 
 ## El lockfile
 
-`aurora.lock.yaml`, en la raíz del proyecto, tiene dos claves obligatorias, `cliVersion` (la versión de la CLI que renderizó la punta de `aurora/scaffold`) y `packages` (los paquetes instalados, sin duplicados y ordenados), y una opcional, `pipeline` (el conjunto de pipeline de despliegue que instaló el proyecto, como `<plataforma-ci>/<plataforma-alojamiento>`, por ejemplo `github/coolify`). Cualquier otra clave es un error. Cada entrada de `packages` es un nombre simple (un paquete `framework` que incluye la CLI) o un objeto `{ name, source }` (una `framework-solution`, donde `source` es la URL de su repositorio):
+`aurora.lock.yaml`, en la raíz del proyecto, tiene dos claves obligatorias, `cliVersion` (la versión de la CLI que renderizó la punta de `aurora/scaffold`) y `packages` (los paquetes instalados, sin duplicados y ordenados), y dos opcionales: `mobile` (la [aplicación móvil](../../concepts/mobile/mobile-application/) del proyecto) y `pipeline` (el conjunto de pipeline de despliegue que instaló el proyecto, como `<plataforma-ci>/<plataforma-alojamiento>`, por ejemplo `github/coolify`). Cualquier otra clave es un error. Cada entrada de `packages` es un nombre simple (un paquete `framework` que incluye la CLI) o un objeto `{ name, source }` (una `framework-solution`, donde `source` es la URL de su repositorio):
 
 ```yaml
 cliVersion: 3.2.0
@@ -95,9 +95,19 @@ packages:
   - name: business-partner-portal
     source: <repository-url>
 pipeline: github/coolify
+mobile:
+  id: com.avvale.orion
+  name: Orion
 ```
 
 `pipeline` no aparece cuando el proyecto no tiene un conjunto de pipeline, y la CLI nunca lo deduce de los archivos del proyecto. Lo escribe `catalyst pipeline`; `catalyst add` y `catalyst upgrade` renderizan los archivos del conjunto declarado. Un valor que no sean dos segmentos no vacíos separados por una barra es un error.
+
+`mobile` solo aparece si el proyecto se creó con `catalyst new --mobile`. Sus dos claves son obligatorias:
+
+- `id`: el identificador de la aplicación en Android y en iOS. Dos o más segmentos separados por puntos; cada uno empieza por una letra y solo contiene letras y dígitos.
+- `name`: el nombre que muestra el dispositivo, en una sola línea.
+
+`catalyst add`, `catalyst upgrade` y `catalyst pipeline` renderizan `mobile/` con estos valores. Sin el campo no renderizan ningún archivo móvil, y la CLI nunca lo deduce de los archivos del proyecto.
 
 `catalyst add <package> --from <repository-url>` escribe la forma de objeto. `catalyst add` y `catalyst upgrade` descargan cada entrada `source` en la etiqueta igual a la versión de la CLI. Por cada una, el renderizado escribe además su manifiesto en `blueprint/packages/<package>.yaml` del proyecto: no lo edites.
 
