@@ -36,6 +36,11 @@ If you are new to Aurora, start with the [tutorials](../tutorials/) instead.
 - **[Wire a hand-written list to the URL working state](./frontend/wire-a-list-to-the-url-working-state/)** — give a hand-written table a `tableId` and keep its search, sort, page and filters in the URL.
 - **[Write a manual chapter](./frontend/write-a-manual-chapter/)** — create a screen's chapter, mark its processes, add a tour and compile the manual.
 
+## Mobile
+
+- **[Add a process to the mobile application](./mobile/add-a-mobile-process/)** — descriptor, routes, pages, data access and permissions of a guided process.
+- **[Run and configure the mobile application](./mobile/run-and-configure-the-mobile-application/)** — OAuth application, allowed origins, browser, Android, iOS and the look.
+
 ## Workflow
 
 - **[Deploy a project to Coolify](./workflow/deploy-to-coolify/)** — from `catalyst new` to a frontend and backend running on a Coolify server.

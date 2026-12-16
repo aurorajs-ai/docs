@@ -49,6 +49,10 @@ If you want to _do_ something, use the [how-to guides](../guides/). If you need 
 - **[Column pinning (TanStack)](./frontend/tanstack-column-pinning/)** — why pinning a column reorders rather than moves it, and how the data-table writes both pinning and order.
 - **[Theme palettes](./frontend/theme-palettes/)** — how the active color palette is resolved and propagated to the whole UI.
 
+### Mobile
+
+- **[Mobile application](./mobile/mobile-application/)** — how the Ionic and Capacitor application organizes work by process, signs in through the system browser and takes its look from configuration.
+
 ### Workflow & governance
 
 - **[Business rules system](./workflow/business-rules-overview/)** — a catalog of domain invariants beside the YAML schemas, used as institutional memory and incoherence detector.
