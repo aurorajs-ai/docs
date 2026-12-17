@@ -15,9 +15,47 @@ El archivo se llama siempre `<module>.module.yaml`, uno por módulo, directament
 | `hasTenant` | booleano | Las lecturas y escrituras generadas se acotan a los tenants del llamante. Consulta [Alcance por tenant](../../concepts/backend/tenant-scope/). |
 | `hasCustomFields` | booleano | Activa en el agregado los campos personalizados en tiempo de ejecución. Consulta la [referencia de campos personalizados](../custom-fields/). |
 | `excludedOperations` | lista | Operaciones que el generador no emite. Consulta [Excluir APIs](../../guides/backend/exclude-generated-apis/). |
+| `auditing` | mapa | Registra cada escritura del agregado en el log de cambios de datos. Sustituye a `hasAuditing`. Consulta [El bloque `auditing`](#el-bloque-auditing). |
 | `hasMcp` | booleano | Expone el módulo, en solo lectura, a través del servidor MCP del paquete `mcp`. El field schema generado lleva las descripciones de las propiedades y una entrada de módulo MCP, registrada en `project.composition.ts`. Sin él, el field schema no cambia. Consulta [Exponer módulos a Claude mediante MCP](../../guides/backend/expose-modules-through-mcp/). |
 
 `hasMcp` tiene que ser un booleano literal, o la carga falla nombrando el módulo. Un módulo que declara `hasMcp: true` e incluye `paginate` en `excludedOperations` hace fallar la generación con `[mcp-requires-paginate ERROR]` antes de escribir ningún fichero. El flag solo afecta al módulo que lo declara, nunca a sus hijos.
+
+## El bloque `auditing`
+
+Se declara en el módulo y en el `pivot` de una relación many-to-many. Un bloque ausente significa que la entidad no está auditada, e `isActive: false` genera lo mismo que un bloque ausente. El razonamiento está en [Auditoría de cambios de datos](../../concepts/backend/data-change-auditing/) y el procedimiento en [Audita un módulo](../../guides/backend/audit-a-module/).
+
+| Clave | Tipo | Por defecto | Significado |
+| --- | --- | --- | --- |
+| `isActive` | booleano | obligatoria | Con `true` se genera el repositorio con el puerto `AuditingWriter` y la declaración de abajo. Debe ser un booleano literal. |
+| `excludedFields` | lista de nombres de propiedad | `[]` | La columna nunca aparece en el registro, ni siquiera como cambiada. |
+| `maskedFields` | lista de nombres de propiedad | `[]` | La columna aparece como `"[masked]"` en los dos lados cuando cambió. |
+
+```yaml
+auditing:
+  isActive: true
+  excludedFields: [diagnosis]
+  maskedFields: [cardNumber]
+```
+
+Las propiedades de tipo `secret`, `password` o `encrypted` se enmascaran siempre, estén listadas o no. Una columna que guarda un secreto en cualquier otro tipo (un token `varchar`, una columna `value` que almacena texto cifrado) debe figurar en `maskedFields`. Un pivote declara su propio bloque: la declaración del padre no le llega.
+
+### Errores de generación
+
+Cada mensaje nombra la ruta del YAML y el módulo, y no se escribe nada.
+
+| Declaración | Por qué falla | Remedio |
+| --- | --- | --- |
+| `hasAuditing` (cualquier valor, en módulo o pivote) | La clave se eliminó. | Usa `auditing: { isActive: true }`, o quita la clave para `false`. |
+| Una clave de `auditing` distinta de `isActive`, `excludedFields`, `maskedFields` | Clave desconocida. | Quítala. |
+| `isActive` ausente o que no es booleano | Es obligatoria dentro del bloque. | Declara un `true` o `false` literal. |
+| Una lista que no es una lista de nombres | Tipo incorrecto. | Escribe una lista YAML. |
+| Una entrada que no es propiedad de la misma definición | Un error tipográfico no ocultaría nada en silencio. | Corrige el nombre. |
+| Una entrada que es una propiedad `relationship` | Una relación no tiene columna. | Lista en su lugar la propiedad de la clave foránea. |
+| El mismo nombre en las dos listas | No se puede adivinar cuál gana. | Deja una. |
+
+### Versión de la gramática
+
+El bloque `auditing` pertenece a la gramática de módulo `aurora-3.0.json`, una versión mayor nueva porque eliminar `hasAuditing` es un cambio incompatible. Las versiones anteriores siguen publicadas sin cambios. La pull request de SchemaStore que publica `aurora-3.0.json` está pendiente: hasta que se fusione, los editores que leen SchemaStore validan contra la versión anterior, y la generación no se ve afectada. `catalyst sheets push` y `pull` asignan `auditing.isActive` a la columna de auditoría de la hoja y conservan las dos listas que ya estén en el YAML.
 
 ## Flags de propiedad
 
@@ -143,3 +181,4 @@ No existe una clave `filterable` ni `filter`. El filtro de cada columna de una l
 - [Alcance por tenant](../../concepts/backend/tenant-scope/) — qué hacen `hasTenant` y `traversableInTenantScope`.
 - [Referencia de filtros tipados de tabla](../frontend/typed-table-filters/) — qué tipo de propiedad recibe qué filtro de lista.
 - [Referencia de campos personalizados](../custom-fields/) — `hasCustomFields` y su superficie generada.
+- [Auditoría de cambios de datos](../../concepts/backend/data-change-auditing/) — qué registra una escritura auditada y qué oculta.

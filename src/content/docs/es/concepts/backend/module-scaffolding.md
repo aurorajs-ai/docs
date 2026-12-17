@@ -38,6 +38,8 @@ El módulo no contiene clases de entidad ni de value objects: el field schema de
 
 Se emiten dos cosas más cuando el módulo las pide. Un módulo con propiedades `readOnly` recibe un `<bc>-<mod>.payload-types.ts` junto a sus handlers, y un módulo con `hasCustomFields` o `i18nStrategy: table` recibe sus tablas y repositorios satélite.
 
+Un módulo cuyo YAML declara `auditing: { isActive: true }` recibe un repositorio que inyecta el puerto `AuditingWriter` y lleva sus `excludedFields` y `maskedFields`, con los tipos de propiedad siempre enmascarados ya incorporados a la lista de enmascarados. Un repositorio sin esa declaración no inyecta nada. Los resolvers y los controladores ya no emiten el parámetro `@Auditing()`: los metadatos de auditoría no se pasan en cada llamada. Consulta [Auditoría de cambios de datos](../data-change-auditing/).
+
 ### Archivos compartidos por todo el bounded context
 
 Algunos archivos pertenecen al bounded context y no a un módulo. El CLI no los renderiza desde cero: los **parchea en el sitio**, añadiendo una entrada por cada módulo generado, y nunca los reescribe por completo.
@@ -127,4 +129,5 @@ Editar el cuerpo de `main()` de un handler es seguro: el scaffold alrededor qued
 
 - [Excluir APIs](../../../guides/backend/exclude-generated-apis/) — cómo funcionan `excludedOperations` y `excludedFiles` en la práctica.
 - [Referencia de `catalyst generate`](../../../reference/cli-commands/generate/) — cada flag y argumento.
+- [Auditoría de cambios de datos](../data-change-auditing/) — qué registra el repositorio auditado y por qué el YAML es su único disparador.
 - [Regiones de preservación](../../frontend/preservation-regions/) — cómo proteger código personalizado dentro de una plantilla generada.

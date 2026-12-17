@@ -38,6 +38,8 @@ The module itself holds no entity or value-object classes: the field schema desc
 
 Two more things are emitted when the module asks for them. A module with `readOnly` properties gets a `<bc>-<mod>.payload-types.ts` beside its handlers, and a module with `hasCustomFields` or `i18nStrategy: table` gets its satellite tables and repositories.
 
+A module whose YAML declares `auditing: { isActive: true }` gets a repository that injects the `AuditingWriter` port and carries its `excludedFields` and `maskedFields`, with the always-masked property types already merged into the masked list. A repository without that declaration injects nothing. The resolvers and controllers no longer emit the `@Auditing()` parameter: audit metadata is not passed per call. See [Data-change auditing](../data-change-auditing/).
+
 ### Files shared by the whole bounded context
 
 Some files belong to the bounded context, not to one module. The CLI does not render them from scratch: it **patches them in place**, adding one entry per generated module, and never rewrites them wholesale.
@@ -127,4 +129,5 @@ Editing the body of a handler's `main()` is safe: the scaffold around it stays i
 
 - [Exclude CLI-generated APIs from a module](../../../guides/backend/exclude-generated-apis/) — how `excludedOperations` and `excludedFiles` work in practice.
 - [`catalyst generate` reference](../../../reference/cli-commands/generate/) — every flag and argument.
+- [Data-change auditing](../data-change-auditing/) — what the audited repository records, and why the YAML is its only trigger.
 - [Preservation regions](../../frontend/preservation-regions/) — how to protect custom code inside a generated template file.

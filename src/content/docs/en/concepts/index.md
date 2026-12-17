@@ -14,6 +14,7 @@ If you want to _do_ something, use the [how-to guides](../guides/). If you need 
 - **[Account impersonation](./backend/account-impersonation/)** — how an authorized operator acts as another account without sharing a password, with a short-lived token and three vetoes.
 - **[Account self-service](./backend/account-self-service/)** — how an account manages its own profile, password and two-factor authentication, and how password reset works.
 - **[Authentication strategies](./backend/authentication-strategies/)** — the three `OAUTH_STRATEGY` modes, the BFF pattern, and how tokens flow between a hub and its satellites.
+- **[Data-change auditing](./backend/data-change-auditing/)** — how an audited entity records who changed what, before and after, in the same transaction as the change, and how long the record is kept.
 - **[Cross-bounded-context ports](./backend/cross-bounded-context-ports/)** — how the `@bridges` folder decouples bounded contexts through ports, tokens, adapters, and a global composition root.
 - **[Custom fields](./backend/custom-fields/)** — typed fields an operator adds to an entity at runtime, with no schema change.
 - **[File storage catalog](./backend/file-storage/)** — external storages the platform writes files to, referenced by id, behind a write-only port.

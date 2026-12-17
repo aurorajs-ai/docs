@@ -74,7 +74,8 @@ Cada turno `voice:phrase` se ejecuta en un contexto nuevo cuyo actor es la cuent
 - **`tenants: []` en un actor de sistema** significa «no actúa por ningún tenant», no «sin acceso». Quien lee decide cómo se acota una escritura de sistema.
 - **Sin suplantador en el canal de voz.** El handshake solo conserva los ids de cuenta y de token, así que `impersonatedBy` siempre vale `null` ahí.
 - **Los jobs sin sobre fallan.** Un job encolado antes de que su productor adoptara el sobre falla cuando lo toma un worker; vacía las colas antes de desplegar ese cambio.
-- **Sin cobertura.** Los seeders, el REPL, los hooks `onApplicationBootstrap` y los hooks `@OnWorkerEvent('failed')` se ejecutan sin contexto. Un consumidor que lea el contexto desde alguno de ellos debe abrir uno antes.
+- **Sin cobertura.** Los seeders, el REPL y los hooks `onApplicationBootstrap` se ejecutan sin contexto. Un consumidor que lea el contexto desde alguno de ellos debe abrir uno antes. Una [escritura auditada](../data-change-auditing/) es uno de esos consumidores, así que un escritor de arranque de una entidad auditada abre un contexto de sistema con `RequestContext.run` y un actor de sistema declarado.
+- **Los hooks `@OnWorkerEvent('failed')` no abren contexto propio**, porque se ejecutan fuera de `process()`. Si uno escribe, envuelve esas escrituras en `RequestContext.runFromJob(job.data, fn)`: el registro conserva el actor, los tenants y el id de correlación del job. Un hook que solo escribe en el log se queda fuera del envoltorio.
 - **Una petición rechazada por un parser de cuerpo** (por ejemplo un 413) no recibe cabecera de id de correlación, porque el contexto se abre después de los parsers.
 
 ## Relacionado
@@ -82,3 +83,4 @@ Cada turno `voice:phrase` se ejecuta en un contexto nuevo cuyo actor es la cuent
 - [Guía: Lleva el contexto de petición al trabajo en segundo plano](../../../guides/backend/carry-the-request-context-into-background-work/)
 - [Concepto: Suplantación de cuentas](../account-impersonation/)
 - [Concepto: Ámbito de tenant](../tenant-scope/)
+- [Concepto: Auditoría de cambios de datos](../data-change-auditing/)

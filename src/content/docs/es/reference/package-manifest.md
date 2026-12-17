@@ -131,6 +131,14 @@ Todos los paquetes son `framework` y se distribuyen en la CLI, salvo `business-p
 | `storage-account` | Storage Account | `framework` | `identity` |
 | `tools` | Tools | `framework` | ninguno |
 
+## Variables de entorno que escribe un paquete
+
+La clave `env` de un manifiesto escribe cada variable en `backend/.env` con `catalyst add`, solo cuando la clave no existe. Esta tabla recoge las variables cuyo comportamiento se describe en este sitio; los ajustes del mailer de `identity` están en [Configurar la seguridad de la cuenta](../../guides/backend/configure-account-security/).
+
+| Paquete | Variable | Por defecto | Efecto |
+| --- | --- | --- | --- |
+| `tools` | `AUDITING_ENABLED` | `'true'` | Interruptor global de la [auditoría de cambios de datos](../../concepts/backend/data-change-auditing/), que se lee una sola vez al arrancar. Con `false`, ningún repositorio escribe registros de auditoría y se escribe una línea de log al arrancar. Cualquier valor distinto de `true` o `false` hace fallar el arranque. No cambia ninguna declaración `auditing` y la purga de retención sigue ejecutándose. La auditoría solo se apaga con acceso al servidor: no hay ajuste en tiempo de ejecución. |
+
 ## Relacionado
 
 - [Concepto: Paquetes instalables y actualizaciones del scaffold](../../concepts/workflow/installable-packages/)
