@@ -14,6 +14,7 @@ Si quieres _hacer_ algo, usa las [guías](../guides/). Si necesitas datos exacto
 - **[Impersonación de cuentas](./backend/account-impersonation/)** — cómo un operador autorizado actúa como otra cuenta sin compartir contraseña, con un token de vida corta y tres vetos.
 - **[Autoservicio de cuenta](./backend/account-self-service/)** — cómo una cuenta gestiona su propio perfil, su contraseña y su autenticación en dos pasos, y cómo funciona el restablecimiento de contraseña.
 - **[Estrategias de autenticación](./backend/authentication-strategies/)** — los tres modos `OAUTH_STRATEGY`, el patrón BFF y cómo fluyen los tokens entre un hub y sus satélites.
+- **[Auditoría de cambios de datos](./backend/data-change-auditing/)** — cómo una entidad auditada registra quién cambió qué, antes y después, en la misma transacción que el cambio, y cuánto tiempo se conserva el registro.
 - **[Ports entre bounded contexts](./backend/cross-bounded-context-ports/)** — cómo la carpeta `@bridges` desacopla los bounded contexts mediante ports, tokens, adapters y un composition root global.
 - **[Campos personalizados](./backend/custom-fields/)** — campos tipados que un operador añade a una entidad en tiempo de ejecución, sin cambiar el esquema.
 - **[Catálogo de almacenamientos de archivos](./backend/file-storage/)** — almacenamientos externos en los que la plataforma escribe archivos, referenciados por id, tras un puerto de solo escritura.

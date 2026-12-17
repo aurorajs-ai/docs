@@ -61,7 +61,17 @@ Conseguir que cada punto de entrada de tu código abra o herede un contexto de p
 
 7. **No toques los listeners de eventos.** Un listener de `@OnEvent` hereda el contexto del emisor.
 
-8. **Si actualizas los datos de un job, conserva el sobre.** `updateData` sustituye todo el objeto de datos: incluye la clave `__requestContext`, por ejemplo extendiendo el `job.data` anterior, o el siguiente intento falla.
+8. **Envuelve las escrituras de un hook `@OnWorkerEvent('failed')`.** El hook se ejecuta fuera de `process()`, así que no tiene contexto. Restaura el del propio job con `runFromJob`:
+
+   ```ts
+   @OnWorkerEvent('failed')
+   async onFailed(job: Job<MyJobData>, error: Error): Promise<void> {
+     this.logger.error(error.message); // solo log: no necesita contexto
+     await RequestContext.runFromJob(job.data, () => this.service.markDead(job.data.id));
+   }
+   ```
+
+9. **Si actualizas los datos de un job, conserva el sobre.** `updateData` sustituye todo el objeto de datos: incluye la clave `__requestContext`, por ejemplo extendiendo el `job.data` anterior, o el siguiente intento falla.
 
 ## Verifica que funciona
 
@@ -71,7 +81,9 @@ Conseguir que cada punto de entrada de tu código abra o herede un contexto de p
 
 ## Solución de problemas
 
-**`RequestContextNotOpenError`.** El código se ejecuta fuera de cualquier contexto: un seeder, el REPL, un hook `onApplicationBootstrap`, un hook `@OnWorkerEvent('failed')`, o un productor llamado desde un punto de entrada que no es ninguno de los anteriores. Abre uno ahí con `RequestContext.run`, o mueve la llamada a un punto de entrada cubierto.
+**`RequestContextNotOpenError`.** El código se ejecuta fuera de cualquier contexto: un seeder, el REPL, un hook `onApplicationBootstrap`, o un productor llamado desde un punto de entrada que no es ninguno de los anteriores. Abre uno ahí con `RequestContext.run`, o mueve la llamada a un punto de entrada cubierto. Un hook `@OnWorkerEvent('failed')` que escribe lo cubre el paso 8: envuelve sus escrituras en `RequestContext.runFromJob(job.data, fn)`.
+
+Importa sobre todo cuando la escritura está auditada: un repositorio [auditado](../../../concepts/backend/data-change-auditing/) lanza este error antes de escribir nada, así que un seeder de arranque de una entidad auditada debe abrir antes un contexto de sistema.
 
 **`RequestContextEnvelopeMissingError`.** Los datos del job no tienen un `__requestContext` válido. Envuélvelos con `toJobData` o `toScheduledJobData` en el productor, o conserva la clave al llamar a `updateData`. Un job encolado antes de que existiera el sobre también falla: vacía las colas antes de desplegar.
 
@@ -81,3 +93,4 @@ Conseguir que cada punto de entrada de tu código abra o herede un contexto de p
 
 - [Concepto: Contexto de petición](../../../concepts/backend/request-context/)
 - [Guía: Declarar las colas de un bounded context](../declare-bc-queues/)
+- [Concepto: Auditoría de cambios de datos](../../../concepts/backend/data-change-auditing/)

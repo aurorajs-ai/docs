@@ -13,6 +13,10 @@ Short for *acknowledgment*. The signal your system returns to the queue to say: 
 
 Can mean *Anti-Corruption Layer*. A term from DDD (Domain-Driven Design), coined by Eric Evans: a translation layer that shields your domain model from another system's model, so foreign concepts don't leak in and corrupt yours.
 
+## Advisory lock
+
+A PostgreSQL lock that the database does not tie to any table or row: the application picks a number and any session asking for the same number waits or gives up. We use it so only one instance of the backend runs a job, such as the audit retention purge, at a time.
+
 ## AI slop
 
 Low-quality digital content generated en masse with artificial intelligence.
@@ -32,6 +36,10 @@ From the English verb *to coalesce*: to merge several things into one. In our co
 ## Coalescing
 
 "To merge" or "group into one": collapsing several pending operations that lead to the same result into a single one, so the repeated work isn't done twice.
+
+## Delta
+
+The difference between two states of the same thing. In auditing, the delta of an update is the set of columns whose value changed, each with its value before and after; the columns that did not change are left out.
 
 ## Drift
 
@@ -64,6 +72,10 @@ The property of an operation that you can run many times with the same result as
 ## Lift-and-shift
 
 "Lift and shift": migrating something as-is, without redesigning it — you take the code (or a whole system) from one place and drop it into another without adapting it to its new environment.
+
+## Masking
+
+Replacing a sensitive value with a fixed placeholder before it is stored or shown, so the value never reaches the reader. In the audit log, a masked column appears as `[masked]` on both sides of the change.
 
 ## Nudge
 

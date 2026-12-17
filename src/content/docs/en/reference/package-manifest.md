@@ -131,6 +131,14 @@ Every package is `framework` and ships in the CLI, except `business-partner-port
 | `storage-account` | Storage Account | `framework` | `identity` |
 | `tools` | Tools | `framework` | none |
 
+## Environment variables written by a package
+
+The `env` key of a manifest writes each variable to `backend/.env` on `catalyst add`, only when the key is absent. This table lists variables whose behavior is described in this site; the `identity` mailer settings are in [Configure account security](../../guides/backend/configure-account-security/).
+
+| Package | Variable | Default | Effect |
+| --- | --- | --- | --- |
+| `tools` | `AUDITING_ENABLED` | `'true'` | Global switch of [data-change auditing](../../concepts/backend/data-change-auditing/), read once at boot. `false` writes no audit record from any repository and logs one line at boot. Any value other than `true` or `false` fails the boot. It changes no `auditing` declaration and the retention purge keeps running. Auditing can only be switched off with access to the server: there is no runtime setting. |
+
 ## Related
 
 - [Concept: Installable packages and scaffold upgrades](../../concepts/workflow/installable-packages/)

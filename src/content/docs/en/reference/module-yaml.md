@@ -15,9 +15,47 @@ The file name is always `<module>.module.yaml`, one per module, directly inside 
 | `hasTenant` | boolean | Generated reads and writes are scoped to the caller's tenants. See [Tenant scope](../../concepts/backend/tenant-scope/). |
 | `hasCustomFields` | boolean | Opts the aggregate into runtime custom fields. See the [custom fields reference](../custom-fields/). |
 | `excludedOperations` | list | Operations the generator does not emit. See [Exclude CLI-generated APIs from a module](../../guides/backend/exclude-generated-apis/). |
+| `auditing` | map | Records every write of the aggregate in the data-change log. Replaces `hasAuditing`. See [The `auditing` block](#the-auditing-block). |
 | `hasMcp` | boolean | Exposes the module, read-only, through the MCP server of the `mcp` package. The generated field schema carries the property descriptions and an MCP module entry, registered in `project.composition.ts`. Without it, the field schema is unchanged. See [Expose modules to Claude through MCP](../../guides/backend/expose-modules-through-mcp/). |
 
 `hasMcp` must be a literal boolean, or the load fails naming the module. A module that declares `hasMcp: true` and lists `paginate` in `excludedOperations` fails generation with `[mcp-requires-paginate ERROR]` before any file is written. The flag reaches only the module that declares it, never its children.
+
+## The `auditing` block
+
+Declared on the module, and on the `pivot` of a many-to-many relationship. An absent block means the entity is not audited, and `isActive: false` generates the same output as an absent block. The reasoning is in [Data-change auditing](../../concepts/backend/data-change-auditing/), the procedure in [Audit a module](../../guides/backend/audit-a-module/).
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `isActive` | boolean | required | `true` generates the repository with the `AuditingWriter` port and the declaration below. Must be a literal boolean. |
+| `excludedFields` | list of property names | `[]` | The column never appears in the record, not even as changed. |
+| `maskedFields` | list of property names | `[]` | The column appears as `"[masked]"` on both sides when it changed. |
+
+```yaml
+auditing:
+  isActive: true
+  excludedFields: [diagnosis]
+  maskedFields: [cardNumber]
+```
+
+Properties typed `secret`, `password` or `encrypted` are always masked, listed or not. A column that holds a secret in any other type (a `varchar` token, a `value` column that stores ciphertext) must be listed in `maskedFields`. A pivot declares its own block: the parent's declaration does not reach it.
+
+### Generation errors
+
+Each message names the YAML path and the module, and nothing is written.
+
+| Declaration | Why it fails | Remedy |
+| --- | --- | --- |
+| `hasAuditing` (any value, module or pivot) | The key was removed. | Use `auditing: { isActive: true }`, or drop the key for `false`. |
+| An `auditing` key other than `isActive`, `excludedFields`, `maskedFields` | Unknown key. | Remove it. |
+| `isActive` missing or not a boolean | It is required inside the block. | Declare a literal `true` or `false`. |
+| A list that is not a list of names | Wrong type. | Write a YAML list. |
+| An entry that is not a property of the same definition | A typo would silently hide nothing. | Fix the name. |
+| An entry that is a `relationship` property | A relationship has no column. | List the foreign-key property instead. |
+| The same name in both lists | A winner cannot be guessed. | Keep one. |
+
+### Grammar version
+
+The `auditing` block belongs to the module grammar `aurora-3.0.json`, a new major version because removing `hasAuditing` is breaking. Earlier versions stay published unchanged. The SchemaStore pull request that publishes `aurora-3.0.json` is pending: until it is merged, editors that read SchemaStore validate against the previous version, and generation is not affected. `catalyst sheets push` and `pull` map `auditing.isActive` to the sheet's auditing column and keep the two lists already in the YAML.
 
 ## Property flags
 
@@ -143,3 +181,4 @@ There is no `filterable` or `filter` key. The filter of each list column is deri
 - [Tenant scope](../../concepts/backend/tenant-scope/) — what `hasTenant` and `traversableInTenantScope` do.
 - [Typed table filters reference](../frontend/typed-table-filters/) — which property type gets which list filter.
 - [Custom fields reference](../custom-fields/) — `hasCustomFields` and its generated surface.
+- [Data-change auditing](../../concepts/backend/data-change-auditing/) — what an audited write records and what it hides.

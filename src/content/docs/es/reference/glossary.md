@@ -13,6 +13,10 @@ Es la abreviatura de *acknowledgment* — "acuse de recibo". Es la señal que tu
 
 Puede significar *Anti-Corruption Layer* ("capa anticorrupción"). Es un término de DDD (Domain-Driven Design), acuñado por Eric Evans: una capa de traducción que protege tu modelo de dominio del modelo de otro sistema, para que los conceptos ajenos no se filtren y corrompan el tuyo.
 
+## Advisory lock
+
+Un bloqueo de PostgreSQL que la base de datos no asocia a ninguna tabla ni fila: la aplicación elige un número y cualquier sesión que pida el mismo número espera o desiste. Lo usamos para que solo una instancia del backend ejecute a la vez una tarea, como la purga de retención de la auditoría.
+
 ## AI slop
 
 Es contenido digital de baja calidad generado masivamente con inteligencia artificial.
@@ -32,6 +36,10 @@ Viene del verbo inglés *to coalesce*: fusionar varias cosas en una sola. En nue
 ## Coalescing
 
 "Fusionar" o "agrupar en uno": colapsar varias operaciones pendientes que llevan al mismo resultado en una sola, para no hacer el trabajo repetido.
+
+## Delta
+
+La diferencia entre dos estados de una misma cosa. En auditoría, el delta de una actualización es el conjunto de columnas cuyo valor cambió, cada una con su valor anterior y el posterior; las columnas que no cambiaron se omiten.
 
 ## Drift
 
@@ -64,6 +72,10 @@ Es la propiedad de una operación que puedes ejecutar muchas veces y el resultad
 ## Lift-and-shift
 
 "Levantar y mover": migrar algo tal cual, sin rediseñarlo — coges el código (o un sistema entero) de un sitio y lo dejas caer en otro sin adaptarlo a su nuevo entorno.
+
+## Masking
+
+Sustituir un valor sensible por un marcador fijo antes de guardarlo o mostrarlo, de modo que el valor nunca llegue al lector. En el registro de auditoría, una columna enmascarada aparece como `[masked]` en los dos lados del cambio.
 
 ## Nudge
 

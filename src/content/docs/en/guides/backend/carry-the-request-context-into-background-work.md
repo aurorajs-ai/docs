@@ -61,7 +61,17 @@ Make every entry point of your code open or inherit a request context, so any la
 
 7. **Leave event listeners alone.** An `@OnEvent` listener inherits the emitter's context.
 
-8. **If you update the data of a job, keep the envelope.** `updateData` replaces the whole data object: include the `__requestContext` key, for example by spreading the previous `job.data`, or the next attempt fails.
+8. **Wrap the writes of a `@OnWorkerEvent('failed')` hook.** The hook runs outside `process()`, so it has no context. Restore the job's own with `runFromJob`:
+
+   ```ts
+   @OnWorkerEvent('failed')
+   async onFailed(job: Job<MyJobData>, error: Error): Promise<void> {
+     this.logger.error(error.message); // log-only: no context needed
+     await RequestContext.runFromJob(job.data, () => this.service.markDead(job.data.id));
+   }
+   ```
+
+9. **If you update the data of a job, keep the envelope.** `updateData` replaces the whole data object: include the `__requestContext` key, for example by spreading the previous `job.data`, or the next attempt fails.
 
 ## Verify it worked
 
@@ -71,7 +81,9 @@ Make every entry point of your code open or inherit a request context, so any la
 
 ## Troubleshooting
 
-**`RequestContextNotOpenError`.** The code runs outside any context: a seeder, the REPL, an `onApplicationBootstrap` hook, a `@OnWorkerEvent('failed')` hook, or a producer called from none of the entry points above. Open one there with `RequestContext.run`, or move the call into a covered entry point.
+**`RequestContextNotOpenError`.** The code runs outside any context: a seeder, the REPL, an `onApplicationBootstrap` hook, or a producer called from none of the entry points above. Open one there with `RequestContext.run`, or move the call into a covered entry point. A `@OnWorkerEvent('failed')` hook that writes is covered by step 8: wrap its writes in `RequestContext.runFromJob(job.data, fn)`.
+
+This matters most when the write is audited: an [audited](../../../concepts/backend/data-change-auditing/) repository throws this error before it writes anything, so a boot-time seeder of an audited entity must open a system context first.
 
 **`RequestContextEnvelopeMissingError`.** The job data has no valid `__requestContext`. Wrap it with `toJobData` or `toScheduledJobData` at the producer, or keep the key when you call `updateData`. A job enqueued before the envelope existed also fails: drain the queues before deploying.
 
@@ -81,3 +93,4 @@ Make every entry point of your code open or inherit a request context, so any la
 
 - [Concept: Request context](../../../concepts/backend/request-context/)
 - [How-to: Declare a bounded context's queues](../declare-bc-queues/)
+- [Concept: Data-change auditing](../../../concepts/backend/data-change-auditing/)

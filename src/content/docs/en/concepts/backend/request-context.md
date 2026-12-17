@@ -74,7 +74,8 @@ Each `voice:phrase` turn runs in a new context whose actor is the account reasse
 - **`tenants: []` on a system actor** means "not acting for a tenant", not "no access". How a system write is scoped is up to the reader.
 - **No impersonator on the voice channel.** The handshake keeps only the account and token ids, so `impersonatedBy` always reads `null` there.
 - **Jobs without an envelope fail.** A job enqueued before a producer adopted the envelope fails when a worker takes it, so drain the queues before deploying that change.
-- **Not covered.** Seeders, the REPL, `onApplicationBootstrap` hooks and `@OnWorkerEvent('failed')` hooks run without a context. A consumer that reads the context from any of them must open one there first.
+- **Not covered.** Seeders, the REPL and `onApplicationBootstrap` hooks run without a context. A consumer that reads the context from any of them must open one there first. An [audited write](../data-change-auditing/) is such a consumer, so a boot-time writer of an audited entity opens a system context with `RequestContext.run` and a declared system actor.
+- **`@OnWorkerEvent('failed')` hooks open no context of their own**, because they run outside `process()`. When one writes, wrap those writes in `RequestContext.runFromJob(job.data, fn)`: the record keeps the actor, tenants and correlation id of the job. A hook that only logs stays outside the wrapper.
 - **A request rejected by a body parser** (for example a 413) gets no correlation id header, because the context opens after the parsers.
 
 ## Related
@@ -82,3 +83,4 @@ Each `voice:phrase` turn runs in a new context whose actor is the account reasse
 - [How-to: Carry the request context into background work](../../../guides/backend/carry-the-request-context-into-background-work/)
 - [Concept: Account impersonation](../account-impersonation/)
 - [Concept: Tenant scope](../tenant-scope/)
+- [Concept: Data-change auditing](../data-change-auditing/)
