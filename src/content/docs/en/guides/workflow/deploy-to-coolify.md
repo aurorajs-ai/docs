@@ -159,12 +159,12 @@ Follow these steps if the project was provisioned with `backend/oauth-private.ke
 3. **If both are equal, copy the pair to the new names.** Replace `<env>` with the name of the environment in `aurora.yaml`:
 
    ```bash
-   cp -p backend/oauth-private.key backend/oauth-private.<env>.key
-   cp -p backend/oauth-public.key backend/oauth-public.<env>.key
+   cp -p backend/oauth-private.key backend/.keys/oauth-private.<env>.key
+   cp -p backend/oauth-public.key backend/.keys/oauth-public.<env>.key
    ```
 
 4. **Repeat for every environment.** Two environments that return the same `kid` share the pair: copy it to the names of both.
-5. **Delete `oauth-private.key` and `oauth-public.key`** when every environment has its pair.
+5. **Delete `backend/oauth-private.key` and `backend/oauth-public.key`** when every environment has its pair. Keep the files of the same names in `backend/.keys/`: they are the pair of your local backend.
 
 If no pair on any laptop matches, the running backend container still holds it, in `/app/backend/.keys/` unless the encrypted file overrides the paths. Copy it from there **before the next deployment**, which replaces the container.
 
