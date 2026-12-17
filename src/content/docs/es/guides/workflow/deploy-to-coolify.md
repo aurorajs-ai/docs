@@ -159,12 +159,12 @@ Sigue estos pasos si el proyecto se aprovisionó con `backend/oauth-private.key`
 3. **Si los dos coinciden, copia el par a los nombres nuevos.** Sustituye `<env>` por el nombre del entorno en `aurora.yaml`:
 
    ```bash
-   cp -p backend/oauth-private.key backend/oauth-private.<env>.key
-   cp -p backend/oauth-public.key backend/oauth-public.<env>.key
+   cp -p backend/oauth-private.key backend/.keys/oauth-private.<env>.key
+   cp -p backend/oauth-public.key backend/.keys/oauth-public.<env>.key
    ```
 
 4. **Repite los pasos con cada entorno.** Si dos entornos devuelven el mismo `kid`, comparten el par: cópialo a los nombres de ambos.
-5. **Borra `oauth-private.key` y `oauth-public.key`** cuando todos los entornos tengan su par.
+5. **Borra `backend/oauth-private.key` y `backend/oauth-public.key`** cuando todos los entornos tengan su par. Conserva los archivos con el mismo nombre de `backend/.keys/`: son el par de tu backend local.
 
 Si no coincide ningún par de ningún portátil, el contenedor del backend en marcha todavía lo tiene, en `/app/backend/.keys/` salvo que el archivo cifrado cambie las rutas. Cópialo desde allí **antes del siguiente despliegue**, que sustituye el contenedor.
 

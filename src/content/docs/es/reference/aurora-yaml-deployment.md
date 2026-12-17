@@ -165,13 +165,13 @@ Nunca se escriben en `aurora.yaml`, en un archivo ni en un registro.
 
 ## Variables que deriva `provision`
 
-`provision` guarda las variables de `<back.dir>/<dot_env_enc>` en la aplicación del backend, junto con `OAUTH_PRIVATE_KEY` y `OAUTH_PUBLIC_KEY` (leídas de `<back.dir>/oauth-private.<env>.key` y `oauth-public.<env>.key`; consulta [Claves OAuth](#claves-oauth)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` y `DATABASE_SCHEMA` cuando se declara `back.database`, y `REDIS_HOST`, `REDIS_PORT` y `REDIS_PASSWORD` cuando `back.redis` es `true`. Declarar una de ellas en el archivo cifrado de ese entorno es un error que nombra la clave y el archivo.
+`provision` guarda las variables de `<back.dir>/<dot_env_enc>` en la aplicación del backend, junto con `OAUTH_PRIVATE_KEY` y `OAUTH_PUBLIC_KEY` (leídas de `<back.dir>/.keys/oauth-private.<env>.key` y `oauth-public.<env>.key`; consulta [Claves OAuth](#claves-oauth)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` y `DATABASE_SCHEMA` cuando se declara `back.database`, y `REDIS_HOST`, `REDIS_PORT` y `REDIS_PASSWORD` cuando `back.redis` es `true`. Declarar una de ellas en el archivo cifrado de ese entorno es un error que nombra la clave y el archivo.
 
 ### Claves OAuth
 
-Cada entorno tiene su propio par: `<back.dir>/oauth-private.<env>.key` y `<back.dir>/oauth-public.<env>.key`. El par firma los tokens y cifra todos los secretos que guarda el backend (contraseñas de buzones, credenciales de almacenamiento de archivos). Si lo sustituyes, se cierran todas las sesiones y esos secretos dejan de poder descifrarse.
+Cada entorno tiene su propio par en `<back.dir>/.keys/`, junto a la clave age: `oauth-private.<env>.key` y `oauth-public.<env>.key`. El par firma los tokens y cifra todos los secretos que guarda el backend (contraseñas de buzones, credenciales de almacenamiento de archivos). Si lo sustituyes, se cierran todas las sesiones y esos secretos dejan de poder descifrarse.
 
-`provision` nunca usa el par de otro entorno, aunque los dos compartan `back.dir`, ni archivos que no lleven el entorno en el nombre:
+`provision` nunca usa el par de otro entorno, aunque los dos compartan `back.dir`, ni archivos que no lleven el entorno en el nombre (`oauth-private.key` y `oauth-public.key` de `.keys/` son el par de tu backend local), ni un par que esté fuera de `.keys/`:
 
 | Archivos del entorno | El entorno ya tiene `OAUTH_PRIVATE_KEY` | `provision` |
 | --- | --- | --- |
@@ -184,9 +184,9 @@ Cuando `provision` se detiene porque el entorno ya tiene un par, ejecútalo desd
 
 [`catalyst keys --env <env>`](../cli-commands/keys/) crea el par de un entorno nuevo antes de su primer `provision` y nunca sobrescribe un archivo. No lo ejecutes para un entorno que ya usa un par: el siguiente `provision` subiría el nuevo encima.
 
-Git ignora estos archivos (`backend/.gitignore`), así que un clon nuevo o un worktree de git no los tiene. En un worktree, `pnpm dev` (mediante `scripts/worktree-link.sh`) enlaza los pares de todos los entornos desde el checkout principal cuando existen allí.
+Git ignora estos archivos (`backend/.gitignore`), así que un clon nuevo o un worktree de git no los tiene. En un worktree, `pnpm dev` (mediante `scripts/worktree-link.sh`) enlaza `backend/.keys` desde el checkout principal, y con ella los pares de todos los entornos.
 
-Si tu proyecto todavía tiene `<back.dir>/oauth-private.key` y `oauth-public.key`, consulta [Da a cada entorno sus propios archivos de claves OAuth](../../guides/workflow/deploy-to-coolify/#da-a-cada-entorno-sus-propios-archivos-de-claves-oauth).
+Si tu proyecto todavía tiene `<back.dir>/oauth-private.key` y `oauth-public.key` fuera de `.keys/`, consulta [Da a cada entorno sus propios archivos de claves OAuth](../../guides/workflow/deploy-to-coolify/#da-a-cada-entorno-sus-propios-archivos-de-claves-oauth).
 
 ## Secretos y variables de GitHub
 

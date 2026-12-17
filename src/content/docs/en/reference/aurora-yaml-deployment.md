@@ -165,13 +165,13 @@ They are never written to `aurora.yaml`, a file or a log.
 
 ## Variables `provision` derives
 
-`provision` stores the variables of `<back.dir>/<dot_env_enc>` in the backend application, together with `OAUTH_PRIVATE_KEY` and `OAUTH_PUBLIC_KEY` (read from `<back.dir>/oauth-private.<env>.key` and `oauth-public.<env>.key`; see [OAuth keys](#oauth-keys)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` and `DATABASE_SCHEMA` when `back.database` is declared, and `REDIS_HOST`, `REDIS_PORT` and `REDIS_PASSWORD` when `back.redis` is `true`. Declaring one of these in the encrypted file for that environment is an error that names the key and the file.
+`provision` stores the variables of `<back.dir>/<dot_env_enc>` in the backend application, together with `OAUTH_PRIVATE_KEY` and `OAUTH_PUBLIC_KEY` (read from `<back.dir>/.keys/oauth-private.<env>.key` and `oauth-public.<env>.key`; see [OAuth keys](#oauth-keys)), `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` and `DATABASE_SCHEMA` when `back.database` is declared, and `REDIS_HOST`, `REDIS_PORT` and `REDIS_PASSWORD` when `back.redis` is `true`. Declaring one of these in the encrypted file for that environment is an error that names the key and the file.
 
 ### OAuth keys
 
-Each environment has its own pair: `<back.dir>/oauth-private.<env>.key` and `<back.dir>/oauth-public.<env>.key`. The pair signs the tokens and encrypts every secret the backend stores (mailbox passwords, file-storage credentials). Replacing it signs everybody out and makes those secrets undecryptable.
+Each environment has its own pair in `<back.dir>/.keys/`, beside the age key: `oauth-private.<env>.key` and `oauth-public.<env>.key`. The pair signs the tokens and encrypts every secret the backend stores (mailbox passwords, file-storage credentials). Replacing it signs everybody out and makes those secrets undecryptable.
 
-`provision` never uses the pair of another environment, even when both share `back.dir`, nor files without the environment in their name:
+`provision` never uses the pair of another environment, even when both share `back.dir`, files without the environment in their name (`oauth-private.key` and `oauth-public.key` in `.keys/` are the pair of your local backend), or a pair outside `.keys/`:
 
 | Files of the environment | The environment holds `OAUTH_PRIVATE_KEY` | `provision` |
 | --- | --- | --- |
@@ -184,9 +184,9 @@ When `provision` stops because the environment already holds a pair, run it from
 
 [`catalyst keys --env <env>`](../cli-commands/keys/) creates the pair of a new environment before its first `provision`, and never overwrites a file. Do not run it for an environment that already uses a pair: the next `provision` would upload the new one over it.
 
-The files are ignored by git (`backend/.gitignore`), so a new clone or a git worktree does not have them. In a worktree, `pnpm dev` (through `scripts/worktree-link.sh`) links the pairs of every environment from the main checkout when they exist there.
+The files are ignored by git (`backend/.gitignore`), so a new clone or a git worktree does not have them. In a worktree, `pnpm dev` (through `scripts/worktree-link.sh`) links `backend/.keys` from the main checkout, and with it the pairs of every environment.
 
-If your project still has `<back.dir>/oauth-private.key` and `oauth-public.key`, see [Give each environment its own OAuth key files](../../guides/workflow/deploy-to-coolify/#give-each-environment-its-own-oauth-key-files).
+If your project still has `<back.dir>/oauth-private.key` and `oauth-public.key` outside `.keys/`, see [Give each environment its own OAuth key files](../../guides/workflow/deploy-to-coolify/#give-each-environment-its-own-oauth-key-files).
 
 ## GitHub secrets and variables
 
