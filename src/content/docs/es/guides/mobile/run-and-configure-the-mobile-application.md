@@ -9,17 +9,19 @@ Iniciar sesión en la aplicación móvil contra tu propio backend, en el navegad
 
 ## Antes de empezar
 
-- El monorepo `aurora-catalyst` con sus dependencias instaladas y un `pnpm dev` que funcione.
+- Un [proyecto creado con la aplicación móvil](../create-a-project-with-the-mobile-application/), o el repositorio `aurora-catalyst`, con un `pnpm dev` que funcione.
 - Android: JDK 21 (`JAVA_HOME`) y el SDK de Android (`ANDROID_HOME`) con un emulador.
 - iOS: Xcode con un simulador de iOS 17.4 o posterior.
 
 ## Pasos
 
-1. **Registra la aplicación OAuth.** En el panel de administración, crea un cliente y una aplicación vinculada a él:
+1. **Comprueba la aplicación OAuth.** En un proyecto, `identity` crea la aplicación `aurora` si la base de datos está vacía, y el entorno local de `mobile/` ya la usa: ve al paso 2.
+
+   En el repositorio `aurora-catalyst`, o en una base de datos que ya tenía otras aplicaciones, crea en el panel de administración un cliente y una aplicación vinculada a él:
 
    | Entidad | Campo | Valor |
    | --- | --- | --- |
-   | Aplicación | Código | `aurora-mobile` |
+   | Aplicación | Código | El valor de `oAuth.applicationCode` en el fichero de entorno: `aurora-mobile` en el repositorio, `aurora` en un proyecto |
    | Aplicación | Método de autenticación del endpoint de token | `NONE` |
    | Cliente | Tipo de concesión | `AUTHORIZATION_CODE` |
    | Cliente | Redirección | `http://localhost:8299/auth/callback` |
@@ -42,7 +44,7 @@ Iniciar sesión en la aplicación móvil contra tu propio backend, en el navegad
    pnpm mobile:dev   # muestra la URL móvil y el backend que usa
    ```
 
-4. **Abre la aplicación** donde la necesites.
+4. **Abre la aplicación** donde la necesites. Antes de la primera ejecución nativa de un proyecto nuevo, ejecuta `pnpm mobile:build` y `pnpm --filter aurora-mobile cap sync`.
 
    - **Navegador:** abre la URL que muestra `pnpm mobile:dev`.
    - **Simulador de iOS:** comparte la red del Mac.
@@ -70,9 +72,9 @@ Iniciar sesión en la aplicación móvil contra tu propio backend, en el navegad
 
 ### Configurar un entorno desplegado
 
-1. **Registra otra aplicación OAuth** en ese backend, con la redirección `https://<dominio web>/mobile/auth/callback`.
+1. **Registra otra aplicación OAuth** en ese backend, con la redirección `https://<dominio web>/mobile/auth/callback`. Allí, la aplicación que crea `identity` es la de la aplicación web, y un cliente guarda una sola redirección.
 2. **Admite `https://localhost` y `capacitor://localhost`** en su `APP_CORS_ORIGIN`. Las aplicaciones empaquetadas usan esos orígenes en todos los entornos.
-3. **Declara el entorno** con `defineEnvironment`: `production: true`, URLs absolutas de la API y la misma dirección `https` en `oAuth.returnAddress`.
+3. **Declara el entorno** con `defineEnvironment`: `production: true`, URLs absolutas de la API, el código de la nueva aplicación en `oAuth.applicationCode` y la misma dirección `https` en `oAuth.returnAddress`.
 4. **Publica los ficheros de asociación** en el dominio web: `/.well-known/assetlinks.json` para Android y `/.well-known/apple-app-site-association` para iOS. En `mobile/README.md` están las dos plantillas y los ajustes de los builds nativos.
 
 :::caution
@@ -81,9 +83,9 @@ El retorno por un dominio `https` asociado no se ha probado en un dispositivo. C
 
 ## Comprueba que funcionó
 
-Pulsa **Iniciar sesión** y escribe las credenciales que usas en la aplicación web. El navegador se cierra y la aplicación muestra el proceso de tu cuenta, o el menú si tiene varios.
+Pulsa **Iniciar sesión** y escribe las credenciales que usas en la aplicación web. El navegador se cierra y la aplicación muestra el proceso de tu cuenta, o el menú si tiene varios. En un proyecto nuevo explica que no hay ningún proceso disponible.
 
-El proceso de referencia, que resuelve elementos con error, exige tres permisos: `fixture.statefulItem.get`, `fixture.statefulItem.update` y `automation.stateMachineState.get`. Para terminarlo, además, la transición manual de `ERROR` a `READY` de la máquina de estados debe tener asignado un rol de tu cuenta.
+En el repositorio `aurora-catalyst`, el proceso de referencia, que resuelve elementos con error, exige tres permisos: `fixture.statefulItem.get`, `fixture.statefulItem.update` y `automation.stateMachineState.get`. Para terminarlo, además, la transición manual de `ERROR` a `READY` de la máquina de estados debe tener asignado un rol de tu cuenta.
 
 ## Solución de problemas
 
@@ -95,6 +97,7 @@ El proceso de referencia, que resuelve elementos con error, exige tres permisos:
 
 ## Relacionado
 
+- [Crear un proyecto con la aplicación móvil](../create-a-project-with-the-mobile-application/)
 - [Concepto: Aplicación móvil](../../../concepts/mobile/mobile-application/)
 - [Añadir un proceso a la aplicación móvil](../add-a-mobile-process/)
 - [Gestionar themes](../../frontend/manage-theme-palettes/)

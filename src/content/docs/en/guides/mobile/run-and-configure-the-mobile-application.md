@@ -9,17 +9,19 @@ Sign in to the mobile application against your own backend, in a browser, on the
 
 ## Before you start
 
-- The `aurora-catalyst` monorepo, with its dependencies installed, and a working `pnpm dev`.
+- A [project created with the mobile application](../create-a-project-with-the-mobile-application/), or the `aurora-catalyst` repository, with a working `pnpm dev`.
 - Android: JDK 21 (`JAVA_HOME`) and the Android SDK (`ANDROID_HOME`) with an emulator.
 - iOS: Xcode with a simulator of iOS 17.4 or later.
 
 ## Steps
 
-1. **Register the OAuth application.** In the administration panel, create a client and an application linked to it:
+1. **Check the OAuth application.** In a project, `identity` creates the application `aurora` on an empty database, and the local environment of `mobile/` already uses it: go to step 2.
+
+   In the `aurora-catalyst` repository, or on a database that already held other applications, create a client and an application linked to it in the administration panel:
 
    | Entity | Field | Value |
    | --- | --- | --- |
-   | Application | Code | `aurora-mobile` |
+   | Application | Code | The value of `oAuth.applicationCode` in the environment file: `aurora-mobile` in the repository, `aurora` in a project |
    | Application | Token endpoint auth method | `NONE` |
    | Client | Grant type | `AUTHORIZATION_CODE` |
    | Client | Redirect | `http://localhost:8299/auth/callback` |
@@ -42,7 +44,7 @@ Sign in to the mobile application against your own backend, in a browser, on the
    pnpm mobile:dev   # prints the mobile URL and the backend it talks to
    ```
 
-4. **Open the application** where you need it.
+4. **Open the application** where you need it. Before the first native run of a new project, run `pnpm mobile:build` and `pnpm --filter aurora-mobile cap sync`.
 
    - **Browser:** open the URL that `pnpm mobile:dev` prints.
    - **iOS simulator:** it shares the network of the Mac.
@@ -70,9 +72,9 @@ Sign in to the mobile application against your own backend, in a browser, on the
 
 ### Configure a deployed environment
 
-1. **Register another OAuth application** in that backend, with the redirect `https://<web domain>/mobile/auth/callback`.
+1. **Register another OAuth application** in that backend, with the redirect `https://<web domain>/mobile/auth/callback`. The application that `identity` creates belongs to the web application there, and a client holds one redirect.
 2. **Allow `https://localhost` and `capacitor://localhost`** in its `APP_CORS_ORIGIN`. Bundled applications use these origins in every environment.
-3. **Declare the environment** with `defineEnvironment`: `production: true`, absolute API URLs and the same `https` address in `oAuth.returnAddress`.
+3. **Declare the environment** with `defineEnvironment`: `production: true`, absolute API URLs, the code of the new application in `oAuth.applicationCode` and the same `https` address in `oAuth.returnAddress`.
 4. **Publish the association files** on the web domain: `/.well-known/assetlinks.json` for Android and `/.well-known/apple-app-site-association` for iOS. `mobile/README.md` has both templates and the native build settings.
 
 :::caution
@@ -81,9 +83,9 @@ The return through an associated `https` domain has not been tested on a device.
 
 ## Verify it worked
 
-Tap **Sign in** and enter the credentials you use in the web application. The browser closes and the application shows the process of your account, or the menu if it has several.
+Tap **Sign in** and enter the credentials you use in the web application. The browser closes and the application shows the process of your account, or the menu if it has several. In a new project it explains that no process is available.
 
-The reference process, *Resolve items*, needs three permissions: `fixture.statefulItem.get`, `fixture.statefulItem.update` and `automation.stateMachineState.get`. To finish it, a role of your account must also be assigned to the manual transition from `ERROR` to `READY` in the state machine.
+In the `aurora-catalyst` repository, the reference process, *Resolve items*, needs three permissions: `fixture.statefulItem.get`, `fixture.statefulItem.update` and `automation.stateMachineState.get`. To finish it, a role of your account must also be assigned to the manual transition from `ERROR` to `READY` in the state machine.
 
 ## Troubleshooting
 
@@ -95,6 +97,7 @@ The reference process, *Resolve items*, needs three permissions: `fixture.statef
 
 ## Related
 
+- [Create a project with the mobile application](../create-a-project-with-the-mobile-application/)
 - [Concept: Mobile application](../../../concepts/mobile/mobile-application/)
 - [Add a process to the mobile application](../add-a-mobile-process/)
 - [Manage theme palettes](../../frontend/manage-theme-palettes/)

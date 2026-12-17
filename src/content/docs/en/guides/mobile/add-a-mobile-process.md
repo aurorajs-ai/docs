@@ -11,7 +11,7 @@ Add a guided process that appears only for the accounts allowed to use it.
 
 - The mobile application [runs and you can sign in](../run-and-configure-the-mobile-application/).
 - The backend operations of the process exist. Nothing here is generated: you write the process by hand.
-- Open the reference process, `mobile/src/app/processes/operator/item-resolution/`. Copy its layout.
+- The reference process, `mobile/src/app/processes/operator/item-resolution/`, shows the complete layout. It exists only in the `aurora-catalyst` repository: a new project has no process.
 
 The examples add `driver/delivery-confirmation`.
 
@@ -76,29 +76,30 @@ The examples add `driver/delivery-confirmation`.
 
    The command reads the schema files of the repository, so no backend has to be running.
 
-6. **Add the route** in `mobile/src/app/app.routes.ts`, inside the parent that holds `authenticatedGuard`:
+6. **Register the process** in `mobile/src/app/processes/project-processes.ts`: its descriptor, its route and the binding of its API. This is the only file that names the processes, and `catalyst upgrade` keeps your changes in it.
 
    ```ts
-   {
-     path: DELIVERY_CONFIRMATION_PATH,
-     canActivate: [processGuard(deliveryConfirmationProcess)],
-     loadChildren: () =>
-       import('./processes/driver/delivery-confirmation/delivery-confirmation.routes').then(
-         (module) => module.deliveryConfirmationRoutes,
-       ),
-   },
+   export const projectProcesses: readonly ProcessDescriptor[] = [deliveryConfirmationProcess];
+
+   export const projectRoutes: Routes = [
+     {
+       path: DELIVERY_CONFIRMATION_PATH,
+       canActivate: [processGuard(deliveryConfirmationProcess)],
+       loadChildren: () =>
+         import('./driver/delivery-confirmation/delivery-confirmation.routes').then(
+           (module) => module.deliveryConfirmationRoutes,
+         ),
+     },
+   ];
+
+   export const projectProviders: Provider[] = [
+     { provide: DeliveryConfirmationApi, useClass: ApolloDeliveryConfirmationApi },
+   ];
    ```
 
-7. **Register the process** and bind its API in `mobile/src/app/app.config.ts`:
+7. **Translate it.** Add the same keys to `mobile/src/i18n/en.json` and `mobile/src/i18n/es.json`.
 
-   ```ts
-   provideProcesses([itemResolutionProcess, deliveryConfirmationProcess]),
-   { provide: DeliveryConfirmationApi, useClass: ApolloDeliveryConfirmationApi },
-   ```
-
-8. **Translate it.** Add the same keys to `mobile/src/i18n/en.json` and `mobile/src/i18n/es.json`.
-
-9. **Grant access on the server.** Give the permissions to a role of the account. If the process moves a record through the state machine by hand, assign a role to that transition too: without one, nobody can run it.
+8. **Grant access on the server.** Give the permissions to a role of the account. If the process moves a record through the state machine by hand, assign a role to that transition too: without one, nobody can run it.
 
 ## Verify it worked
 
@@ -111,7 +112,7 @@ Then sign in with two accounts. The one with all the permissions sees the proces
 
 ## Troubleshooting
 
-- **The process does not appear.** The account lacks one of the permissions, or the descriptor is missing from `provideProcesses`.
+- **The process does not appear.** The account lacks one of the permissions, or the descriptor is missing from `projectProcesses`.
 - **A page shows old data after going back.** It reads in the constructor instead of in `ionViewWillEnter`.
 - **The server refuses an upload.** A mutation with a file needs the header `Apollo-Require-Preflight: true`. Copy the `context` of the reference process.
 - **The translation test fails.** A key exists in one catalog only, or its value is empty.
