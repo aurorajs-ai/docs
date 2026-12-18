@@ -74,7 +74,7 @@ An index on `(modelName, auditableId, createdAt)` keeps the history of one row c
 
 ### Retention
 
-The key-value key `auditing.retentionDays` (`NUMBER`, seeded with `365`) sets how long a record is kept. A scheduled service runs once a day and deletes the expired records definitively, in batches of 5000 selected and deleted inside the database, one transaction per batch, under an advisory lock so two instances never purge at once. A missing, inactive, non-numeric or lower-than-1 value deletes nothing and logs a warning that names the key. A reboot does not overwrite the value an operator changed.
+The key-value key `auditing.retentionDays` (`NUMBER`, seeded with `365`) sets how long a record is kept. A scheduled service runs once a day and deletes the expired records definitively, in batches of 5000 selected and deleted inside the database, one transaction per batch, under an advisory lock so two instances never purge at once. A missing, inactive, non-numeric or lower-than-1 value deletes nothing and logs a warning that names the key. A reboot does not overwrite the value an operator changed. The sibling aggregate `auditing/http-communication` has its own key, `auditing.httpCommunication.retentionDays` (default `30`), purged by a separate daily service; see [HTTP communication monitoring](../http-communication-monitoring/).
 
 ### The global switch
 
@@ -97,7 +97,7 @@ There is deliberately no key-value switch. An administrator with key-value permi
 - **No partial masking.** A column is either shown or `[masked]`; "last four digits" does not exist. The list form leaves room to add it.
 - **The record is immutable.** No API updates or deletes it; only the retention purge removes records.
 - **Breaking upgrade.** `AuditingRunner` became `AuditingWriter`, `@Auditing()`, `AuditingMeta` and `RepositoryOptions.auditing` were removed, and `hasAuditing` is rejected by generation. See [Audit a module](../../../guides/backend/audit-a-module/) for the migration.
-- **HTTP communication monitoring is a separate piece** and is not covered here.
+- **HTTP communication is a sibling record**, not covered here: the aggregate `auditing/http-communication` logs outbound calls of declared integrations, with its own retention key and switch. See [HTTP communication monitoring](../http-communication-monitoring/).
 
 ## Related
 

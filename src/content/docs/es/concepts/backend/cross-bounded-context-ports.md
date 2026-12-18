@@ -123,14 +123,17 @@ Un futuro BC que importe `OAuthModule` ve `OAuthClientReaderAdapter` y nada más
 | `IAM_CLIENT_READER`            | read    | `@bridges/iam/client/ports/iam-client-reader.port.ts`                               | `@bridges/o-auth/client/adapters/o-auth-client-reader.adapter.ts`                | `iam` (BC)          | `o-auth` (BC)       |
 | `CREDENTIAL_VERIFIER`          | read    | `@aurora/modules/authentication/domain/ports/credential-verifier.port.ts`           | `@bridges/iam/user/adapters/iam-credential-verifier.adapter.ts`                  | `authentication`    | `iam` (BC)          |
 | `ACCOUNT_LOADER`               | read    | `@aurora/modules/authentication/domain/ports/account-loader.port.ts`                | `@bridges/iam/account/adapters/iam-account-loader.adapter.ts`                    | `authentication`    | `iam` (BC)          |
+| `AUDITING_HTTP_MONITOR`        | service | `@aurora/modules/http-monitor/http-monitor.port.ts`                                 | `@bridges/auditing/http-communication/adapters/auditing-http-monitor.adapter.ts` | scaffold y BC       | `auditing` (BC)     |
 | `IAM_BOUNDED_CONTEXT_WRITER`   | write   | `@bridges/iam/bounded-context/ports/iam-bounded-context-writer.port.ts`             | `@bridges/iam/bounded-context/adapters/`                                         | `hub` (BC)          | `iam` (BC)          |
 | `IAM_PERMISSION_WRITER`        | write   | `@bridges/iam/permission/ports/iam-permission-writer.port.ts`                       | `@bridges/iam/permission/adapters/iam-permission-writer.adapter.ts`              | `hub` (BC)          | `iam` (BC)          |
 
-Esta tabla muestra los cinco primeros tokens, no la lista completa. `bridges.module.ts` exporta todos los tokens, y cada paquete añade los suyos (las herramientas de plataforma, la máquina de estados, el motor de reglas, etc.).
+Esta tabla muestra los seis primeros tokens, no la lista completa. `bridges.module.ts` exporta todos los tokens, y cada paquete añade los suyos (las herramientas de plataforma, la máquina de estados, el motor de reglas, etc.).
 
 La primera fila es el caso canónico *read*: `iam` declara qué necesita de `o-auth`, el port vive en el territorio de iam bajo `@bridges/iam/`, y el adapter vive en el territorio de o-auth bajo `@bridges/o-auth/`.
 
 Las filas 2 y 3 son read ports cuyo consumer es un módulo de framework, no un BC. Sus ports viven en `@aurora/modules/authentication/domain/ports/` porque `authentication` es infraestructura de framework — el módulo de framework es dueño del contrato y cualquier BC concreto puede cumplirlo. Las dependencias BC-a-BC nuevas no usan este layout; viven bajo `@bridges/<consumer-bc>/`.
+
+La fila 4 es otro token declarado en el scaffold, para que el código del scaffold (los adaptadores de buzón) lo use sin tener ningún paquete instalado; lo implementa el bounded context `auditing` y lo enlaza el provider `@bridges/providers/auditing-http-monitor.bridge.ts`. Consulta [Monitorización de comunicaciones HTTP](../http-communication-monitoring/).
 
 Las dos últimas filas son ports *write* para las filas que `hub` crea y borra en tiempo de ejecución cuando registra o elimina una app — ver la sección siguiente. Ningún port registra los permisos propios de un bounded context: eso se hace con una declaración, que se explica en [Declaración o port](#declaración-o-port).
 

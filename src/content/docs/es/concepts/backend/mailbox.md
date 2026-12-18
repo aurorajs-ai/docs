@@ -66,8 +66,10 @@ El adaptador IMAP usa `imapflow`. Su secreto es `{ host, port, secure, username,
 - Enviar requiere `MAILER_ENABLED=true`. Sin él la plataforma arranca, y un envío falla con un error de servicio no disponible. La lectura no necesita el mailer.
 - Microsoft 365 necesita un registro de aplicación de Graph con el permiso de aplicación del sentido que se use. Google necesita una cuenta de servicio con delegación en todo el dominio para el ámbito `https://mail.google.com/`.
 - Asignar los permisos `tools.mailbox.*` a los roles es manual.
+- Los adaptadores de Google y Microsoft 365 hacen sus llamadas HTTP con un `fetch` monitorizado. Google se registra en el nivel `METADATA`, así que no se guarda ningún cuerpo. Microsoft Graph se registra en el nivel `PAYLOAD`, con `client_secret`, `access_token` y `refresh_token` enmascarados en los cuerpos. Consulta [Monitorización de comunicaciones HTTP](../http-communication-monitoring/).
 
 ## Relacionado
 
 - [Ports entre bounded contexts](../cross-bounded-context-ports/) — por qué el consumidor inyecta un token.
+- [Monitorización de comunicaciones HTTP](../http-communication-monitoring/) — cómo se registran las llamadas a los proveedores.
 - [Almacenamiento de archivos](../file-storage/) — el mismo patrón de catálogo para escribir archivos.
