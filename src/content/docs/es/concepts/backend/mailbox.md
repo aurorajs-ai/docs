@@ -31,7 +31,7 @@ El **estado** de un sentido lo mantiene el servidor: `CONFIGURED` (se guardó un
 Un consumidor guarda solo el `id` del buzón, como clave foránea real (`mailboxId`), y nunca una conexión propia. Le sirven dos puertos, registrados globalmente mediante `BridgesModule`:
 
 - **`TOOLS_MAILBOX_INBOUND`** resuelve un id en una conexión lista para usar, o en el motivo por el que no se puede usar (`NOT_CONFIGURED`, `CONNECTION_ERROR`, `UNDECRYPTABLE`). La conexión lleva el secreto descifrado: el consumidor la pasa al lector y nunca la registra, la guarda ni la devuelve. Cuando el lector rechaza las credenciales, el consumidor llama a `reportCredentialsRejected`, que cambia el estado a `CONNECTION_ERROR` y responde `true` a uno solo de varios llamantes concurrentes, de modo que el aviso se emite una vez.
-- **`TOOLS_MAILBOX_SENDER`** envía correo mediante un id de buzón. Está completamente envuelto: el secreto nunca sale de `tools`. No hay `from`, porque el remitente es siempre la propia dirección del buzón, con su nombre visible configurado. `html` es obligatorio.
+- **`TOOLS_MAILBOX_SENDER`** envía correo mediante un id de buzón. Está completamente envuelto: el secreto nunca sale de `tools`. No hay `from`, porque el remitente es siempre la propia dirección del buzón, con su nombre visible configurado. El cuerpo es `html`, `text` o ambos; se exige al menos uno.
 
 Un id desconocido es un error del llamante y se rechaza con un error de no encontrado, no con un resultado.
 
