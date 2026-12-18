@@ -31,7 +31,7 @@ A direction's **status** is maintained by the server: `CONFIGURED` (a valid secr
 A consumer stores only the mailbox `id`, as a real foreign key (`mailboxId`), and never a connection of its own. Two ports, registered globally through `BridgesModule`, serve it:
 
 - **`TOOLS_MAILBOX_INBOUND`** resolves an id to a ready connection, or to the reason it is unusable (`NOT_CONFIGURED`, `CONNECTION_ERROR`, `UNDECRYPTABLE`). The connection carries the decrypted secret: the consumer passes it to the reader and never logs, stores or returns it. When the reader rejects the credentials, the consumer calls `reportCredentialsRejected`, which flips the status to `CONNECTION_ERROR` and answers `true` to exactly one of several concurrent callers, so a notice goes out once.
-- **`TOOLS_MAILBOX_SENDER`** sends mail through a mailbox id. It is fully wrapped: the secret never leaves `tools`. There is no `from`, because the sender is always the mailbox's own address, under its configured display name. `html` is required.
+- **`TOOLS_MAILBOX_SENDER`** sends mail through a mailbox id. It is fully wrapped: the secret never leaves `tools`. There is no `from`, because the sender is always the mailbox's own address, under its configured display name. The body is `html`, `text` or both; at least one is required.
 
 An unknown id is a caller bug and is rejected with a not-found error, not a result.
 
