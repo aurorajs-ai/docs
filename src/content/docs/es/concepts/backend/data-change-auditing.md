@@ -97,7 +97,7 @@ A propósito no existe un interruptor en key-value. Un administrador con permiso
 - **No hay enmascarado parcial.** Una columna se muestra o aparece como `[masked]`; no existe «últimos cuatro dígitos». La forma de lista deja sitio para añadirlo.
 - **El registro es inmutable.** Ninguna API lo actualiza ni lo borra; solo la purga de retención elimina registros.
 - **La actualización es incompatible.** `AuditingRunner` pasó a ser `AuditingWriter`, se eliminaron `@Auditing()`, `AuditingMeta` y `RepositoryOptions.auditing`, y la generación rechaza `hasAuditing`. Para la migración, consulta [Audita un módulo](../../../guides/backend/audit-a-module/).
-- **La monitorización de comunicaciones HTTP es una pieza aparte** y no se cubre aquí.
+- **La comunicación HTTP es un registro hermano**, que no se cubre aquí: el agregado `auditing/http-communication` guarda las llamadas salientes de las integraciones declaradas, con su propia clave de retención y su propio interruptor. Consulta [Monitorización de comunicaciones HTTP](../http-communication-monitoring/).
 
 ## Relacionado
 

@@ -15,6 +15,7 @@ If you are new to Aurora, start with the [tutorials](../tutorials/) instead.
 - **[Field-schema decorators](./backend/apply-field-schema-decorators/)** — validate payloads and format return values with `@ApplySchema`, `@Format` and `@Sanitize`.
 - **[Audit a module](./backend/audit-a-module/)** — declare the `auditing` block on a module or pivot, hide sensitive columns, grant read access and migrate from `hasAuditing`.
 - **[Author a report cube](./backend/author-a-report-cube/)** — declare dimensions, measures, joins and a curated report, and register it.
+- **[Monitor an HTTP integration](./backend/monitor-an-http-integration/)** — declare an integration, create its monitored client, group calls under a business key and read the record.
 - **[Carry the request context into background work](./backend/carry-the-request-context-into-background-work/)** — open or inherit the context in workers, producers, schedulers, crons and sockets, and read it from any layer.
 - **[Configure account security](./backend/configure-account-security/)** — set up password reset and TOTP two-factor authentication for a deployment.
 - **[Declare a bounded context's queues](./backend/declare-bc-queues/)** — declare the BullMQ queues a BC owns with `QueueDeclarationModule.forFeature`.

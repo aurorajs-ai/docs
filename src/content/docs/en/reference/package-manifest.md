@@ -138,6 +138,7 @@ The `env` key of a manifest writes each variable to `backend/.env` on `catalyst 
 | Package | Variable | Default | Effect |
 | --- | --- | --- | --- |
 | `tools` | `AUDITING_ENABLED` | `'true'` | Global switch of [data-change auditing](../../concepts/backend/data-change-auditing/), read once at boot. `false` writes no audit record from any repository and logs one line at boot. Any value other than `true` or `false` fails the boot. It changes no `auditing` declaration and the retention purge keeps running. Auditing can only be switched off with access to the server: there is no runtime setting. |
+| `tools` | `HTTP_MONITORING_ENABLED` | `'true'` | Global switch of [HTTP communication monitoring](../../concepts/backend/http-communication-monitoring/), read once at boot. Absent or `true` records the calls of declared integrations. `false` binds a monitor that makes the real call and records nothing, and logs one warning at boot. Any other value aborts the boot, naming the variable. It does not affect `AUDITING_ENABLED` and the retention purge keeps running. |
 
 ## Related
 
