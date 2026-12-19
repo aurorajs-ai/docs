@@ -74,7 +74,7 @@ Los ejemplos añaden `driver/delivery-confirmation`.
    pnpm --filter aurora-mobile graphql:types
    ```
 
-   El comando lee los ficheros de esquema del repositorio, así que no hace falta un backend en marcha.
+   El comando lee los ficheros de esquema del repositorio, así que no hace falta un backend en marcha. Todo documento debe ser GraphQL válido: si alguno no se puede analizar, el comando falla y nombra el fichero. Para reutilizar una selección, declara un fragmento real (`fragment ProjectFields on Project { ... }`), úsalo con `...ProjectFields` e interpola el documento del fragmento después de la operación (`${projectFieldsFragment}`). No interpoles una cadena de texto suelta dentro de una selección.
 
 6. **Registra el proceso** en `mobile/src/app/processes/project-processes.ts`: su descriptor, su ruta y el enlace de su API. Es el único fichero que nombra los procesos, y `catalyst upgrade` conserva tus cambios en él.
 
@@ -115,6 +115,7 @@ Después inicia sesión con dos cuentas. La que tiene todos los permisos ve el p
 - **El proceso no aparece.** A la cuenta le falta alguno de los permisos, o el descriptor no está en `projectProcesses`.
 - **Una página muestra datos antiguos al volver.** Lee en el constructor en lugar de en `ionViewWillEnter`.
 - **El servidor rechaza una subida.** Una mutación con fichero necesita la cabecera `Apollo-Require-Preflight: true`. Copia el `context` del proceso de referencia.
+- **`graphql:types` falla con un error de sintaxis.** Un documento interpola texto suelto dentro de una selección y por eso no es GraphQL válido. Mueve ese texto a un fragmento, como en el paso 5.
 - **Falla el test de traducciones.** Una clave existe en un solo catálogo o tiene el valor vacío.
 
 ## Relacionado
