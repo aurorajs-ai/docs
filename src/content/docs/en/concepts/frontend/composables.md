@@ -38,7 +38,7 @@ without ever caring about the internal path.
 
 ### The binding layer — `useDataTable`
 
-`useDataTable` is the preset that bridges atoms to TanStack. It accepts atoms (or instantiates them with defaults) and builds the table with `injectTable` and the shared feature set `auroraTableFeatures`, returning an `AuroraTable<T>` whose `state.sorting`, `state.pagination`, `state.columnFilters`, `state.rowSelection`, `state.columnVisibility` and `state.columnOrder` are bound to the atom signals. The TanStack `onXxxChange` callbacks delegate back to the atom setters. There are **no internal signals in `useDataTable` of its own** — state lives once, in the atoms, and the binding is just plumbing.
+`useDataTable` is the preset that bridges atoms to TanStack. It accepts atoms (or instantiates them with defaults) and builds the table with `injectTable` and the shared feature set `auroraTableFeatures`, returning an `AuroraTable<T>` whose `state.sorting`, `state.pagination`, `state.rowSelection`, `state.columnVisibility`, `state.columnOrder` and `state.columnPinning` are bound to the atom signals. The TanStack `onXxxChange` callbacks delegate back to the atom setters. There are **no internal signals in `useDataTable` of its own** — state lives once, in the atoms, and the binding is just plumbing.
 
 ### Atom catalog — `data-table`
 
