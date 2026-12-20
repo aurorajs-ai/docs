@@ -45,6 +45,12 @@ Por eso el frontend tiene una segunda comprobación. `pnpm --filter aurora-front
 
 Si un barrel raíz cierra un ciclo, la salida es el sub-barrel más estrecho, normalmente `<módulo>/data-access`. Dentro de un mismo módulo, importa el archivo vecino por su ruta relativa.
 
+## El motor de tablas se alcanza solo con el facade
+
+`@tanstack/angular-table` lo importa `@aurora` y nada más en el frontend. Un único fichero, `@aurora/components/data-table/lib/table-engine.ts`, nombra el motor para todos: el conjunto de features compartido `auroraTableFeatures`, los alias tipados `AuroraCellContext`, `AuroraHeaderContext`, `AuroraColumnDef`, `AuroraTable`, `AuroraRow` y `AuroraColumn`, y los helpers de renderizado `auroraRenderComponent`, `injectAuroraRenderContext` y `AuroraRender`. El código generado y el escrito a mano importan esos nombres desde `@aurora`.
+
+El motivo es el radio de impacto. Cuando el motor pasó de la versión 8 a la 9, un build produjo unos 1300 errores de tipos en 187 ficheros, y 153 de ellos eran módulos generados que importaban TanStack directamente. Con el facade, una versión mayor del motor se absorbe en un único punto dentro de `@aurora`. Para migrar una aplicación existente, sigue [Pasar al facade de TanStack Table 9](../../../guides/frontend/upgrade-the-table-engine/).
+
 ## Cuándo aplica
 
 - Un build falla con `TS2307` en un `@aurora/<ruta>`: esa subruta no es una superficie declarada. Importa desde el barrel del grupo o del módulo, o añade el activo al barrel que debería exponerlo.
@@ -54,6 +60,7 @@ Si un barrel raíz cierra un ciclo, la salida es el sub-barrel más estrecho, no
 
 ## Compromisos y límites
 
+- El facade son alias y reexportaciones, sin mapeo en tiempo de ejecución. `AuroraRender` se declara como `const` (`export const AuroraRender = FlexRender`) y no como reexportación directa, porque el compilador de Angular resuelve las directivas de un `imports:` a través de esa declaración y con una reexportación directa emitía una ruta dentro de `node_modules/.pnpm` que el bundler no puede resolver.
 - Un build en verde no demuestra que un cambio de imports sea seguro. Un barrel que cierre un ciclo de dependencias puede romper la inyección de dependencias de Angular al arrancar, con un tipo de parámetro indefinido, mientras el build pasa. La comprobación de ciclos detecta el bucle al hacer el commit, pero no otros fallos de ejecución: sigue cargando la aplicación compilada en un navegador después de remodelar barrels.
 - La comprobación de ciclos lee los archivos del disco, no lo que está preparado para el commit. Con un commit parcial, su respuesta puede no coincidir exactamente con lo que entra en el commit.
 - La tabla de alias se replica en la plantilla de aplicación mediante el packager, así que las aplicaciones generadas la heredan. Nunca edites la plantilla a mano.

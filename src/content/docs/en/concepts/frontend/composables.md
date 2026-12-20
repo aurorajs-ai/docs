@@ -38,7 +38,7 @@ without ever caring about the internal path.
 
 ### The binding layer — `useDataTable`
 
-`useDataTable` is the preset that bridges atoms to TanStack. It accepts atoms (or instantiates them with defaults) and produces a `Table<T>` whose `state.sorting`, `state.pagination`, `state.columnFilters`, `state.rowSelection`, `state.columnVisibility` and `state.columnOrder` are bound to the atom signals. The TanStack `onXxxChange` callbacks delegate back to the atom setters. There are **no internal signals in `useDataTable` of its own** — state lives once, in the atoms, and the binding is just plumbing.
+`useDataTable` is the preset that bridges atoms to TanStack. It accepts atoms (or instantiates them with defaults) and builds the table with `injectTable` and the shared feature set `auroraTableFeatures`, returning an `AuroraTable<T>` whose `state.sorting`, `state.pagination`, `state.columnFilters`, `state.rowSelection`, `state.columnVisibility` and `state.columnOrder` are bound to the atom signals. The TanStack `onXxxChange` callbacks delegate back to the atom setters. There are **no internal signals in `useDataTable` of its own** — state lives once, in the atoms, and the binding is just plumbing.
 
 ### Atom catalog — `data-table`
 
@@ -87,7 +87,7 @@ Each atom delegates to its fetcher under `@aurora/modules/graphql/fetchers/`. Th
 
 | Preset                    | Composes                                                                                              | Use it when                                                                  |
 | ------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `useDataTable`            | The data-table atoms (or its own defaults) → TanStack `Table<T>`.                                     | You want a table whose state is managed via atoms — without writing the wiring. |
+| `useDataTable`            | The data-table atoms (or its own defaults) → `AuroraTable<T>`.                                         | You want a table whose state is managed via atoms — without writing the wiring. |
 | `usePaginatedDataTable`   | All data-table atoms + `useTableData` + `useDataTable`.                                               | Server-paginated lists. Replaces the inline `useDataTable + signals + fetchData` pattern. |
 | `useStaticDataTable`      | Data-table atoms + `useDataTable` configured for client-side sort and pagination.                    | Client-side tables with the rows already in memory. No fetch.                |
 | `useGraphqlList`          | `useGraphqlPaginate` + `useGraphqlDeleteById`.                                                        | List page graphql wiring (paginate + delete by id).                          |
@@ -111,6 +111,7 @@ After a successful `link()` or `unlink()`, `useRelationshipPivot` automatically 
 
 - **Atomization stops at "appears in two presets".** A concern that only surfaces in a single preset stays inline. Atomizing speculatively pollutes `atoms/` with primitives nobody else uses.
 - **Persistence is not the atom's problem.** `useTableColumnVisibility` and `useTableColumnOrder` are in-memory. If you need to persist the layout per `gridId`, wrap the atom in a separate composable that talks to `column-config-storage`. The atom stays pure.
+- **`useDataTable` needs an injection context and a provided `TranslocoService`.** It calls `injectTable` and injects `TranslocoService` so translated headers and cells re-render on a language switch. Calling it, or the presets built on it, outside an injection context fails.
 - **`useDataTable` is not a state owner.** It is pure wiring. To read sort, pagination, or any other state, read it from the relevant atom — either passed in by the caller or re-exposed by the preset on its return value.
 - **`grid-select-multiple-elements` needs specific wiring.** The `@aurora` barrels keep every import resolving transparently, so the rest of the components need no attention. The exception is this one: it is a many-to-many manager with `(linkRequested)` / `(unlinkRequested)` outputs, and the template that mounts it must wire those outputs. It only emits the intent because it does not know where to persist the link: membership is mutated immediately, outside the form's create/update lifecycle, so the host orchestrator runs the mutation and refreshes the data.
 

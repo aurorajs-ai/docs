@@ -45,6 +45,12 @@ The frontend therefore has a second check. `pnpm --filter aurora-front cycles` r
 
 When a root barrel closes a cycle, the way out is the narrower sub-barrel, usually `<module>/data-access`. Inside a module, import the sibling file by its relative path.
 
+## The table engine is reached only through the facade
+
+`@tanstack/angular-table` is imported by `@aurora` and by nothing else in the frontend. One file, `@aurora/components/data-table/lib/table-engine.ts`, names the engine for everyone: the shared feature set `auroraTableFeatures`, the typed aliases `AuroraCellContext`, `AuroraHeaderContext`, `AuroraColumnDef`, `AuroraTable`, `AuroraRow` and `AuroraColumn`, and the rendering helpers `auroraRenderComponent`, `injectAuroraRenderContext` and `AuroraRender`. Generated and hand-written code import those names from `@aurora`.
+
+The reason is blast radius. When the engine went from 8 to 9, a build produced about 1300 type errors in 187 files, and 153 of those files were generated modules importing TanStack directly. With the facade, an engine major is absorbed in one place inside `@aurora`. To move an existing application, follow [Upgrade to the TanStack Table 9 facade](../../../guides/frontend/upgrade-the-table-engine/).
+
 ## When it applies
 
 - A build fails with `TS2307` on an `@aurora/<path>`: that subpath is not a declared surface. Import from the group or module barrel, or add the asset to the barrel that should expose it.
@@ -56,6 +62,7 @@ When a root barrel closes a cycle, the way out is the narrower sub-barrel, usual
 
 - A green build does not prove an import change is safe. A barrel that closes a dependency cycle can crash Angular dependency injection at boot, with an undefined parameter type, while the build passes. The cycle check catches the loop at commit time; it does not catch other runtime failures, so still load the built application in a browser after reshaping barrels.
 - The cycle check reads the files on disk, not the staged content. With a partial commit, its answer may not match exactly what enters the commit.
+- The facade is aliases and re-exports, with no runtime mapping. `AuroraRender` is declared as a `const` (`export const AuroraRender = FlexRender`), not as a bare re-export, because the Angular compiler resolves the directives of an `imports:` entry through that declaration and a bare re-export made it emit a path into `node_modules/.pnpm` that the bundler cannot resolve.
 - The alias table is mirrored into the application template by the packager, so generated applications inherit it. Never edit the template by hand.
 
 ## Related
