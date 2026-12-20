@@ -13,7 +13,8 @@
     "check:links": "tsx scripts/check-links.ts",
     "verify": "pnpm build && pnpm check:links",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "worktree:prune": "tsx scripts/worktree/prune.ts"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.40.0",
