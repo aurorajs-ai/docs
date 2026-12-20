@@ -374,6 +374,7 @@ Tanto las entradas de `groupBy` como `fields[].field` aceptan un dot-path `relat
 
 ### Limitaciones
 
+- **Las operaciones por id ignoran `aggregation`.** `findById`, y la búsqueda que `updateById` y `deleteById` hacen antes de escribir, aplican `where` y `relations` pero descartan el bloque `aggregation` del constraint del llamante. Una fila agregada no tiene identidad de fila: un alias `as: 'id'` permitiría a un cliente inyectar cualquier id, y un agregado sobre cero filas devuelve una fila de `NULL` en lugar de `null`, de modo que un borrado acotado podría alcanzar otro registro, incluso de otro tenant. List, get, paginate y find conservan `aggregation`.
 - **`order.field` no puede nombrar un alias de `aggregation.fields[].as`.** `order.field` siempre se resuelve como una búsqueda de columna real contra la tabla base (o una tabla de relación unida) — nunca contra la lista del `SELECT`. Nombrar un alias como `"total"` en `order` resuelve a una columna indefinida y falla en el core builder:
 
   ```json

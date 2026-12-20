@@ -29,6 +29,8 @@ Primero, clasifica lo que envió el cliente. El `query`, el `constraint` y el ca
 
 Segundo, construye un constraint nuevo `{ and: [callerWhere, tenantWhere] }`, donde `tenantWhere` compara la columna de tenant del módulo con los `dTenants` del llamante. El `where` completo del llamante, incluido cualquier `or`, sigue siendo un único operando indivisible, de modo que el predicado de tenant siempre se aplica junto a él.
 
+El borrado por id generado elimina el id que pidió el cliente, nunca el de la fila leída. Cuando la búsqueda acotada no encuentra nada, porque la fila no existe o queda fuera de los tenants del llamante, el endpoint responde `404`.
+
 La columna de tenant es `tenantId` (un solo tenant, comparado con `in`) o `tenantIds` (un array, comparado con `overlap`). El generador busca esos dos nombres exactos, nunca por prefijo. Si la columna de tenant admite nulos, un `NULL` es un registro global visible para todos los tenants y el predicado pasa a ser `isNull OR <acotado>`.
 
 ### Escrituras: `@TenantPolicy`
