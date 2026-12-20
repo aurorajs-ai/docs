@@ -38,7 +38,7 @@ sin tener que conocer la ruta interna.
 
 ### El binding layer — `useDataTable`
 
-`useDataTable` es el preset que conecta los atoms con TanStack. Acepta atoms (o los instancia con defaults) y produce un `Table<T>` cuyos `state.sorting`, `state.pagination`, `state.columnFilters`, `state.rowSelection`, `state.columnVisibility` y `state.columnOrder` están enlazados a las señales del atom. Los callbacks `onXxxChange` de TanStack delegan en los setters de los atoms. **No hay signals propios dentro de `useDataTable`** — el estado vive una sola vez, en los atoms, y el binding es solo cableado.
+`useDataTable` es el preset que conecta los atoms con TanStack. Acepta atoms (o los instancia con defaults) y construye la tabla con `injectTable` y el conjunto de features compartido `auroraTableFeatures`, devolviendo un `AuroraTable<T>` cuyos `state.sorting`, `state.pagination`, `state.rowSelection`, `state.columnVisibility`, `state.columnOrder` y `state.columnPinning` están enlazados a las señales del atom. Los callbacks `onXxxChange` de TanStack delegan en los setters de los atoms. **No hay signals propios dentro de `useDataTable`** — el estado vive una sola vez, en los atoms, y el binding es solo cableado.
 
 ### Catálogo de atoms — `data-table`
 
@@ -87,7 +87,7 @@ Cada atom delega en su fetcher bajo `@aurora/modules/graphql/fetchers/`. La resp
 
 | Preset                    | Compone                                                                                               | Úsalo cuando                                                                  |
 | ------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `useDataTable`            | Los atoms de data-table (o sus defaults) → `Table<T>` de TanStack.                                    | Quieres una tabla cuyo estado se gestiona vía atoms, sin escribir el cableado. |
+| `useDataTable`            | Los atoms de data-table (o sus defaults) → `AuroraTable<T>`.                                           | Quieres una tabla cuyo estado se gestiona vía atoms, sin escribir el cableado. |
 | `usePaginatedDataTable`   | Todos los atoms de data-table + `useTableData` + `useDataTable`.                                      | Listas server-paginated. Sustituye el patrón inline `useDataTable + signals + fetchData`. |
 | `useStaticDataTable`      | Atoms de data-table + `useDataTable` configurado para sort y paginación cliente-side.                 | Tablas cliente-side con las filas ya en memoria. Sin fetch.                   |
 | `useGraphqlList`          | `useGraphqlPaginate` + `useGraphqlDeleteById`.                                                        | Cableado graphql de una página de lista (paginar + borrar por id).             |
@@ -111,6 +111,7 @@ Tras un `link()` o `unlink()` exitoso, `useRelationshipPivot` invoca automática
 
 - **La atomización para en "aparece en dos presets".** Un concern que solo aflora en un preset se queda inline. Atomizar especulativamente contamina `atoms/` con primitivas que nadie reusa.
 - **La persistencia no es problema del atom.** `useTableColumnVisibility` y `useTableColumnOrder` son in-memory. Si necesitas persistir el layout por `gridId`, envuelve el atom en un composable separado que hable con `column-config-storage`. El atom se mantiene puro.
+- **`useDataTable` necesita un contexto de inyección y un `TranslocoService` provisto.** Llama a `injectTable` e inyecta `TranslocoService` para que las cabeceras y celdas traducidas se repinten al cambiar de idioma. Llamarlo, o llamar a los presets construidos sobre él, fuera de un contexto de inyección falla.
 - **`useDataTable` no es propietario de estado.** Es puro cableado. Para leer sort, paginación o cualquier otro estado, hazlo desde el atom correspondiente — pasado por el caller o reexpuesto por el preset en su retorno.
 - **`grid-select-multiple-elements` exige un cableado específico.** Los barrels de `@aurora` mantienen los imports resolviendo de forma transparente, así que el resto de componentes no requieren atención. La excepción es este: es un manager many-to-many con outputs `(linkRequested)` / `(unlinkRequested)`, y el template que lo monta debe cablear esos outputs. Solo emite la intención porque no sabe dónde persistir el vínculo: la pertenencia se muta al instante, fuera del ciclo create/update del formulario, así que el orquestador host hace la mutación y refresca los datos.
 
