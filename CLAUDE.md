@@ -69,6 +69,7 @@ pnpm sync
 - Run `pnpm sync` before committing any change that should reach production docs for the CLI reference. CI has no access to sibling repos and trusts what is committed.
 - Never create categories outside Diátaxis (tutorials / guides / reference / concepts). If something does not fit, raise it with the user before creating the directory.
 - Docs URLs are contracts. Do not rename or delete existing pages without explicit user confirmation.
+- When the user confirms a PR merged: leave the worktree (`ExitWorktree`) if the session is in one, switch the main checkout to `main` (otherwise the command skips the branch checked out there and does not pull), run `pnpm worktree:prune` from it, show the list, and run `pnpm worktree:prune --yes` only after the user confirms.
 
 ## Common Commands
 
@@ -85,7 +86,7 @@ pnpm sync
 | List merged worktrees / branches  | `pnpm worktree:prune`                         |
 | Remove them (after confirming)    | `pnpm worktree:prune --yes`                   |
 
-`pnpm worktree:prune` (ported from `aurora-catalyst`, keep both copies in step) only lists by default. It marks a worktree under `.claude/worktrees/`, or a local branch without a worktree, for removal only when its PR is MERGED, the local head equals the PR head and the tree is clean; open, closed-unmerged, PR-less and dirty ones are kept. With `--yes` it removes the worktree, deletes the branch on `origin` (only while it still points at the PR head — this repo does not delete head branches on merge) and locally, then fast-forwards `main`. When the user confirms a PR merged: leave the worktree (`ExitWorktree`), run `pnpm worktree:prune` from the main checkout, show the list, and run it with `--yes` only after the user confirms.
+`pnpm worktree:prune` (ported from `aurora-catalyst`, keep both copies in step) only lists by default. It marks a worktree under `.claude/worktrees/`, or a local branch without a worktree, for removal only when its PR is MERGED, the local head equals the PR head and the tree is clean; open, closed-unmerged, PR-less and dirty ones are kept. With `--yes` it removes the worktree, deletes the branch on `origin` (only while it still points at the PR head — this repo does not delete head branches on merge) and locally, then fast-forwards `main`. When to run it after a merge: see **Rules**.
 
 ## Skills
 
