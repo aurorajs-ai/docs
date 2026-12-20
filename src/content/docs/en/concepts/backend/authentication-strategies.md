@@ -91,7 +91,8 @@ The access token is a JWT with exactly these claims: `sub` (the account), `jti` 
 On a hub, the guard loads the token's row on **every** request and rejects it when the row is missing, revoked or expired, or when the account is missing or inactive. A token is therefore revocable at once, and a `hub_session` cookie, which shares the signing key but has `typ: hub-session+jwt`, is rejected as a Bearer.
 
 - **Refresh tokens** are random strings, stored only as a SHA-256 hash. Each use rotates the token atomically. Presenting a token that was already rotated or revoked is read as a leak: the whole family of refresh tokens and the access tokens paired with them are revoked.
-- **Deactivating an account or changing its password** revokes every access token, refresh token and hub session of that account in the same request.
+- **Deactivating an account, changing its password or deleting its user** revokes every access token, refresh token and hub session of that account in the same request, and invalidates its authorization codes not exchanged yet.
+- **Deleting an account takes two steps when it has a user**: first the user (`iamDeleteUserById`, permission `iam.user.delete`), then the account. Until then, deleting the account answers `409`. Between the two steps the account keeps its state, roles and tenants.
 - **The hub session** is a server-side row. Revoking the row ends the session, and the next `/authorize` treats the cookie as unauthenticated.
 - **Login is rate-limited per user**: after `OAUTH_LOGIN_MAX_ATTEMPTS` failures the account locks for `OAUTH_LOGIN_LOCK_SECONDS`.
 

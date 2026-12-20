@@ -84,3 +84,4 @@ Each `voice:phrase` turn runs in a new context whose actor is the account reasse
 - [Concept: Account impersonation](../account-impersonation/)
 - [Concept: Tenant scope](../tenant-scope/)
 - [Concept: Data-change auditing](../data-change-auditing/)
+- [Concept: Database errors](../database-errors/)
