@@ -374,6 +374,7 @@ Both `groupBy` entries and `fields[].field` accept a `relation.column` dot-path 
 
 ### Limitations
 
+- **By-id operations ignore `aggregation`.** `findById`, and the lookup that `updateById` and `deleteById` run before they write, apply `where` and `relations` but drop the `aggregation` block of the caller's constraint. An aggregated row has no row identity: an `as: 'id'` alias would let a client plant any id, and an aggregate over zero rows returns a row of `NULL`s instead of `null`, so a scoped delete could reach another record, even of another tenant. List, get, paginate and find keep `aggregation`.
 - **`order.field` cannot name an `aggregation.fields[].as` alias.** `order.field` is always resolved as a real column lookup against the base table (or a joined relation table) — never against the `SELECT` list. Naming an alias like `"total"` in `order` resolves to an undefined column and fails at the core builder:
 
   ```json

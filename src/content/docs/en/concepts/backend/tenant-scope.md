@@ -29,6 +29,8 @@ First, it classifies what the client sent. The `query`, the `constraint` and the
 
 Second, it builds a new constraint `{ and: [callerWhere, tenantWhere] }`, where `tenantWhere` matches the module's tenant column against the caller's `dTenants`. The caller's whole `where`, including any `or`, stays one indivisible operand, so the tenant predicate always applies next to it.
 
+The generated delete by id deletes the id the client requested, never the id of the row it read. When the scoped lookup finds nothing, because the row does not exist or lies outside the caller's tenants, the endpoint answers `404`.
+
 The tenant column is `tenantId` (a single tenant, matched with `in`) or `tenantIds` (an array, matched with `overlap`). The generator matches those two names exactly, never by prefix. A nullable tenant column means that `NULL` is a global record visible to every tenant, and the predicate becomes `isNull OR <scoped>`.
 
 ### Writes: `@TenantPolicy`
