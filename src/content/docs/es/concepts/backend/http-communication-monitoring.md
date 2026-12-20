@@ -29,7 +29,7 @@ El monitor ofrece tres operaciones:
 - `createFetch(declaration)` devuelve una función con la firma de `fetch`, para el código que llama al `fetch` global y para los SDK que aceptan uno propio (los clientes de Anthropic y OpenAI lo aceptan).
 - `withBusinessKey(key, fn)` ejecuta `fn` dentro de un ámbito: toda llamada monitorizada hecha en su interior lleva esa clave.
 
-Una declaración inválida (un `system` vacío o que no es kebab-case, un nivel desconocido) lanza un error al crear el cliente, es decir, al arrancar, donde nace el fallo. El cliente se crea una vez por consumidor, nunca en cada llamada. Las declaraciones que existen hoy son `sap`, `lacrem`, `google`, `microsoft-graph`, `anthropic` y `openai-compatible`.
+Una declaración inválida (un `system` vacío o que no es kebab-case, un nivel desconocido) lanza un error al crear el cliente, es decir, al arrancar, donde nace el fallo. El cliente se crea una vez por consumidor, nunca en cada llamada. Las declaraciones que existen hoy son `sap`, `google`, `microsoft-graph`, `anthropic` y `openai-compatible`.
 
 ### Qué guarda cada nivel
 
