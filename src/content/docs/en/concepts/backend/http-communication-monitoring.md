@@ -29,7 +29,7 @@ The monitor offers three operations:
 - `createFetch(declaration)` returns a function with the `fetch` signature, for code that calls the global `fetch` and for SDKs that accept a custom one (the Anthropic and OpenAI clients do).
 - `withBusinessKey(key, fn)` runs `fn` in a scope: every monitored call made inside it carries that key.
 
-An invalid declaration (an empty or non-kebab `system`, an unknown level) throws when the client is created, which is at boot, where the mistake is born. The client is created once per consumer, never per call. The declarations that ship today are `sap`, `lacrem`, `google`, `microsoft-graph`, `anthropic` and `openai-compatible`.
+An invalid declaration (an empty or non-kebab `system`, an unknown level) throws when the client is created, which is at boot, where the mistake is born. The client is created once per consumer, never per call. The declarations that ship today are `sap`, `google`, `microsoft-graph`, `anthropic` and `openai-compatible`.
 
 ### What each level stores
 
