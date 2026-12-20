@@ -84,3 +84,4 @@ Cada turno `voice:phrase` se ejecuta en un contexto nuevo cuyo actor es la cuent
 - [Concepto: Suplantación de cuentas](../account-impersonation/)
 - [Concepto: Ámbito de tenant](../tenant-scope/)
 - [Concepto: Auditoría de cambios de datos](../data-change-auditing/)
+- [Concepto: Errores de base de datos](../database-errors/)

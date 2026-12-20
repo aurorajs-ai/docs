@@ -15,6 +15,7 @@ Si quieres _hacer_ algo, usa las [guías](../guides/). Si necesitas datos exacto
 - **[Autoservicio de cuenta](./backend/account-self-service/)** — cómo una cuenta gestiona su propio perfil, su contraseña y su autenticación en dos pasos, y cómo funciona el restablecimiento de contraseña.
 - **[Estrategias de autenticación](./backend/authentication-strategies/)** — los tres modos `OAUTH_STRATEGY`, el patrón BFF y cómo fluyen los tokens entre un hub y sus satélites.
 - **[Auditoría de cambios de datos](./backend/data-change-auditing/)** — cómo una entidad auditada registra quién cambió qué, antes y después, en la misma transacción que el cambio, y cuánto tiempo se conserva el registro.
+- **[Errores de base de datos](./backend/database-errors/)** — qué recibe el cliente cuando falla una consulta, qué guarda el log del servidor y la referencia que une las dos partes.
 - **[Monitorización de comunicaciones HTTP](./backend/http-communication-monitoring/)** — cómo se declara una integración que llama a un sistema externo, qué guarda cada nivel de captura, qué se enmascara y cuánto tiempo se conserva el registro.
 - **[Ports entre bounded contexts](./backend/cross-bounded-context-ports/)** — cómo la carpeta `@bridges` desacopla los bounded contexts mediante ports, tokens, adapters y un composition root global.
 - **[Campos personalizados](./backend/custom-fields/)** — campos tipados que un operador añade a una entidad en tiempo de ejecución, sin cambiar el esquema.

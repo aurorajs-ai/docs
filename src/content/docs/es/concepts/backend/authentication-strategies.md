@@ -91,7 +91,8 @@ El access token es un JWT con exactamente estos claims: `sub` (la cuenta), `jti`
 En un hub, el guard carga la fila del token en **cada** petición y lo rechaza si la fila falta, está revocada o ha expirado, o si la cuenta falta o está inactiva. Por eso un token se puede revocar al instante, y una cookie `hub_session`, que comparte la clave de firma pero tiene `typ: hub-session+jwt`, se rechaza como Bearer.
 
 - **Los refresh tokens** son cadenas aleatorias y solo se guardan como hash SHA-256. Cada uso rota el token de forma atómica. Presentar un token que ya se rotó o se revocó se interpreta como una fuga: se revoca toda la familia de refresh tokens y los access tokens emparejados con ellos.
-- **Desactivar una cuenta o cambiar su contraseña** revoca todos los access tokens, refresh tokens y sesiones del hub de esa cuenta en la misma petición.
+- **Desactivar una cuenta, cambiar su contraseña o borrar su usuario** revoca todos los access tokens, refresh tokens y sesiones del hub de esa cuenta en la misma petición, e invalida sus códigos de autorización sin canjear.
+- **Borrar una cuenta que tiene usuario requiere dos pasos**: primero el usuario (`iamDeleteUserById`, permiso `iam.user.delete`) y después la cuenta. Hasta entonces, borrar la cuenta responde `409`. Entre los dos pasos, la cuenta conserva su estado, sus roles y sus tenants.
 - **La sesión del hub** es una fila en el servidor. Al revocar la fila termina la sesión, y el siguiente `/authorize` trata la cookie como no autenticada.
 - **El login se bloquea por usuario**: tras `OAUTH_LOGIN_MAX_ATTEMPTS` fallos, la cuenta queda bloqueada durante `OAUTH_LOGIN_LOCK_SECONDS`.
 
