@@ -271,9 +271,9 @@ Clasifica cada petición como **Minor**, **Medium** o **Complex**, y el tier dec
 
 Todo cambio en un fichero versionado, de cualquier tier, pasa por un worktree de git con su propia rama antes de la primera edición, y termina con un pull request a `main`. Nunca es una oferta ni una pregunta: el checkout principal lo comparten otros hilos de ejecución, y una edición dejada allí no se distingue de las suyas. La rama es `task/T-nn` cuando el trabajo tiene tarea de Backlog, y un alcance de conventional commit en caso contrario.
 
-Cada vez que el agente abre un pull request en una sesión, te pregunta si quieres que lo fusione y limpie. La respuesta vale solo para ese pull request y para el commit que tiene en ese momento.
+Cada vez que el agente abre un pull request en una sesión, te pregunta si quieres que lo fusione y limpie. La respuesta vale solo para ese pull request y para el commit que tiene en ese momento, más los arreglos que el propio agente suba para corregir un fallo.
 
-- **Sí**: el agente vigila los checks. Si todos pasan, fusiona y ejecuta `pnpm worktree:prune --yes`, que elimina todos los worktrees ya fusionados y limpios. Si un check falla o hay un conflicto, avisa del error y no fusiona. Si a los cinco minutos no ha arrancado ningún check, te pregunta si fusiona sin CI.
+- **Sí**: el agente vigila los checks. Si todos pasan, fusiona y ejecuta `pnpm worktree:prune --yes`, que elimina todos los worktrees ya fusionados y limpios. Si un check falla o hay un conflicto, corrige la causa, sube el arreglo y vuelve a vigilar, hasta que el pull request se fusiona. Solo se detiene a preguntarte si la decisión es tuya: por ejemplo, un arreglo que cambia lo que entrega el pull request, o una causa que no puede encontrar. Tras la fusión te informa de cada fallo, su causa y el arreglo aplicado. Si a los cinco minutos no ha arrancado ningún check, te pregunta si fusiona sin CI.
 - **No**: fusionas tú y avisas al agente. Te enseña lo que eliminaría la limpieza y espera tu confirmación.
 
 La vigilancia vive en la sesión: si la cierras, el pull request se queda abierto. Una tarea despachada ni pregunta ni fusiona.
