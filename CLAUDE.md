@@ -69,7 +69,12 @@ pnpm sync
 - Run `pnpm sync` before committing any change that should reach production docs for the CLI reference. CI has no access to sibling repos and trusts what is committed.
 - Never create categories outside Diátaxis (tutorials / guides / reference / concepts). If something does not fit, raise it with the user before creating the directory.
 - Docs URLs are contracts. Do not rename or delete existing pages without explicit user confirmation.
-- When the user confirms a PR merged: leave the worktree (`ExitWorktree`) if the session is in one, switch the main checkout to `main` (otherwise the command skips the branch checked out there and does not pull), run `pnpm worktree:prune` from it, show the list, and run `pnpm worktree:prune --yes` only after the user confirms.
+- **Every time you open a PR, ask the user whether you should merge it and clean up for them.** Say in the question that a merge to `main` deploys the site. The answer covers that PR only, at its current head commit: ask again for another PR, or when the branch moves.
+  - **Yes** → note the head commit (`<sha>`: what the yes covers) and watch the checks in the background (`gh pr checks <n> --watch`). When the watch ends, decide on what GitHub reports (`gh pr checks <n> --json name,bucket,link` and `gh pr view <n> --json mergeable,headRefOid`), never on the exit code: a dropped connection also exits 1. Pending checks or GitHub out of reach → keep watching. No check registered five minutes after opening → say so and ask whether to merge without CI.
+    - At least one check is reported and every one passed or was skipped, or the user said yes to merging without CI → `gh pr merge <n> --merge --match-head-commit <sha>`, then the cleanup steps below with `pnpm worktree:prune --yes` and no further question, and report what it removed. If GitHub or the permission check refuses the merge, report it, do not prune, and leave the merge to the user. If the prune fails only in its final pull of `main`, report git's error and repeat nothing: the merge and the removals are done.
+    - A check failed or was cancelled, or the PR has conflicts (GitHub then starts no workflow, so waiting never ends) → do not merge. Report the check and its error. That yes is spent: ask again after the fix is pushed.
+  - **No** → the user merges. When they confirm the PR merged, follow the cleanup steps with `pnpm worktree:prune`, show the list, and run it with `--yes` only after they confirm.
+  - **Cleanup steps**: leave the worktree (`ExitWorktree`) if the session is in one, switch the main checkout to `main` (otherwise the command skips the branch checked out there and does not pull), and run the command from it.
 
 ## Common Commands
 
@@ -84,7 +89,7 @@ pnpm sync
 | Import from a single source       | `pnpm sync --source cli`                      |
 | Skip CLI commands import          | `pnpm sync --skip-cli-commands`               |
 | List merged worktrees / branches  | `pnpm worktree:prune`                         |
-| Remove them (after confirming)    | `pnpm worktree:prune --yes`                   |
+| Remove them (see **Rules**)       | `pnpm worktree:prune --yes`                   |
 
 `pnpm worktree:prune` (ported from `aurora-catalyst`, keep both copies in step) only lists by default. It marks a worktree under `.claude/worktrees/`, or a local branch without a worktree, for removal only when its PR is MERGED, the local head equals the PR head and the tree is clean; open, closed-unmerged, PR-less and dirty ones are kept. With `--yes` it removes the worktree, deletes the branch on `origin` (only while it still points at the PR head — this repo does not delete head branches on merge) and locally, then fast-forwards `main`. When to run it after a merge: see **Rules**.
 
