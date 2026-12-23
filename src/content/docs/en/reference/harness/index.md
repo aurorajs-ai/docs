@@ -271,9 +271,9 @@ Classifies every request as **Minor**, **Medium** or **Complex**, and the tier d
 
 Every change to a tracked file, of any tier, goes through a git worktree with its own branch before the first edit, and closes with a pull request to `main`. It is never an offer and never a question: the main checkout is shared with other execution threads, and an edit left there is indistinguishable from theirs. The branch is `task/T-nn` when the work has a Backlog task, and a conventional-commit scope otherwise.
 
-Each time the agent opens a pull request in a session, it asks whether you want it to merge and clean up. The answer covers that pull request only, at its current commit.
+Each time the agent opens a pull request in a session, it asks whether you want it to merge and clean up. The answer covers that pull request only, at its current commit, plus the fixes the agent itself pushes to correct a failure.
 
-- **Yes**: the agent watches the checks. When all of them pass, it merges and runs `pnpm worktree:prune --yes`, which removes every merged and clean worktree. When a check fails or there is a conflict, it reports the error and does not merge. When no check has started after five minutes, it asks whether to merge without CI.
+- **Yes**: the agent watches the checks. When all of them pass, it merges and runs `pnpm worktree:prune --yes`, which removes every merged and clean worktree. When a check fails or there is a conflict, it fixes the cause, pushes the fix and watches again, until the pull request merges. It stops to ask you only when the decision is yours: for example, a fix that changes what the pull request delivers, or a cause it cannot find. After the merge it reports each failure, its cause and the fix applied. When no check has started after five minutes, it asks whether to merge without CI.
 - **No**: you merge and tell the agent. It shows what the cleanup would remove and waits for your confirmation.
 
 The watch lives in the session: if you close it, the pull request stays open. A dispatched task never asks and never merges.
