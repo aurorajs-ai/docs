@@ -102,13 +102,13 @@ Un satélite no puede leer las filas del hub, así que guarda la cuenta en cach�
 ## Cuándo aplica
 
 - Ves el aviso de arranque de que `OAUTH_STRATEGY=none` y necesitas elegir un proveedor real.
-- Estás conectando una app nueva para que delegue el login en un hub existente — mira [Conectar un satélite a un Aurora Hub](/aurora-catalyst-docs/es/tutorials/getting-started/install-satellite/).
+- Estás conectando una app nueva para que delegue el login en un hub existente — mira [Conectar un satélite a un Aurora Hub](/docs/es/tutorials/getting-started/install-satellite/).
 - Estás depurando un `401 invalid_client` o un `400 invalid_request` durante el ida y vuelta del Authorization Code.
 
 ## Concesiones y límites
 
 - **`none` es solo para arranque.** Existe para que una instalación limpia arranque; si lo llevas a producción, todo endpoint sin permiso declarado queda abierto.
-- **Solo `local-provider` firma con el par de claves.** Un hub no arranca sin su clave privada, consulta [`catalyst keys`](/aurora-catalyst-docs/es/reference/cli-commands/keys/). Un satélite no firma nada y valida con el JWKS del hub, pero también necesita su propio par: con él cifra los tokens de sus sesiones de navegador.
+- **Solo `local-provider` firma con el par de claves.** Un hub no arranca sin su clave privada, consulta [`catalyst keys`](/docs/es/reference/cli-commands/keys/). Un satélite no firma nada y valida con el JWKS del hub, pero también necesita su propio par: con él cifra los tokens de sus sesiones de navegador.
 - **Un redirect URI por cliente.** `OAuthClient.redirect` es una sola cadena y se compara de forma exacta; un cliente sirve un único callback de satélite.
 - **El almacén del verifier PKCE es en memoria.** Con varias instancias, un verifier guardado en una es invisible para otra, así que el comienzo y el callback de un mismo inicio de sesión deben llegar a la misma instancia.
 - **La revocación se retrasa en los satélites, no en el hub.** El hub comprueba la fila del token en cada petición. Un satélite guarda en caché la cuenta validada por token durante cinco minutos, así que una revocación o un cambio de permisos le llega pasada esa ventana.
@@ -119,5 +119,5 @@ Un satélite no puede leer las filas del hub, así que guarda la cuenta en cach�
 - [Suplantación de cuentas](../account-impersonation/) — actuar como otra cuenta sin compartir contraseña.
 - [Autoservicio de la cuenta](../account-self-service/) — restablecer y cambiar la contraseña, e inicio de sesión en dos pasos.
 - [Servidor MCP](../mcp-server/) — un conector personalizado de Claude inicia sesión como cliente CIMD y recibe un token confinado a `/mcp`.
-- [Conectar un satélite a un Aurora Hub](/aurora-catalyst-docs/es/tutorials/getting-started/install-satellite/) — la receta práctica.
-- [`catalyst keys`](/aurora-catalyst-docs/es/reference/cli-commands/keys/) — genera el par de claves RSA.
+- [Conectar un satélite a un Aurora Hub](/docs/es/tutorials/getting-started/install-satellite/) — la receta práctica.
+- [`catalyst keys`](/docs/es/reference/cli-commands/keys/) — genera el par de claves RSA.

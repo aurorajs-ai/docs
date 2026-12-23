@@ -6,7 +6,7 @@
  * (same-domain recursion), skips external links, and exits non-zero when any
  * internal link is broken. astro preview is required because it honors the
  * `base` path — serving the flat dist/ at `/` would break the absolute
- * `/aurora-catalyst-docs/...` hrefs Starlight emits.
+ * `/docs/...` hrefs Starlight emits.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import { LinkChecker } from 'linkinator';
@@ -18,7 +18,7 @@ import {
 } from './lib/link-check.js';
 
 const READY_TIMEOUT_MS = 60_000;
-// Matches the "Local  http://localhost:<port>/aurora-catalyst-docs/" line.
+// Matches the "Local  http://localhost:<port>/docs/" line.
 const PREVIEW_URL_RE = /(https?:\/\/localhost:\d+\/[^\s]*)/;
 const ANSI_RE = /\x1b\[[0-9;]*m/g;
 

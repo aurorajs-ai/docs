@@ -103,4 +103,4 @@ Si vas a añadir apps satélite (el siguiente paso), la lista que fijaste en el 
 
 ## Siguiente
 
-El hub está en marcha y es dueño de la identidad. Ahora, [instala un satélite Aurora](/aurora-catalyst-docs/es/tutorials/getting-started/install-satellite/) que delegue su login aquí.
+El hub está en marcha y es dueño de la identidad. Ahora, [instala un satélite Aurora](/docs/es/tutorials/getting-started/install-satellite/) que delegue su login aquí.

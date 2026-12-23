@@ -7,7 +7,7 @@ sidebar:
 
 A **satellite** is a Catalyst app that keeps no login form of its own. Unauthenticated users are bounced to the hub, the hub issues the tokens, and the satellite backend keeps them and validates them against the hub's JWKS. The browser holds only a session cookie. This step builds one and wires it to the hub from the previous steps.
 
-This guide assumes the hub at `http://localhost:8080`, and the satellite frontend at `http://localhost:4201` with its backend at `http://localhost:8081`. Adjust to your deployment. For the roles and token flow behind these steps, see [Authentication strategies](/aurora-catalyst-docs/en/concepts/backend/authentication-strategies/).
+This guide assumes the hub at `http://localhost:8080`, and the satellite frontend at `http://localhost:4201` with its backend at `http://localhost:8081`. Adjust to your deployment. For the roles and token flow behind these steps, see [Authentication strategies](/docs/en/concepts/backend/authentication-strategies/).
 
 ## 1. Scaffold the satellite
 
@@ -135,6 +135,6 @@ Green checklist: no `invalid_request` (PKCE travelled), no `401` (the applicatio
 
 ## Related
 
-- [Authentication strategies](/aurora-catalyst-docs/en/concepts/backend/authentication-strategies/) — the three modes and the token flow.
+- [Authentication strategies](/docs/en/concepts/backend/authentication-strategies/) — the three modes and the token flow.
 - [Browser session](../../../concepts/backend/browser-session/) — where the tokens live and how the session ends.
 - [`catalyst add`](../../../reference/cli-commands/add/) — add the Identity package.

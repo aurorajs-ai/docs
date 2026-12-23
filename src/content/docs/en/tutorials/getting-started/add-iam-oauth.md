@@ -103,4 +103,4 @@ If you plan to add satellite apps (the next step), the allowlist you set in step
 
 ## Next
 
-The hub is running and owns identity. Next, [install an Aurora satellite](/aurora-catalyst-docs/en/tutorials/getting-started/install-satellite/) that delegates its login here.
+The hub is running and owns identity. Next, [install an Aurora satellite](/docs/en/tutorials/getting-started/install-satellite/) that delegates its login here.
