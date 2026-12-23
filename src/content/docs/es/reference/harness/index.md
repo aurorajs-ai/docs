@@ -273,7 +273,7 @@ Todo cambio en un fichero versionado, de cualquier tier, pasa por un worktree de
 
 ### Quality Gates
 
-Desarrollo dirigido por tests y revisión de código, escalados por tier: nada para Minor, una pasada de revisión para Medium, revisión adversarial doble para Complex. Una revisión de seguridad aparte se dispara con su propio criterio —si el cambio toca la superficie de seguridad— con independencia del tier.
+El desarrollo dirigido por tests depende del comportamiento, no del tamaño: en cualquier tier, un cambio que altera el comportamiento de código escrito a mano empieza por un test que falla. Los textos, las traducciones, la documentación, los comentarios, el formato, los ajustes solo visuales y los ficheros generados no lo llevan. La revisión de código sí escala por tier: ninguna para Minor, una pasada para Medium, revisión adversarial doble para Complex. Una revisión de seguridad aparte se dispara con su propio criterio —si el cambio toca la superficie de seguridad— con independencia del tier.
 
 ### Delegation contracts
 

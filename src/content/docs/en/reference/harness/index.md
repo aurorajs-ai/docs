@@ -273,7 +273,7 @@ Every change to a tracked file, of any tier, goes through a git worktree with it
 
 ### Quality Gates
 
-Test-driven development and code review, scaled by tier: nothing for Minor, a single review pass for Medium, dual adversarial review for Complex. A separate security review fires on its own criterion — whether the change touches the security surface — regardless of tier.
+Test-driven development depends on behavior, not on size: in any tier, a change that alters the behavior of hand-written code starts with a failing test. Copy, translations, documentation, comments, formatting, purely visual adjustments and generated files carry none. Code review scales by tier: none for Minor, a single review pass for Medium, dual adversarial review for Complex. A separate security review fires on its own criterion — whether the change touches the security surface — regardless of tier.
 
 ### Delegation contracts
 
