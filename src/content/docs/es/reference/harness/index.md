@@ -271,6 +271,13 @@ Clasifica cada petición como **Minor**, **Medium** o **Complex**, y el tier dec
 
 Todo cambio en un fichero versionado, de cualquier tier, pasa por un worktree de git con su propia rama antes de la primera edición, y termina con un pull request a `main`. Nunca es una oferta ni una pregunta: el checkout principal lo comparten otros hilos de ejecución, y una edición dejada allí no se distingue de las suyas. La rama es `task/T-nn` cuando el trabajo tiene tarea de Backlog, y un alcance de conventional commit en caso contrario.
 
+Cada vez que el agente abre un pull request en una sesión, te pregunta si quieres que lo fusione y limpie. La respuesta vale solo para ese pull request y para el commit que tiene en ese momento.
+
+- **Sí**: el agente vigila los checks. Si todos pasan, fusiona y ejecuta `pnpm worktree:prune --yes`, que elimina todos los worktrees ya fusionados y limpios. Si un check falla o hay un conflicto, avisa del error y no fusiona. Si a los cinco minutos no ha arrancado ningún check, te pregunta si fusiona sin CI.
+- **No**: fusionas tú y avisas al agente. Te enseña lo que eliminaría la limpieza y espera tu confirmación.
+
+La vigilancia vive en la sesión: si la cierras, el pull request se queda abierto. Una tarea despachada ni pregunta ni fusiona.
+
 ### Quality Gates
 
 El desarrollo dirigido por tests depende del comportamiento, no del tamaño: en cualquier tier, un cambio que altera el comportamiento de código escrito a mano empieza por un test que falla. Los textos, las traducciones, la documentación, los comentarios, el formato, los ajustes solo visuales y los ficheros generados no lo llevan. La revisión de código sí escala por tier: ninguna para Minor, una pasada para Medium, revisión adversarial doble para Complex. Una revisión de seguridad aparte se dispara con su propio criterio —si el cambio toca la superficie de seguridad— con independencia del tier.
