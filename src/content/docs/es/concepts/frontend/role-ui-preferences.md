@@ -32,7 +32,7 @@ La preferencia es el **OR entre los roles del usuario**: si algún rol oculta la
 
 ### Cuándo se ejecuta
 
-Las preferencias se aplican en los tres puntos en los que se establece una sesión: un inicio de sesión local correcto, el comienzo de una suplantación y su final. No se aplican nunca en un arranque en frío, una recarga de página o una renovación transparente del token, porque esos casos no deben apartar al usuario de la ruta que pidió.
+Las preferencias se aplican en los cuatro puntos en los que una identidad pasa a estar activa: un inicio de sesión correcto, el comienzo de una suplantación, su final, y un cambio de identidad hecho en otra pestaña que esta sigue. No se aplican nunca en un arranque en frío, una recarga de página o una renovación del token, porque esos casos no deben apartar al usuario de la ruta que pidió.
 
 La espera está acotada. Si la cuenta no termina de cargar en 15 segundos, el usuario aterriza en la redirección explícita o en `/`, nunca en un valor de rol en el que no se pudo confiar, y la barra lateral no se toca.
 

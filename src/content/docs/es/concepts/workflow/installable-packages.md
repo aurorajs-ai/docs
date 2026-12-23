@@ -32,7 +32,7 @@ Quien mantiene el paquete decide el tipo con dos preguntas, en este orden:
 1. ¿Algún paquete del framework lo necesita, por `requires` o por un puerto? Entonces es `framework`: un paquete del framework nunca depende de una solución.
 2. Si no, ¿qué resuelve? Una capacidad independiente del sector es `framework`. Un proceso de negocio completo para un tipo de negocio es una solución: `framework-solution` cuando catalyst la mantiene y la distribuye a varios clientes, solución de cliente cuando la mantiene el cliente.
 
-Que nadie lo requiera no convierte un paquete en solución: `dashboard`, `hub`, `reporting` y `authorization-code` son hojas y siguen siendo framework. Hoy `business-partner-portal` es la única framework solution; `production-planning` es una solución de cliente y ya no forma parte de catalyst.
+Que nadie lo requiera no convierte un paquete en solución: `dashboard`, `hub` y `reporting` son hojas y siguen siendo framework. Hoy `business-partner-portal` es la única framework solution; `production-planning` es una solución de cliente y ya no forma parte de catalyst.
 
 El tarball público de la CLI incluye solo el scaffold, el harness y los paquetes del framework. No nombra ninguna solución ni ninguna URL privada, así que el repositorio lo aportas siempre tú.
 

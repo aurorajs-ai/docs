@@ -1,6 +1,6 @@
 ---
 title: Impersonación de cuentas
-description: Cómo un operador autorizado actúa como otra cuenta sin compartir una contraseña — la mutación GraphQL, el token de vida corta con un claim de actor, los tres vetos y cómo el panel de administración apila y restaura sesiones.
+description: Cómo un operador autorizado actúa como otra cuenta sin compartir una contraseña — el token de vida corta con un claim de actor, los tres vetos y cómo la sesión de navegador cambia de identidad y vuelve al operador.
 ---
 
 ## Por qué existe
@@ -13,9 +13,16 @@ La impersonación lo resuelve en el token. El operador pide al backend un token 
 
 ### Emisión del token
 
-El operador llama a la mutación GraphQL `oAuthCreateImpersonateToken(payload: { targetAccountId })`. Es solo GraphQL y no es un grant type del endpoint de tokens, así que `POST /api/o-auth/token` nunca emite uno. El llamante debe estar autenticado con un JWT y tener el permiso `oAuth.credential.impersonalize`, que se siembra sin roles: la capacidad permanece inerte hasta que un administrador la asigna a un rol.
+Hay dos formas de empezar una, con los mismos vetos y la misma auditoría:
 
-La respuesta es un token de acceso y su duración, nada más:
+| Quién llama | Cómo | Qué recibe |
+| --- | --- | --- |
+| La aplicación web | `POST /auth/impersonation`, con su cookie de sesión | El nuevo estado de la sesión. El token se queda en el backend. |
+| Un cliente que envía Bearer | La mutación GraphQL `oAuthCreateImpersonateToken(payload: { targetAccountId })` | El access token y su duración |
+
+La mutación rechaza una cookie de sesión, así que ningún token llega al navegador. La impersonación no es un grant type del endpoint de tokens: `POST /api/o-auth/token` nunca emite uno. El llamante debe tener el permiso `oAuth.credential.impersonalize`, que se siembra sin roles: la capacidad permanece inerte hasta que un administrador la asigna a un rol.
+
+El token tiene estas propiedades:
 
 - **Sin refresh token.** Una credencial de impersonación no se puede renovar por construcción.
 - **Vida corta.** Su duración es `JWT_IMPERSONATION_TTL_SECONDS`, 900 segundos por defecto, independiente de las duraciones de los tokens ordinarios.
@@ -41,9 +48,11 @@ El veto lee los permisos del destino tras un refresco estricto. Si el refresco f
 
 El listado de cuentas ofrece una acción de impersonar por cuenta, solo a una sesión que tenga el permiso, nunca mientras la propia sesión está impersonada y nunca en la fila del propio operador.
 
-Iniciar una impersonación apila las credenciales del operador detrás de las impersonadas en el almacén de tokens. Una insignia persistente en la cabecera se muestra siempre que la sesión activa está impersonada, y se deriva del claim de actor del token activo, nunca de la presencia de la pila, de modo que una pila obsoleta no puede hacerla mentir. Activar la insignia termina la impersonación y restaura la sesión del operador. Si no hay nada que restaurar, el panel cierra la sesión y vuelve al inicio de sesión con un mensaje, en lugar de afirmar un regreso que no ocurrió.
+Al iniciar una impersonación, las dos identidades se guardan en la [sesión de navegador](../browser-session/), en el backend, y la sesión recibe una clave de identidad nueva. Una insignia persistente en la cabecera se muestra siempre que el estado de la sesión nombra un actor. Activar la insignia llama a `DELETE /auth/impersonation`, que restaura la identidad del operador con otra clave nueva. El panel no cambia nada hasta que el backend confirma: si la petición falla, la insignia sigue ahí y el operador lee que la impersonación no terminó.
 
-Como el token no tiene refresh, que una impersonación caduque no es un cierre de sesión. El panel restaura la sesión del propio operador y muestra un único aviso, aunque fallen varias peticiones a la vez.
+Las demás pestañas abiertas se ponen al día solas. Su siguiente petición lleva la clave antigua, así que recibe `409` y no se ejecuta, y la pestaña carga la identidad actual. Ninguna operación se ejecuta con una identidad que la pantalla no muestra.
+
+Como el token no tiene refresh, que una impersonación caduque no es un cierre de sesión. El backend devuelve la sesión al operador, la petición que descubre la caducidad recibe `409` y no se ejecuta, y el panel muestra un único aviso, aunque fallen varias peticiones a la vez.
 
 ## Cuándo aplica
 
@@ -54,12 +63,14 @@ Como el token no tiene refresh, que una impersonación caduque no es un cierre d
 ## Compromisos y límites
 
 - **Solo en modo `local-provider`.** Un satélite que delega el inicio de sesión en un hub no puede emitir el token.
+- **No alarga la sesión.** El máximo absoluto de la sesión de navegador se cuenta desde el inicio de sesión del operador.
 - **La lista de denegación es gruesa a propósito.** Una comprobación de «los permisos del destino deben ser un subconjunto de los del llamante» compararía dos instantáneas y se rompería en cuanto un rol cambie, dando un veto que nadie sabe explicar. Una lista de permisos conocidos que conceden privilegios es estable y legible. La comprobación más estricta queda registrada como posible endurecimiento futuro.
 - **Nada incluye el permiso de serie.** Hasta que un rol tenga `oAuth.credential.impersonalize`, nadie puede impersonar.
 - **Sin renovación.** Una sesión de soporte larga necesita una impersonación nueva cuando pasan los 15 minutos.
 
 ## Relacionado
 
+- [Sesión de navegador](../browser-session/) — dónde viven las dos identidades mientras dura una impersonación.
 - [Estrategias de autenticación](../authentication-strategies/) — el endpoint de tokens que la impersonación deliberadamente no usa.
 - [Alcance por tenant](../tenant-scope/) — una sesión impersonada queda acotada por los tenants del destino.
 - [Autoservicio de cuenta](../account-self-service/) — lo que una cuenta puede hacer por sí misma, sin operador de por medio.

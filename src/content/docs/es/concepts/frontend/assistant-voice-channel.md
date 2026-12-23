@@ -48,9 +48,9 @@ Si el proveedor de voz falla a mitad de turno, el audio se detiene, `voice:audio
 
 ### El socket y sus comprobaciones
 
-El handshake autentica el token de acceso como el resto de la plataforma y además exige el permiso `tools.assistant.ask`. No existe ningún permiso nuevo. La sesión se rechaza salvo que `tools.assistant.isEnabled` y al menos una clave de modo valgan `true`.
+El handshake autentica como el resto de la plataforma y además exige el permiso `tools.assistant.ask`. No existe ningún permiso nuevo. La aplicación web usa la cookie de su [sesión de navegador](../../backend/browser-session/): entonces el handshake debe llevar un `Origin` incluido en `APP_CORS_ORIGIN` y la clave de identidad. Cualquier otro cliente envía su token de acceso. La sesión se rechaza salvo que `tools.assistant.isEnabled` y al menos una clave de modo valgan `true`.
 
-Cada mensaje vuelve a comprobar el token, el permiso y los interruptores. Si el token caducó o se revocó, o se retiró el permiso, la sesión termina con `voice:session-ended` (motivo `unauthorized`); si se apagaron los interruptores, con el motivo `unavailable`. Una frase dura como máximo 30 segundos y un socket atiende un turno a la vez; una segunda frase mientras hay uno en curso se rechaza, y `voice:cancel-speech` no cuenta como tal. Los fallos llegan al chat como un código que él traduce, nunca como texto del proveedor.
+Cada mensaje vuelve a comprobar la credencial, el permiso y los interruptores. Que el backend renueve el token no termina la conversación. Si la sesión de navegador terminó o cambió de identidad, si el token de otro cliente caducó o se revocó, o si se retiró el permiso, la sesión termina con `voice:session-ended` (motivo `unauthorized`); si se apagaron los interruptores, con el motivo `unavailable`. Una frase dura como máximo 30 segundos y un socket atiende un turno a la vez; una segunda frase mientras hay uno en curso se rechaza, y `voice:cancel-speech` no cuenta como tal. Los fallos llegan al chat como un código que él traduce, nunca como texto del proveedor.
 
 | Sentido | Evento | Lleva |
 | --- | --- | --- |

@@ -32,7 +32,7 @@ The owner decides the kind with two questions, in order:
 1. Does any framework package need it, through `requires` or a port? Then it is `framework`: a framework package never depends on a solution.
 2. Otherwise, what does it solve? A sector-independent capability is `framework`. A complete business process for a kind of business is a solution: a framework solution when catalyst owns it and distributes it to several clients, a client solution when the client owns it.
 
-"Nobody requires it" does not make a package a solution: `dashboard`, `hub`, `reporting` and `authorization-code` are leaves and still framework. Today `business-partner-portal` is the only framework solution; `production-planning` is a client solution and no longer part of catalyst.
+"Nobody requires it" does not make a package a solution: `dashboard`, `hub` and `reporting` are leaves and still framework. Today `business-partner-portal` is the only framework solution; `production-planning` is a client solution and no longer part of catalyst.
 
 The public CLI tarball carries only the scaffold, the harness and the framework packages. It names no solution and no private URL, so the project always supplies the repository.
 

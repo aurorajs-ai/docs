@@ -31,7 +31,10 @@ Ejecutar el frontend y el backend de un proyecto generado en un servidor Coolify
 
    | Variable | Valor |
    | --- | --- |
-   | `APP_CORS_ORIGIN` | La URL pública del frontend |
+   | `APP_CORS_ORIGIN` | La URL pública del frontend. La sesión de la aplicación web solo se acepta desde ella. |
+   | `OAUTH_APPLICATION_CODE` | `aurora`. El backend no arranca sin ella. |
+   | `OAUTH_APPLICATION_SECRET` | Un secreto de este entorno, por ejemplo con `openssl rand -hex 32`. El backend no arranca sin él. |
+   | `OAUTH_SIGN_IN_FRONTEND_URL` | La URL pública del frontend. Por defecto es `http://localhost:4200`. |
    | `TRUST_PROXY` | `1` |
    | `DATABASE_MIGRATE_ON_BOOT` | `true` |
    | `NODE_ENV` | `production` |
@@ -91,7 +94,7 @@ Si `back.domain` y `front.domain` no están, las URL públicas solo existen cuan
 4. `catalyst provision --env prod` otra vez, que aplica la variable.
 5. `catalyst deploy --env prod`.
 
-En este caso deja `OAUTH_SESSION_COOKIE_SECURE` en `false`: un navegador descarta una cookie `Secure` recibida por HTTP plano.
+En este caso deja `OAUTH_SESSION_COOKIE_SECURE` en `false` y define `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`: un navegador descarta una cookie `Secure` recibida por HTTP plano. En el paso 2, escribe la URL del frontend también en `OAUTH_SIGN_IN_FRONTEND_URL`.
 
 ### Un servidor detrás de una VPN
 
@@ -182,7 +185,8 @@ Si no coincide ningún par de ningún portátil, el contenedor del backend en ma
 - **`provision` se detiene e indica que faltan archivos `oauth-*.<env>.key`.** El entorno ya tiene un par que no está en este checkout. Copia los archivos desde el checkout que los tiene, o [cambia el nombre del par antiguo](#da-a-cada-entorno-sus-propios-archivos-de-claves-oauth). No los crees con `catalyst keys --env`.
 - **`provision` falla al pedir el token de registro o al listar runners.** La cuenta de `gh` no tiene permisos de administrador sobre `project.repo`.
 - **Una variable cambió en `provision` pero la aplicación no cambió.** Una aplicación ya desplegada aplica el cambio en su siguiente despliegue: sube un cambio a su carpeta, o redespliega desde el panel de Coolify.
-- **El backend no arranca tras el primer despliegue.** Comprueba que los ajustes del mailer están presentes y que `OAUTH_STRATEGY` es `local-provider`. Con `none` o sin definir, se rechaza todo inicio de sesión.
+- **El backend no arranca tras el primer despliegue.** Comprueba que están presentes los ajustes del mailer, `OAUTH_APPLICATION_CODE` y `OAUTH_APPLICATION_SECRET`, y que `OAUTH_STRATEGY` es `local-provider`. Con `none` o sin definir, se rechaza todo inicio de sesión.
+- **El inicio de sesión vuelve a la página de inicio de sesión.** El navegador descartó la cookie de sesión. El frontend y el backend deben ser [*same-site*](../../../concepts/backend/browser-session/#concesiones-y-límites): dos subdominios de un mismo dominio funcionan, dos dominios distintos no. Con HTTP plano, define `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`.
 - **`provision` falla por el registro.** El token debe ser clásico con `read:packages`. El token de un proyecto posterior reemplaza la sesión del servidor para todos sus proyectos.
 - **Necesitas el panel de Coolify.** `provision` imprime un comando de túnel SSH; el puerto del panel permanece cerrado en el cortafuegos.
 

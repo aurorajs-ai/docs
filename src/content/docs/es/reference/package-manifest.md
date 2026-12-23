@@ -117,7 +117,6 @@ Todos los paquetes son `framework` y se distribuyen en la CLI, salvo `business-p
 
 | Paquete | Etiqueta | Tipo | Requiere |
 | --- | --- | --- | --- |
-| `authorization-code` | Authorization Code | `framework` | ninguno |
 | `automation` | Automation | `framework` | `identity` |
 | `business-partner-portal` | Business Partner Portal | `framework-solution` | `identity`, `queue-manager`, `common`, `storage-account`, `automation`, `fiscal`, `sap-integration` |
 | `common` | Common | `framework` | `identity` |
@@ -137,6 +136,10 @@ La clave `env` de un manifiesto escribe cada variable en `backend/.env` con `cat
 
 | Paquete | Variable | Por defecto | Efecto |
 | --- | --- | --- | --- |
+| `identity` | `OAUTH_STRATEGY` | `local-provider` | Quién emite los tokens: consulta [Estrategias de autenticación](../../concepts/backend/authentication-strategies/). |
+| `identity` | `OAUTH_APPLICATION_CODE` | `aurora` | Código con el que el backend se identifica ante el emisor. |
+| `identity` | `OAUTH_APPLICATION_SECRET` | ninguno (`null`) | Secreto de esa aplicación. En modo `local-provider`, el arranque falla sin él. |
+| `identity` | `APP_CORS_ORIGIN` | ninguno (`null`) | Orígenes, separados por comas, que pueden iniciar sesión y usar la [sesión de navegador](../../concepts/backend/browser-session/). |
 | `tools` | `AUDITING_ENABLED` | `'true'` | Interruptor global de la [auditoría de cambios de datos](../../concepts/backend/data-change-auditing/), que se lee una sola vez al arrancar. Con `false`, ningún repositorio escribe registros de auditoría y se escribe una línea de log al arrancar. Cualquier valor distinto de `true` o `false` hace fallar el arranque. No cambia ninguna declaración `auditing` y la purga de retención sigue ejecutándose. La auditoría solo se apaga con acceso al servidor: no hay ajuste en tiempo de ejecución. |
 | `tools` | `HTTP_MONITORING_ENABLED` | `'true'` | Interruptor global de la [monitorización de comunicaciones HTTP](../../concepts/backend/http-communication-monitoring/), que se lee una sola vez al arrancar. Ausente o `true` registra las llamadas de las integraciones declaradas. Con `false` se enlaza un monitor que hace la llamada real y no registra nada, y se escribe un aviso en el log al arrancar. Cualquier otro valor aborta el arranque nombrando la variable. No afecta a `AUDITING_ENABLED` y la purga de retención sigue ejecutándose. |
 | `tools` | `ANTHROPIC_API_KEY` | ninguno (`null`) | Credencial del proveedor `anthropic` de los [agentes de IA](../../concepts/backend/ai-agents/), que se lee en cada llamada. Sin ella la aplicación arranca, los agentes que usan el proveedor aparecen en `ERROR` y sus llamadas fallan. |

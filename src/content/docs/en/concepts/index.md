@@ -14,7 +14,8 @@ If you want to _do_ something, use the [how-to guides](../guides/). If you need 
 - **[Account impersonation](./backend/account-impersonation/)** — how an authorized operator acts as another account without sharing a password, with a short-lived token and three vetoes.
 - **[Account self-service](./backend/account-self-service/)** — how an account manages its own profile, password and two-factor authentication, and how password reset works.
 - **[AI agents and the agent manager](./backend/ai-agents/)** — why an agent is a versioned thing, what is declared in code and what is edited in the application, and what is recorded.
-- **[Authentication strategies](./backend/authentication-strategies/)** — the three `OAUTH_STRATEGY` modes, the BFF pattern, and how tokens flow between a hub and its satellites.
+- **[Authentication strategies](./backend/authentication-strategies/)** — the three `OAUTH_STRATEGY` modes, the sign-in flow, and how a hub and its satellites share identity.
+- **[Browser session](./backend/browser-session/)** — why the web application holds no token: the backend keeps the tokens and the browser holds one cookie.
 - **[Data-change auditing](./backend/data-change-auditing/)** — how an audited entity records who changed what, before and after, in the same transaction as the change, and how long the record is kept.
 - **[Database errors](./backend/database-errors/)** — what a client receives when a query fails, what the server log keeps, and the reference that connects them.
 - **[HTTP communication monitoring](./backend/http-communication-monitoring/)** — how an integration that calls an external system declares itself, what each capture level stores, what is masked and how long the record is kept.

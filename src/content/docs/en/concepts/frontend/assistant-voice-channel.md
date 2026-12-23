@@ -48,9 +48,9 @@ If the speech provider fails mid-turn, the audio stops, `voice:audio-end` is sti
 
 ### The socket and its checks
 
-The handshake authenticates the access token like the rest of the platform and also requires the permission `tools.assistant.ask`. No new permission exists. The session is refused unless `tools.assistant.isEnabled` and at least one mode key are `true`.
+The handshake authenticates like the rest of the platform and also requires the permission `tools.assistant.ask`. No new permission exists. The web application uses the cookie of its [browser session](../../backend/browser-session/): the handshake must then carry an `Origin` listed in `APP_CORS_ORIGIN` and the identity key. Any other client sends its access token. The session is refused unless `tools.assistant.isEnabled` and at least one mode key are `true`.
 
-Every message re-checks the token, the permission and the switches. If the token expired or was revoked, or the permission was removed, the session ends with `voice:session-ended` (reason `unauthorized`); if the switches were turned off, with reason `unavailable`. A phrase lasts at most 30 seconds, and a socket handles one turn at a time; a second phrase while one is in flight is rejected, and `voice:cancel-speech` does not count as one. Failures reach the chat as a code it translates, never as provider text.
+Every message re-checks the credential, the permission and the switches. A token that the backend renews does not end the conversation. If the browser session ended or changed identity, the token of another client expired or was revoked, or the permission was removed, the session ends with `voice:session-ended` (reason `unauthorized`); if the switches were turned off, with reason `unavailable`. A phrase lasts at most 30 seconds, and a socket handles one turn at a time; a second phrase while one is in flight is rejected, and `voice:cancel-speech` does not count as one. Failures reach the chat as a code it translates, never as provider text.
 
 | Direction | Event | Carries |
 | --- | --- | --- |

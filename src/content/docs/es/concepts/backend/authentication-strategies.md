@@ -38,42 +38,42 @@ El endpoint de tokens (`POST /api/o-auth/token`, solo con cuerpo `application/x-
 
 | Grant | Quién lo usa | Notas |
 | --- | --- | --- |
-| Authorization Code (con PKCE) | Una app de navegador, directamente o a través de un BFF | Código de un solo uso, challenge S256 obligatorio. |
+| Authorization Code (con PKCE) | El backend de la aplicación web (BFF), la aplicación móvil, un cliente MCP | Código de un solo uso, challenge S256 obligatorio. |
 | Refresh Token | Las mismas apps | Rotación en cada uso. |
 | Client Credentials | Un llamador máquina a máquina | Solo clientes confidenciales. Autenticación del cliente con HTTP Basic. El token actúa como la única cuenta `SERVICE` activa enlazada al cliente `CLIENT_CREDENTIALS` de la aplicación, y no se emite refresh token. |
 
 Una aplicación declara cómo se autentica en el endpoint de tokens con `tokenEndpointAuthMethod`:
 
-- **`NONE`** es un **cliente público**, como una single-page app. Se identifica por su `client_id` (el código de la aplicación) en el cuerpo del formulario y demuestra la posesión con el verifier de PKCE. No guarda ningún secreto.
-- **`CLIENT_SECRET_BASIC`** es un **cliente confidencial**, como el BFF de un satélite. Presenta su secreto con HTTP Basic, y el hub solo guarda un hash bcrypt de él.
+- **`NONE`** es un **cliente público**, como la aplicación móvil o un cliente MCP. Se identifica por su `client_id` (el código de la aplicación) en el cuerpo del formulario y demuestra la posesión con el verifier de PKCE. No guarda ningún secreto.
+- **`CLIENT_SECRET_BASIC`** es un **cliente confidencial**, como el backend de la aplicación web, en un hub o en un satélite. Presenta su secreto con HTTP Basic, y el emisor solo guarda un hash bcrypt de él.
 
-Un scaffold nuevo siembra la aplicación `aurora` como cliente público, con un cliente `AUTHORIZATION_CODE` cuyo redirect es `<OAUTH_SIGN_IN_FRONTEND_URL>/auth/callback`. Cuando un redirect registrado es una dirección loopback `http` (`localhost`, `127.0.0.1`), el puerto se ignora, así que un servidor de desarrollo en otro puerto sigue coincidiendo; el esquema, el host y la ruta deben seguir siendo iguales.
+Un proyecto nuevo siembra la aplicación `aurora` como cliente confidencial, con el secreto de `OAUTH_APPLICATION_SECRET` y un cliente `AUTHORIZATION_CODE` cuyo redirect es `<OAUTH_SIGN_IN_FRONTEND_URL>/auth/callback`. En modo `local-provider` el backend no arranca sin `OAUTH_APPLICATION_CODE` y `OAUTH_APPLICATION_SECRET`. La aplicación móvil no puede guardar un secreto, así que usa otra aplicación, pública: `aurora-mobile`. Cuando un redirect registrado es una dirección loopback `http` (`localhost`, `127.0.0.1`), el puerto se ignora, así que un servidor de desarrollo en otro puerto sigue coincidiendo; el esquema, el host y la ruta deben seguir siendo iguales.
 
-El flujo de la single-page app del propio hub, sin BFF:
+El endpoint de tokens limita las peticiones por minuto: 5 por IP para los clientes públicos y 120 por `client_id` e IP para los confidenciales, porque un satélite renueva las sesiones de todos sus usuarios desde una sola dirección.
+
+Los tokens de suplantación no salen del endpoint de tokens: consulta [Suplantación de cuentas](../account-impersonation/).
+
+### El inicio de sesión de la aplicación web
+
+La aplicación web inicia sesión con el flujo **Authorization Code con PKCE** de OAuth 2.1, y su backend actúa como **Backend-for-Frontend (BFF)**: es el cliente OAuth confidencial, canjea el código y guarda los tokens. Ni el client secret ni los tokens llegan al navegador. El flujo es el mismo en los dos modos; solo cambia el emisor, es decir, quien firma los tokens.
 
 ```
-SPA ──GET /api/o-auth/authorize?code_challenge,client_id=aurora,state──▶ HUB
-HUB (sin sesión) ──302──▶ página de sign-in ──POST /api/o-auth/sign-in──▶ HUB (fija la cookie hub_session, sin token)
-HUB ──302 redirect_uri=…/auth/callback?code=&state=──▶ SPA
-SPA ──POST /api/o-auth/token (form: client_id, code, redirect_uri, code_verifier)──▶ HUB ──{ access_token, refresh_token }──▶ SPA
+Navegador ──GET /auth/login──▶ backend propio ──302 /authorize?code_challenge,client_id=<app code>,state──▶ EMISOR
+                               (guarda el code_verifier por state)
+EMISOR (sin sesión) ──302──▶ página de sign-in ──POST /api/o-auth/sign-in──▶ EMISOR (fija la cookie hub_session)
+EMISOR ──302 <callback>?code=&state=──▶ Navegador
+Navegador ──POST /auth/token {code,state}──▶ backend propio ──POST /token (Basic, code, redirect_uri, verifier)──▶ EMISOR
+EMISOR ──{ access_token, refresh_token }──▶ backend propio (los guarda cifrados) ──cookie de sesión──▶ Navegador
 ```
+
+| Modo | Emisor | Callback |
+| --- | --- | --- |
+| `local-provider` | El mismo backend | `<OAUTH_SIGN_IN_FRONTEND_URL>/auth/callback` |
+| `aurora-hub` | El hub | `OAUTH_REDIRECT_URI`, como `https://app.example.com/callback` |
 
 El paso de sign-in puede requerir dos peticiones: un usuario con autenticación en dos pasos activada recibe primero un desafío y solo obtiene la cookie `hub_session` tras introducir el código. Consulta [Autoservicio de la cuenta](../account-self-service/).
 
-Los tokens de suplantación no salen del endpoint de tokens. Los emite una mutación GraphQL: consulta [Suplantación de cuentas](../account-impersonation/).
-
-### El flujo Authorization Code a través de un satélite
-
-Cuando un satélite delega el login usa el flujo **Authorization Code con PKCE** de OAuth 2.1. El backend del satélite actúa como **Backend-for-Frontend (BFF)**: es el cliente OAuth confidencial, así que el client secret vive solo en el backend del satélite y nunca llega al navegador.
-
-```
-SPA ─/auth/login─▶ BFF satélite ──302 /authorize?code_challenge,client_id=<app code>,state─▶ HUB
-                   (guarda el code_verifier por state)                                    │
-HUB (sin sesión) ─302─▶ HUB /sign-in?continue=…  → el usuario entra → cookie hub_session  │
-HUB ──302 redirect_uri=…/callback?code=&state=────────────────────────────────────────────┘
-SPA /callback ─POST {code,state}─▶ BFF ──POST /token (form, Basic, code, redirect_uri, verifier)─▶ HUB
-HUB ──{ access_token, refresh_token }──▶ BFF ──▶ token store del SPA
-```
+Lo que ocurre después (la cookie, la renovación, la caducidad y el cierre de sesión) está en [Sesión de navegador](../browser-session/).
 
 Dos decisiones lo mantienen seguro:
 
@@ -82,7 +82,7 @@ Dos decisiones lo mantienen seguro:
 
 ### Cómo lee la identidad un satélite
 
-En modo `aurora-hub` el satélite no emite nada. En cada petición valida el Bearer contra el `/.well-known/jwks.json` del hub (RS256) e hidrata la cuenta llamando a la query GraphQL `iamMeAccount` del hub con el token del usuario. Comprueba el `typ` de la cabecera, el emisor y que la audiencia sea igual a su propio `OAUTH_APPLICATION_CODE`, de modo que un token emitido para otra aplicación se rechaza. La autorización se resuelve entonces desde `dPermissions` — el `scope` de OAuth es un passthrough cosmético y no concede nada en este modelo de primera parte.
+En modo `aurora-hub` el satélite no emite nada. En cada petición toma el access token de la sesión de navegador, o de la cabecera `Authorization` de cualquier otro cliente, y lo valida contra el `/.well-known/jwks.json` del hub (RS256) e hidrata la cuenta llamando a la query GraphQL `iamMeAccount` del hub con el token del usuario. Comprueba el `typ` de la cabecera, el emisor y que la audiencia sea igual a su propio `OAUTH_APPLICATION_CODE`, de modo que un token emitido para otra aplicación se rechaza. La autorización se resuelve entonces desde `dPermissions` — el `scope` de OAuth es un passthrough cosmético y no concede nada en este modelo de primera parte.
 
 ### Tokens, revocación y sesiones
 
@@ -91,9 +91,10 @@ El access token es un JWT con exactamente estos claims: `sub` (la cuenta), `jti`
 En un hub, el guard carga la fila del token en **cada** petición y lo rechaza si la fila falta, está revocada o ha expirado, o si la cuenta falta o está inactiva. Por eso un token se puede revocar al instante, y una cookie `hub_session`, que comparte la clave de firma pero tiene `typ: hub-session+jwt`, se rechaza como Bearer.
 
 - **Los refresh tokens** son cadenas aleatorias y solo se guardan como hash SHA-256. Cada uso rota el token de forma atómica. Presentar un token que ya se rotó o se revocó se interpreta como una fuga: se revoca toda la familia de refresh tokens y los access tokens emparejados con ellos.
-- **Desactivar una cuenta, cambiar su contraseña o borrar su usuario** revoca todos los access tokens, refresh tokens y sesiones del hub de esa cuenta en la misma petición, e invalida sus códigos de autorización sin canjear.
+- **Desactivar una cuenta, cambiar su contraseña o borrar su usuario** revoca todos los access tokens, refresh tokens, sesiones del hub y sesiones de navegador de esa cuenta en la misma petición, e invalida sus códigos de autorización sin canjear.
 - **Borrar una cuenta que tiene usuario requiere dos pasos**: primero el usuario (`iamDeleteUserById`, permiso `iam.user.delete`) y después la cuenta. Hasta entonces, borrar la cuenta responde `409`. Entre los dos pasos, la cuenta conserva su estado, sus roles y sus tenants.
 - **La sesión del hub** es una fila en el servidor. Al revocar la fila termina la sesión, y el siguiente `/authorize` trata la cookie como no autenticada.
+- **La sesión de navegador** es otra fila en el servidor, en el backend de cada aplicación web, y contiene los tokens de esa aplicación. Consulta [Sesión de navegador](../browser-session/).
 - **El login se bloquea por usuario**: tras `OAUTH_LOGIN_MAX_ATTEMPTS` fallos, la cuenta queda bloqueada durante `OAUTH_LOGIN_LOCK_SECONDS`.
 
 Un satélite no puede leer las filas del hub, así que guarda la cuenta en caché por `jti` durante cinco minutos. Esa caché es el retardo real de revocación, y solo existe en los satélites.
@@ -107,13 +108,14 @@ Un satélite no puede leer las filas del hub, así que guarda la cuenta en cach�
 ## Concesiones y límites
 
 - **`none` es solo para arranque.** Existe para que una instalación limpia arranque; si lo llevas a producción, todo endpoint sin permiso declarado queda abierto.
-- **Solo `local-provider` necesita un par de claves.** El firmador de JWT carga la clave privada únicamente en modo `local-provider`. Un satélite en modo `aurora-hub` valida vía el JWKS del hub, nunca firma nada y arranca sin ningún archivo de claves; el hub (`local-provider`) no arranca sin la suya, consulta [`catalyst keys`](/aurora-catalyst-docs/es/reference/cli-commands/keys/).
+- **Solo `local-provider` firma con el par de claves.** Un hub no arranca sin su clave privada, consulta [`catalyst keys`](/aurora-catalyst-docs/es/reference/cli-commands/keys/). Un satélite no firma nada y valida con el JWKS del hub, pero también necesita su propio par: con él cifra los tokens de sus sesiones de navegador.
 - **Un redirect URI por cliente.** `OAuthClient.redirect` es una sola cadena y se compara de forma exacta; un cliente sirve un único callback de satélite.
-- **El almacén del verifier PKCE es en memoria.** Es correcto para un satélite de instancia única; detrás de varias réplicas, un verifier guardado en una instancia es invisible para otra, así que hace falta un almacén compartido antes de escalar horizontalmente.
+- **El almacén del verifier PKCE es en memoria.** Con varias instancias, un verifier guardado en una es invisible para otra, así que el comienzo y el callback de un mismo inicio de sesión deben llegar a la misma instancia.
 - **La revocación se retrasa en los satélites, no en el hub.** El hub comprueba la fila del token en cada petición. Un satélite guarda en caché la cuenta validada por token durante cinco minutos, así que una revocación o un cambio de permisos le llega pasada esa ventana.
 
 ## Relacionado
 
+- [Sesión de navegador](../browser-session/) — cómo funciona la aplicación web sin guardar ningún token.
 - [Suplantación de cuentas](../account-impersonation/) — actuar como otra cuenta sin compartir contraseña.
 - [Autoservicio de la cuenta](../account-self-service/) — restablecer y cambiar la contraseña, e inicio de sesión en dos pasos.
 - [Servidor MCP](../mcp-server/) — un conector personalizado de Claude inicia sesión como cliente CIMD y recibe un token confinado a `/mcp`.

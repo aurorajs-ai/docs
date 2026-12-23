@@ -83,10 +83,12 @@ From CLI 5.2.0 the render writes the `*.module.yaml` of every installed package 
 
 ### Migrate a package the CLI no longer ships
 
-Two packages left the CLI. Both migrations are one-time and manual, and the CLI README holds the full procedures ("Install a framework solution from its repository" and "Leave a package the CLI no longer ships"). The shape of each:
+Three packages left the CLI. The migrations are one-time and manual, and the CLI README holds the full procedures ("Install a framework solution from its repository" and "Leave a package the CLI no longer ships"). The shape of each:
 
 - **`business-partner-portal` locked by bare name.** `catalyst upgrade` refuses the plain name, and `catalyst add --from` refuses because the lockfile `cliVersion` differs from the running CLI, so edit the lockfile once by hand. On a clean `main` with `aurora/scaffold` present, replace `- business-partner-portal` with `- name: business-partner-portal` plus `source: <repository-url>`, commit, then run `catalyst upgrade`.
 - **`production-planning`.** It is now a client solution: its code belongs to the client project. Remove it from `aurora.lock.yaml`, run `catalyst upgrade`, restore the files the merge deleted with `git checkout ORIG_HEAD -- <paths>`, and register its bounded context by hand in the two `project.composition.ts` files. Copy to the project, before upgrading, anything the monorepo holds for it that the project lacks, such as its `*.module.yaml` files.
+
+- **`authorization-code`.** Its code arrives with `identity`. Remove its line from `aurora.lock.yaml`, commit and run `catalyst upgrade`. See [Upgrade to the browser session](../../backend/upgrade-to-the-browser-session/).
 
 ### Undo or restore
 

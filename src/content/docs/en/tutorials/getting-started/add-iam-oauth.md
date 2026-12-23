@@ -19,7 +19,21 @@ When it finishes, it prints what is left to do. Keep that list for the next step
 
 ## 2. Set the keys the command listed
 
-The Identity package declares the `MAILER_*` settings as required keys. `catalyst add` does not write them: if they are missing or empty in `backend/.env`, it lists them under *Set these required keys in backend/.env*. Give them a value. For local development a mail sink such as Mailpit is enough: it accepts every message and delivers none.
+The Identity package declares required keys that have no default. `catalyst add` does not write them: if they are missing or empty in `backend/.env`, it lists them under *Set these required keys in backend/.env*. Give them a value.
+
+**The secret of the web application.** The hub's backend signs in at its own token endpoint as the OAuth application `aurora`, and needs a secret of your own. Generate one with `openssl rand -hex 32`:
+
+```dotenv
+OAUTH_APPLICATION_SECRET = <the value you generated>
+```
+
+**The frontend's origin.** The hub accepts the sign-in and the session only from the origins in this list:
+
+```dotenv
+APP_CORS_ORIGIN = http://localhost:4200
+```
+
+**The mailer.** For local development a mail sink such as Mailpit is enough: it accepts every message and delivers none.
 
 ```dotenv
 MAILER_ENABLED = true
@@ -33,10 +47,11 @@ Use `MAILER_SECURE = true` for port 465. Any other `MAILER_*` key the command li
 
 ## 3. Check the hub strategy
 
-Identity declares `OAUTH_STRATEGY = local-provider`, and `catalyst add` writes it to `backend/.env` when the key is missing. Open the file and confirm the value, because this setting is what makes the app a hub:
+Identity declares `OAUTH_STRATEGY = local-provider`, and `catalyst add` writes it to `backend/.env` when the key is missing. Open the file and confirm the value, because this setting is what makes the app a hub. Confirm the application code too:
 
 ```dotenv
 OAUTH_STRATEGY = local-provider
+OAUTH_APPLICATION_CODE = aurora
 ```
 
 If the file already had another value, change it yourself: the command never overwrites an existing key. The default when the key is unset is `none`, and `none` refuses every sign-in.
@@ -60,31 +75,16 @@ pnpm db:generate --name identity
 pnpm dev
 ```
 
-On first boot the backend applies the migration, and then the bootstrap seeder populates the tables: the default admin account, the roles, and the `aurora` OAuth application with its Authorization Code client. The `aurora` application is a **public client**: the frontend identifies itself with the code `aurora` and proves possession with PKCE, so it holds no secret.
+On first boot the backend applies the migration, and then the bootstrap seeder populates the tables: the default admin account, the roles, and the `aurora` OAuth application with its Authorization Code client. The `aurora` application is a **confidential client**: the backend redeems the sign-in with the secret of step 2 and keeps the tokens. The browser only gets a session cookie. See [Browser session](../../../concepts/backend/browser-session/).
+
+If the boot stops with `OAUTH_APPLICATION_SECRET is required when OAUTH_STRATEGY=local-provider`, go back to step 2.
 
 ## 6. Wire the frontend to the hub
 
-Before you log in, align both ends of the connection: the frontend's OAuth application code and the backend's allowed origin.
+The frontend holds no OAuth setting that you must align: it sends the user to its own backend, and the backend knows the application code and the secret. Check only two things:
 
-**Frontend — application code.** The frontend signs in through the Authorization Code flow with PKCE. It sends the OAuth **application code** and nothing else: there is no secret. The code must match the application the seeder registered. Each environment file under `frontend/src/environments/` carries its own `oAuth` block:
-
-```ts
-// frontend/src/environments/environment.ts (and .local.ts, .dev.ts, .qa.ts, .prod.ts)
-authStrategy: 'local',
-oAuth: {
-  applicationCode: 'aurora',
-},
-```
-
-The scaffold ships these values already aligned with the seeded application, so local login works out of the box. When you register a different application, or override `BOOTSTRAP_OAUTH_APP_CODE` on the backend, set `applicationCode` in **every** `environment.*.ts` to the code registered in the database.
-
-**Backend — allowed origin (CORS).** In `backend/.env`, set `APP_CORS_ORIGIN` to the frontend URL that will sign in against the hub:
-
-```dotenv
-APP_CORS_ORIGIN = http://localhost:4200
-```
-
-The sign-in request carries the frontend's `Origin`, and the hub rejects any `Origin` that is not in this list. When the variable is unset, only the backend's own origin is allowed, so the frontend running on another port cannot sign in. Pin it to the real frontend origin from the start.
+- In `frontend/src/environments/environment.ts` (and `.local.ts`, `.dev.ts`, `.qa.ts`, `.prod.ts`), `authStrategy` is `'local'`, the scaffold default, and `api` points at the hub's backend.
+- `APP_CORS_ORIGIN` in `backend/.env` is the real origin of the frontend. If the frontend runs on another port, change the value and restart the backend: a request from any other origin is refused.
 
 ## 7. Log in
 
@@ -99,7 +99,7 @@ The seeded password is public: change it through the application, or set `BOOTST
 
 ## 8. Know which origins the hub allows
 
-If you plan to add satellite apps (the next step), the allowlist you set in step 6 does not change. A satellite sends its users to the hub's own frontend to sign in, so the origin the hub sees on the sign-in request is the hub frontend's. The satellite's backend talks to the hub server to server, with no browser `Origin` involved. Extend the list only if another frontend serves the hub's sign-in page.
+If you plan to add satellite apps (the next step), the allowlist you set in step 2 does not change. A satellite sends its users to the hub's own frontend to sign in, so the origin the hub sees on the sign-in request is the hub frontend's. The satellite's backend talks to the hub server to server, with no browser `Origin` involved. Extend the list only if another frontend serves the hub's sign-in page.
 
 ## Next
 
