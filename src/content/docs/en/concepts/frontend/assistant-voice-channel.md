@@ -76,14 +76,14 @@ With both on, the gesture chooses the mode (click for hands-free, hold for push-
 
 ### Two provider profiles, bound in code
 
-Speech sits behind two neutral ports, `TOOLS_ASSISTANT_STT` (one phrase in, its transcript out) and `TOOLS_ASSISTANT_TTS` (text in, PCM16 24 kHz chunks out). The text model sits behind a third, `TOOLS_ASSISTANT_MODEL`, which offers `ask` (one complete answer) and `askStream` (the answer text as it is generated, ending with the same parsed answer and token usage); every adapter implements both. The installation binds each port to one adapter in `@config/tools-assistant/`:
+Speech sits behind two neutral ports, `TOOLS_ASSISTANT_STT` (one phrase in, its transcript out) and `TOOLS_ASSISTANT_TTS` (text in, PCM16 24 kHz chunks out). The text model sits behind a third, `TOOLS_ASSISTANT_MODEL`, which offers `ask` (one complete answer) and `askStream` (the answer text as it is generated, ending with the same parsed answer and token usage); every adapter implements both. The installation binds each port to one adapter in `@config/tools-assistant/`. The model port is bound to the [AI agent](../../backend/ai-agents/) `tools/assistant`, whose active version chooses the provider:
 
 | Profile | Speech to text | Text to speech | Model |
 | --- | --- | --- | --- |
-| Service (default) | ElevenLabs Scribe | ElevenLabs | Anthropic |
-| Local | sherpa-onnx (Whisper), in the backend process | sherpa-onnx (Spanish VITS voice), in the backend process | An OpenAI-compatible server on the same host, such as LM Studio |
+| Service (default) | ElevenLabs Scribe | ElevenLabs | A version of `tools/assistant` with provider `anthropic` |
+| Local | sherpa-onnx (Whisper), in the backend process | sherpa-onnx (Spanish VITS voice), in the backend process | A version with provider `openai-compatible`, served on the same host, for example by LM Studio |
 
-The choice is a change of imports and `useClass` in one file, not a runtime switch, so the native binding of an unbound adapter is never loaded at boot. Each port is independent: you can mix, for example local speech with the Anthropic model. With all three bound locally, a voice turn runs without network access.
+The speech choice is a change of imports and `useClass` in one file, not a runtime switch, so the native binding of an unbound adapter is never loaded at boot. The model choice is the activation of a version in the agent manager. Each piece is independent: you can mix, for example local speech with an `anthropic` version. With both speech ports bound locally and a local model version active, a voice turn runs without network access.
 
 ## When it applies
 

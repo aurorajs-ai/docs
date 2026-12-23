@@ -74,11 +74,13 @@ The assistant belongs to the `tools` package, so an application without it has n
 
 - **A master switch.** The key-value setting `tools.assistant.isEnabled` ships empty, which keeps the assistant off until an administrator turns it on.
 - **A permission.** Asking requires `tools.assistant.ask`, granted to roles in IAM like any other permission. There is no separate list of allowed roles.
-- **A budget.** An administrator sets how many tokens each role may spend per month, and the setting `tools.assistant.monthlyTokenCap` can add a global cap across all accounts. A question longer than `tools.assistant.maxQuestionLength` (2000 characters by default) is refused before it costs anything.
+- **A budget.** An administrator sets how many tokens each role may spend per month, and the [monthly token limit](../../backend/ai-agents/#the-monthly-limit) of the agent `tools/assistant` caps all accounts together. A question longer than `tools.assistant.maxQuestionLength` (2000 characters by default) is refused before it costs anything.
+
+The model that answers is the [AI agent](../../backend/ai-agents/) `tools/assistant`: its active version chooses the provider, the model, the effort and the prompt, and you change them in the agent manager.
 
 The assistant stores each conversation turn so that a dedicated reviewer can read it. Reading them needs the separate permission `tools.assistantConversation.get`. A daily purge deletes turns older than `tools.assistant.conversationRetentionDays`, which ships at 90.
 
-Each stored turn also records which model answered and what it cost: `model` (the id the provider returned, which can differ from the one requested), `modelHosting` (`HOSTED` or `SELF_HOSTED`) and `estimatedCost`. Hosting and prices come from one key-value setting, `tools.assistant.models`, a map by model id with `hosting`, `inputPricePerMTok` and `outputPricePerMTok` (price per million tokens). The cost is input tokens times the input price plus output tokens times the output price. A model missing from the map (or with a malformed entry) leaves hosting and cost empty, never 0; a listed model priced at 0 gives a cost of 0. The map is read before the model is called, so an unreadable value fails the question before it costs anything.
+Each stored turn also records which model answered and what it cost: `model` (the id the provider returned, which can differ from the one requested), `agentVersion`, `modelHosting` (`HOSTED` or `SELF_HOSTED`) and `estimatedCost`. Hosting and prices come from one key-value setting, `tools.assistant.models`, a map by model id with `hosting`, `inputPricePerMTok` and `outputPricePerMTok` (price per million tokens). The cost is input tokens times the input price plus output tokens times the output price. A model missing from the map (or with a malformed entry) leaves hosting and cost empty, never 0; a listed model priced at 0 gives a cost of 0. The map is read before the model is called, so an unreadable value fails the question before it costs anything.
 
 ## When it applies
 

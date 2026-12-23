@@ -162,6 +162,11 @@ export default defineConfig({
               translations: { es: 'Manifiesto de paquete' },
             },
             {
+              slug: 'reference/agent-file',
+              label: 'The .agent file',
+              translations: { es: 'El fichero .agent' },
+            },
+            {
               slug: 'reference/aurora-yaml-deployment',
               label: 'aurora.yaml deployment keys',
               translations: { es: 'Claves de despliegue de aurora.yaml' },

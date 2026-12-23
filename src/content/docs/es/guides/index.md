@@ -10,6 +10,7 @@ Si Aurora es nuevo para ti, empieza con los [tutoriales](../tutorials/).
 ## Backend
 
 - **[Añadir un port cross-BC](./backend/add-a-cross-bc-port/)** — conecta una nueva dependencia entre bounded contexts mediante `@bridges`.
+- **[Añadir un agente de IA](./backend/add-an-ai-agent/)** — declara un agente en un fichero `.agent`, llámalo, trata sus errores y sube su versión mayor.
 - **[Añadir campos personalizados a un módulo](./backend/add-custom-fields-to-a-module/)** — activa los campos personalizados en tiempo de ejecución en un módulo y define el primer grupo y campo.
 - **[Adoptar la máquina de estados en un módulo](./backend/adopt-the-state-machine/)** — registra una máquina al arrancar, da entrada a los elementos en el estado inicial y muévelos mediante el puerto de transición.
 - **[Decoradores de field-schema](./backend/apply-field-schema-decorators/)** — valida payloads y formatea valores de retorno con `@ApplySchema`, `@Format` y `@Sanitize`.

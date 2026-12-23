@@ -139,6 +139,8 @@ La clave `env` de un manifiesto escribe cada variable en `backend/.env` con `cat
 | --- | --- | --- | --- |
 | `tools` | `AUDITING_ENABLED` | `'true'` | Interruptor global de la [auditoría de cambios de datos](../../concepts/backend/data-change-auditing/), que se lee una sola vez al arrancar. Con `false`, ningún repositorio escribe registros de auditoría y se escribe una línea de log al arrancar. Cualquier valor distinto de `true` o `false` hace fallar el arranque. No cambia ninguna declaración `auditing` y la purga de retención sigue ejecutándose. La auditoría solo se apaga con acceso al servidor: no hay ajuste en tiempo de ejecución. |
 | `tools` | `HTTP_MONITORING_ENABLED` | `'true'` | Interruptor global de la [monitorización de comunicaciones HTTP](../../concepts/backend/http-communication-monitoring/), que se lee una sola vez al arrancar. Ausente o `true` registra las llamadas de las integraciones declaradas. Con `false` se enlaza un monitor que hace la llamada real y no registra nada, y se escribe un aviso en el log al arrancar. Cualquier otro valor aborta el arranque nombrando la variable. No afecta a `AUDITING_ENABLED` y la purga de retención sigue ejecutándose. |
+| `tools` | `ANTHROPIC_API_KEY` | ninguno (`null`) | Credencial del proveedor `anthropic` de los [agentes de IA](../../concepts/backend/ai-agents/), que se lee en cada llamada. Sin ella la aplicación arranca, los agentes que usan el proveedor aparecen en `ERROR` y sus llamadas fallan. |
+| `tools` | `TOOLS_ASSISTANT_LOCAL_MODEL_URL` | ninguno (`null`) | URL del servidor del proveedor `openai-compatible`, que usan todos los agentes cuya versión lo nombra. Se lee en cada llamada. |
 
 ## Relacionado
 
