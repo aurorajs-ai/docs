@@ -32,8 +32,8 @@ Esto imprime la versión instalada. Para ver todos los comandos disponibles, eje
 catalyst --help
 ```
 
-Para la lista completa, mira la [referencia de comandos del CLI](/aurora-catalyst-docs/es/reference/cli-commands/).
+Para la lista completa, mira la [referencia de comandos del CLI](/docs/es/reference/cli-commands/).
 
 ## Siguiente
 
-El CLI está listo. Ahora, [instala Aurora Catalyst](/aurora-catalyst-docs/es/tutorials/getting-started/install-aurora/) para generar tu hub.
+El CLI está listo. Ahora, [instala Aurora Catalyst](/docs/es/tutorials/getting-started/install-aurora/) para generar tu hub.

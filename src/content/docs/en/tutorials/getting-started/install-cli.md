@@ -32,8 +32,8 @@ This prints the installed version. To see every available command, run:
 catalyst --help
 ```
 
-For the full list, see the [CLI commands reference](/aurora-catalyst-docs/en/reference/cli-commands/).
+For the full list, see the [CLI commands reference](/docs/en/reference/cli-commands/).
 
 ## Next
 
-The CLI is ready. Next, [install Aurora Catalyst](/aurora-catalyst-docs/en/tutorials/getting-started/install-aurora/) to scaffold your hub.
+The CLI is ready. Next, [install Aurora Catalyst](/docs/en/tutorials/getting-started/install-aurora/) to scaffold your hub.

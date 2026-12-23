@@ -14,8 +14,8 @@ describe('isExternalTo', () => {
     expect(isExternalTo(origin, 'http://localhost:9999/x')).toBe(true);
   });
   it('treats same-origin URLs as internal (validated)', () => {
-    expect(isExternalTo(origin, 'http://localhost:4322/aurora-catalyst-docs/en/')).toBe(false);
-    expect(isExternalTo(origin, 'http://localhost:4322/aurora-catalyst-docs/es/guides/')).toBe(false);
+    expect(isExternalTo(origin, 'http://localhost:4322/docs/en/')).toBe(false);
+    expect(isExternalTo(origin, 'http://localhost:4322/docs/es/guides/')).toBe(false);
   });
 });
 
@@ -35,7 +35,7 @@ describe('selectBroken', () => {
 describe('formatReport', () => {
   it('renders url, parent page and status for each broken link', () => {
     const report = formatReport([
-      { url: 'http://localhost:4321/aurora-catalyst-docs/en/guides/missing/', state: 'BROKEN', status: 404, parent: 'http://localhost:4321/aurora-catalyst-docs/en/guides/' },
+      { url: 'http://localhost:4321/docs/en/guides/missing/', state: 'BROKEN', status: 404, parent: 'http://localhost:4321/docs/en/guides/' },
     ]);
     expect(report).toContain('/en/guides/missing/');
     expect(report).toContain('/en/guides/');

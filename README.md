@@ -2,7 +2,7 @@
 
 Documentation site for the [Aurora Catalyst](https://github.com/avvale) ecosystem — the `catalyst` CLI code generator (now `packages/cli` inside the `aurora-catalyst` monorepo) and the `aurora-catalyst` Angular + NestJS framework it scaffolds. Built with [Astro Starlight](https://starlight.astro.build/), deployed to GitHub Pages.
 
-- **Live site**: https://avvale.github.io/aurora-catalyst-docs/
+- **Live site**: https://aurorajs-ai.github.io/docs/
 - **Languages**: English (default) and Spanish (tuteo, neutral / international)
 - **Content framework**: [Diátaxis](https://diataxis.fr/)
 
@@ -19,7 +19,7 @@ Documentation site for the [Aurora Catalyst](https://github.com/avvale) ecosyste
 
 ```bash
 pnpm install
-pnpm dev        # local dev server at http://localhost:4321/aurora-catalyst-docs/
+pnpm dev        # local dev server at http://localhost:4321/docs/
 pnpm build      # static site output into dist/
 pnpm preview    # serve the built site locally
 pnpm sync       # import auto-generated content from sibling repos (see below)
@@ -186,7 +186,7 @@ Full rules live in `CLAUDE.md`. The key five:
 3. `pnpm build`.
 4. Upload `dist/` as a Pages artifact and deploy it.
 
-Site URL: `https://avvale.github.io/aurora-catalyst-docs/`. Base path: `/aurora-catalyst-docs`. Both in dev and prod — avoid changing this without also updating the hardcoded base path inside Starlight hero actions.
+Site URL: `https://aurorajs-ai.github.io/docs/`. Base path: `/docs`. Both in dev and prod — avoid changing this without also updating the hardcoded base path inside Starlight hero actions.
 
 ---
 

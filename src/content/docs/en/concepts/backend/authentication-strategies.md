@@ -102,13 +102,13 @@ A satellite cannot read the hub's rows, so it caches the account by `jti` for fi
 ## When it applies
 
 - You see the boot warning that `OAUTH_STRATEGY=none` and need to pick a real provider.
-- You are wiring a new app to delegate login to an existing hub — see [Connect a satellite to an Aurora Hub](/aurora-catalyst-docs/en/tutorials/getting-started/install-satellite/).
+- You are wiring a new app to delegate login to an existing hub — see [Connect a satellite to an Aurora Hub](/docs/en/tutorials/getting-started/install-satellite/).
 - You are debugging a `401 invalid_client` or `400 invalid_request` during the Authorization Code round-trip.
 
 ## Trade-offs and limits
 
 - **`none` is bootstrap-only.** It exists so a clean install boots; ship it to production and every endpoint without a declared permission is open.
-- **Only `local-provider` signs with the key pair.** A hub does not start without its private key, see [`catalyst keys`](/aurora-catalyst-docs/en/reference/cli-commands/keys/). A satellite signs nothing and validates with the hub's JWKS, but it still needs its own pair: the pair encrypts the tokens of its browser sessions.
+- **Only `local-provider` signs with the key pair.** A hub does not start without its private key, see [`catalyst keys`](/docs/en/reference/cli-commands/keys/). A satellite signs nothing and validates with the hub's JWKS, but it still needs its own pair: the pair encrypts the tokens of its browser sessions.
 - **One redirect URI per client.** `OAuthClient.redirect` is a single string and is matched exactly; a client serves one satellite callback.
 - **The PKCE verifier store is in-memory.** With several instances, a verifier kept on one is invisible to another, so the start and the callback of one sign-in must reach the same instance.
 - **Revocation lags on satellites, not on the hub.** The hub checks the token row on every request. A satellite caches the validated account per token for five minutes, so a revocation or a permission change reaches it after that window.
@@ -119,5 +119,5 @@ A satellite cannot read the hub's rows, so it caches the account by `jti` for fi
 - [Account impersonation](../account-impersonation/) — act as another account without sharing a password.
 - [Account self-service](../account-self-service/) — password reset, change of password and two-factor sign-in.
 - [MCP server](../mcp-server/) — a Claude custom connector signs in as a CIMD client and gets a token confined to `/mcp`.
-- [Connect a satellite to an Aurora Hub](/aurora-catalyst-docs/en/tutorials/getting-started/install-satellite/) — the practical recipe.
-- [`catalyst keys`](/aurora-catalyst-docs/en/reference/cli-commands/keys/) — generate the RSA key pair.
+- [Connect a satellite to an Aurora Hub](/docs/en/tutorials/getting-started/install-satellite/) — the practical recipe.
+- [`catalyst keys`](/docs/en/reference/cli-commands/keys/) — generate the RSA key pair.

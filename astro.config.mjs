@@ -6,8 +6,8 @@ import mermaid from 'astro-mermaid';
 // Publishing to GitHub Pages as a project site:
 //   https://<user>.github.io/<repo>/
 // Update `site` and `base` with the real repository slug before first deploy.
-const REPO_OWNER = 'avvale';
-const REPO_NAME = 'aurora-catalyst-docs';
+const REPO_OWNER = 'aurorajs-ai';
+const REPO_NAME = 'docs';
 
 // `base` stays the same in dev and prod so hardcoded links in frontmatter
 // (hero actions, etc.) work identically in both environments. The
