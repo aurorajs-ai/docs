@@ -39,7 +39,7 @@ The permissions come from the account on the server, never from OAuth scopes. Hi
 
 ### Sign-in through the system browser
 
-The application never sees the password. It opens the sign-in page of the web application in the browser of the operating system, with the authorization code flow and PKCE (a one-time proof that only the application that started the sign-in can redeem its code). It is a public OAuth client, so the installable package contains no secret.
+The application never sees the password. It opens the sign-in page of the web application in the browser of the operating system, with the authorization code flow and PKCE (a one-time proof that only the application that started the sign-in can redeem its code). It is a public OAuth client with its own application, `aurora-mobile`, so the installable package contains no secret. The application `aurora` belongs to the web application and is confidential.
 
 ```mermaid
 sequenceDiagram

@@ -21,6 +21,7 @@ If you are new to Aurora, start with the [tutorials](../tutorials/) instead.
 - **[Configure account security](./backend/configure-account-security/)** — set up password reset and TOTP two-factor authentication for a deployment.
 - **[Declare a bounded context's queues](./backend/declare-bc-queues/)** — declare the BullMQ queues a BC owns with `QueueDeclarationModule.forFeature`.
 - **[Exclude CLI-generated APIs from a module](./backend/exclude-generated-apis/)** — skip operations or files when regenerating a module.
+- **[Upgrade to the browser session](./backend/upgrade-to-the-browser-session/)** — move an installed project to the version where the web application holds no token.
 - **[Manage schema migrations with drizzle-kit](./backend/manage-schema-migrations/)** — edit the YAML, generate the migration, review and apply it.
 - **[Compose a QueryStatement](./backend/query-with-querystatement/)** — build `where`, `relations` and `order` clauses and load relations safely.
 - **[Register an entity with the rules engine](./backend/register-an-entity-with-the-rules-engine/)** — declare fields and actions at boot and evaluate an item against administrator-authored rules.

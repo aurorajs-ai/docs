@@ -15,13 +15,11 @@ Sign in to the mobile application against your own backend, in a browser, on the
 
 ## Steps
 
-1. **Check the OAuth application.** In a project, `identity` creates the application `aurora` on an empty database, and the local environment of `mobile/` already uses it: go to step 2.
-
-   In the `aurora-catalyst` repository, or on a database that already held other applications, create a client and an application linked to it in the administration panel:
+1. **Register the OAuth application**, once per database. Nothing creates it for you, and the application `aurora` does not work here: it belongs to the web application and is confidential. In the administration panel, create a client and an application linked to it:
 
    | Entity | Field | Value |
    | --- | --- | --- |
-   | Application | Code | The value of `oAuth.applicationCode` in the environment file: `aurora-mobile` in the repository, `aurora` in a project |
+   | Application | Code | The value of `oAuth.applicationCode` in the environment file: `aurora-mobile` |
    | Application | Token endpoint auth method | `NONE` |
    | Client | Grant type | `AUTHORIZATION_CODE` |
    | Client | Redirect | `http://localhost:8299/auth/callback` |

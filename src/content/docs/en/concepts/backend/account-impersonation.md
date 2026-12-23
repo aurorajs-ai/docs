@@ -1,6 +1,6 @@
 ---
 title: Account impersonation
-description: How an authorized operator acts as another account without sharing a password — the GraphQL mutation, the short-lived token with an actor claim, the three vetoes, and how the admin panel stacks and restores sessions.
+description: How an authorized operator acts as another account without sharing a password — the short-lived token with an actor claim, the three vetoes, and how the browser session changes identity and returns to the operator.
 ---
 
 ## Why this exists
@@ -13,9 +13,16 @@ Impersonation solves it at the token. The operator asks the backend for a token 
 
 ### Issuing the token
 
-The operator calls the GraphQL mutation `oAuthCreateImpersonateToken(payload: { targetAccountId })`. It is GraphQL only, and it is not a grant type of the token endpoint, so `POST /api/o-auth/token` never issues one. The caller must be authenticated with a JWT and hold the permission `oAuth.credential.impersonalize`, which is seeded with no roles: the capability stays inert until an administrator assigns it to a role.
+There are two ways to start one, with the same vetoes and the same audit:
 
-The response is an access token and its lifetime, nothing else:
+| Caller | How | What it receives |
+| --- | --- | --- |
+| The web application | `POST /auth/impersonation`, with its session cookie | The new session state. The token stays in the backend. |
+| A client that sends Bearer | The GraphQL mutation `oAuthCreateImpersonateToken(payload: { targetAccountId })` | The access token and its lifetime |
+
+The mutation refuses a session cookie, so no token reaches the browser. Impersonation is not a grant type of the token endpoint: `POST /api/o-auth/token` never issues one. The caller must hold the permission `oAuth.credential.impersonalize`, which is seeded with no roles: the capability stays inert until an administrator assigns it to a role.
+
+The token has these properties:
 
 - **No refresh token.** An impersonation credential cannot be renewed by construction.
 - **Short life.** Its lifetime is `JWT_IMPERSONATION_TTL_SECONDS`, 900 seconds by default, independent of the ordinary token lifetimes.
@@ -41,9 +48,11 @@ The veto reads the target's permissions after a strict refresh. If the refresh f
 
 The account list offers an impersonate action per account, only to a session that holds the permission, never while the session is itself impersonated, and never on the operator's own row.
 
-Starting an impersonation stacks the operator's own credentials behind the impersonated ones in the token store. A persistent badge in the header shows whenever the active session is impersonated, derived from the actor claim of the active token and never from the presence of the stack, so a stale stack cannot make it lie. Activating the badge ends the impersonation and restores the operator's session. With nothing to restore, the panel ends the session and returns to sign-in with a message, instead of claiming a return that did not happen.
+Starting an impersonation keeps both identities in the [browser session](../browser-session/), in the backend, and gives the session a new identity key. A persistent badge in the header shows whenever the session state names an actor. Activating the badge calls `DELETE /auth/impersonation`, which restores the operator's identity with another new key. The panel changes nothing until the backend confirms: if the request fails, the badge stays and the operator reads that the impersonation did not end.
 
-Because the token has no refresh, an expired impersonation is not a sign-out. The panel restores the operator's own session and shows one notice, even when several requests fail at once.
+Other open tabs follow. Their next request carries the old key, so it gets `409` and does not run, and the tab loads the current identity. No operation runs under an identity that the screen does not show.
+
+Because the token has no refresh, an expired impersonation is not a sign-out. The backend returns the session to the operator, the request that found the expiry gets `409` and does not run, and the panel shows one notice, even when several requests fail at once.
 
 ## When it applies
 
@@ -54,12 +63,14 @@ Because the token has no refresh, an expired impersonation is not a sign-out. Th
 ## Trade-offs and limits
 
 - **Only in `local-provider` mode.** A satellite that delegates login to a hub cannot issue the token.
+- **It does not extend the session.** The absolute maximum of the browser session counts from the operator's sign-in.
 - **The deny-list is coarse on purpose.** A "target's permissions must be a subset of the caller's" check would compare two snapshots and break the moment a role changes, giving a veto nobody can explain. A list of known privilege-granting permissions is stable and readable. The stricter check is recorded as possible future hardening.
 - **Nothing ships with the permission.** Until a role holds `oAuth.credential.impersonalize`, nobody can impersonate.
 - **No renewal.** A long support session needs a new impersonation when the 15 minutes pass.
 
 ## Related
 
+- [Browser session](../browser-session/) — where both identities live while an impersonation lasts.
 - [Authentication strategies](../authentication-strategies/) — the token endpoint impersonation deliberately does not use.
 - [Tenant scope](../tenant-scope/) — an impersonated session is scoped by the target's tenants.
 - [Account self-service](../account-self-service/) — what an account can do for itself, with no operator involved.

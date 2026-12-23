@@ -32,7 +32,7 @@ The preference is the **OR across the user's roles**: if any role hides the navi
 
 ### When it runs
 
-The preferences apply at the three points where a session is established: a successful local sign-in, the start of an impersonation and its end. They never apply on a cold boot, a page refresh or a transparent token refresh, because those must not pull the user away from the route they requested.
+The preferences apply at the four points where an identity becomes active: a successful sign-in, the start of an impersonation, its end, and an identity change made in another tab that this one follows. They never apply on a cold boot, a page refresh or a token renewal, because those must not pull the user away from the route they requested.
 
 The wait is bounded. If the account does not finish loading within 15 seconds, the user lands on the explicit redirect or `/`, never on a role's value that could not be trusted, and the sidebar is left alone.
 

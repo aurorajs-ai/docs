@@ -15,13 +15,11 @@ Iniciar sesión en la aplicación móvil contra tu propio backend, en el navegad
 
 ## Pasos
 
-1. **Comprueba la aplicación OAuth.** En un proyecto, `identity` crea la aplicación `aurora` si la base de datos está vacía, y el entorno local de `mobile/` ya la usa: ve al paso 2.
-
-   En el repositorio `aurora-catalyst`, o en una base de datos que ya tenía otras aplicaciones, crea en el panel de administración un cliente y una aplicación vinculada a él:
+1. **Registra la aplicación OAuth**, una vez por base de datos. Nada la crea por ti, y la aplicación `aurora` no sirve aquí: es la de la web y es confidencial. En el panel de administración, crea un cliente y una aplicación vinculada a él:
 
    | Entidad | Campo | Valor |
    | --- | --- | --- |
-   | Aplicación | Código | El valor de `oAuth.applicationCode` en el fichero de entorno: `aurora-mobile` en el repositorio, `aurora` en un proyecto |
+   | Aplicación | Código | El valor de `oAuth.applicationCode` en el fichero de entorno: `aurora-mobile` |
    | Aplicación | Método de autenticación del endpoint de token | `NONE` |
    | Cliente | Tipo de concesión | `AUTHORIZATION_CODE` |
    | Cliente | Redirección | `http://localhost:8299/auth/callback` |

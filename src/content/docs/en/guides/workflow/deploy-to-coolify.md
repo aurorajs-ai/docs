@@ -31,7 +31,10 @@ Run the frontend and backend of a scaffolded project on a Coolify server that `c
 
    | Variable | Value |
    | --- | --- |
-   | `APP_CORS_ORIGIN` | The frontend's public URL |
+   | `APP_CORS_ORIGIN` | The frontend's public URL. The session of the web application is accepted only from it. |
+   | `OAUTH_APPLICATION_CODE` | `aurora`. The backend does not boot without it. |
+   | `OAUTH_APPLICATION_SECRET` | A secret of this environment, for example from `openssl rand -hex 32`. The backend does not boot without it. |
+   | `OAUTH_SIGN_IN_FRONTEND_URL` | The frontend's public URL. It defaults to `http://localhost:4200`. |
    | `TRUST_PROXY` | `1` |
    | `DATABASE_MIGRATE_ON_BOOT` | `true` |
    | `NODE_ENV` | `production` |
@@ -91,7 +94,7 @@ If `back.domain` and `front.domain` are absent, the public URLs exist only after
 4. `catalyst provision --env prod` again, which applies the variable.
 5. `catalyst deploy --env prod`.
 
-In this case leave `OAUTH_SESSION_COOKIE_SECURE` at `false`: a browser drops a `Secure` cookie received over plain HTTP.
+In this case leave `OAUTH_SESSION_COOKIE_SECURE` at `false` and set `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`: a browser drops a `Secure` cookie received over plain HTTP. In step 2, write the frontend URL into `OAUTH_SIGN_IN_FRONTEND_URL` too.
 
 ### A server behind a VPN
 
@@ -181,7 +184,8 @@ If no pair on any laptop matches, the running backend container still holds it, 
 - **The deploy job waits and no runner picks it up.** The runner is offline. Check that the server has outbound HTTPS to the hosts listed above, and run `catalyst provision audit --env prod`, which reports a runner service that is not running.
 - **`provision` fails when it requests the registration token or lists runners.** The `gh` account lacks admin rights on `project.repo`.
 - **A variable changed in `provision` but the application did not change.** An application that was already deployed applies the change at its next deployment: push a change to its folder, or redeploy from the Coolify dashboard.
-- **The backend does not boot after the first deploy.** Check that the mailer settings are present and that `OAUTH_STRATEGY` is `local-provider`. With `none` or unset, every sign-in is refused.
+- **The backend does not boot after the first deploy.** Check that the mailer settings, `OAUTH_APPLICATION_CODE` and `OAUTH_APPLICATION_SECRET` are present and that `OAUTH_STRATEGY` is `local-provider`. With `none` or unset, every sign-in is refused.
+- **Sign-in returns to the sign-in page.** The browser dropped the session cookie. The frontend and the backend must be [same-site](../../../concepts/backend/browser-session/#trade-offs-and-limits): two subdomains of one domain work, two different domains do not. Over plain HTTP, set `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`.
 - **`provision` stops and names missing `oauth-*.<env>.key` files.** The environment already holds a pair that this checkout does not have. Copy the files from the checkout that has them, or [rename the old pair](#give-each-environment-its-own-oauth-key-files). Do not create them with `catalyst keys --env`.
 - **`provision` fails for the registry.** The token must be a classic token with `read:packages`. A later project's token replaces the server's login for every project on it.
 - **You need the Coolify dashboard.** `provision` prints an SSH tunnel command; the dashboard port stays closed in the firewall.

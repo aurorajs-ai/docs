@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-A **satellite** is a Catalyst app that keeps no login form of its own. Unauthenticated users are bounced to the hub, the hub issues the tokens, and the satellite validates them against the hub's JWKS. This step builds one and wires it to the hub from the previous steps.
+A **satellite** is a Catalyst app that keeps no login form of its own. Unauthenticated users are bounced to the hub, the hub issues the tokens, and the satellite backend keeps them and validates them against the hub's JWKS. The browser holds only a session cookie. This step builds one and wires it to the hub from the previous steps.
 
 This guide assumes the hub at `http://localhost:8080`, and the satellite frontend at `http://localhost:4201` with its backend at `http://localhost:8081`. Adjust to your deployment. For the roles and token flow behind these steps, see [Authentication strategies](/aurora-catalyst-docs/en/concepts/backend/authentication-strategies/).
 
@@ -15,18 +15,20 @@ This guide assumes the hub at `http://localhost:8080`, and the satellite fronten
 catalyst new aurora-app1
 ```
 
-Then, in `backend/.env`, set the `DATABASE_*` connection to its **own** database — not the hub's. The satellite keeps no identity tables, because identity lives on the hub.
+Then, in `backend/.env`, set the `DATABASE_*` connection to its **own** database — not the hub's. The accounts live on the hub; the satellite's database holds, among others, the sessions of its own users.
 
-## 2. Add the Authorization Code package
+## 2. Add the Identity package
 
 ```bash
-catalyst add authorization-code
+catalyst add identity
 ```
 
-This installs the BFF package that drives the `/authorize` → `/callback` → token round-trip. A satellite needs no `iam` or `o-auth` package of its own — identity lives on the hub.
+The package brings the `/auth/*` endpoints that drive the `/authorize` → `/callback` → token round-trip, and the table where the satellite backend keeps the session of each browser. The same package serves a hub and a satellite: `OAUTH_STRATEGY`, in step 4, decides the role.
+
+Then finish the install as you did for the hub in [Add IAM + OAuth to the hub](../add-iam-oauth/): give the `MAILER_*` keys a value and run the `pnpm db:generate` commands it printed.
 
 :::note
-A satellite in `aurora-hub` mode validates tokens against the hub's JWKS and **never signs anything**. It needs no key pair either: the signer skips key loading in every mode except `local-provider`, so the files `catalyst new` writes under `backend/.keys/` are harmless and unused here. You do not generate anything extra.
+A satellite **never signs a token**, but it does need the key pair that `catalyst new` wrote under `backend/.keys/`: it encrypts the tokens of the sessions. You do not generate anything extra. If you change the pair, every session of the satellite ends.
 :::
 
 ## 3. Register the satellite on the hub
@@ -52,7 +54,7 @@ The create response carries a one-time credential bundle: the hub's base URL, th
 
 ## 4. Configure the satellite backend `.env`
 
-In the satellite's `backend/.env`, paste the values of the credential bundle:
+In the satellite's `backend/.env`, paste the values of the credential bundle and add the origin of the satellite frontend. The install wrote `OAUTH_STRATEGY` and `OAUTH_APPLICATION_CODE` with the values of a hub, so replace them:
 
 ```dotenv
 OAUTH_STRATEGY = aurora-hub
@@ -60,6 +62,7 @@ OAUTH_HUB_SERVER_URL = http://localhost:8080
 OAUTH_APPLICATION_CODE = aurora-app1
 OAUTH_APPLICATION_SECRET = xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 OAUTH_REDIRECT_URI = http://localhost:4201/callback
+APP_CORS_ORIGIN = http://localhost:4201
 ```
 
 | Variable | What it is |
@@ -69,6 +72,7 @@ OAUTH_REDIRECT_URI = http://localhost:4201/callback
 | `OAUTH_APPLICATION_CODE` | The application `code` from the bundle. Sent as `client_id`. The satellite also requires every token to carry it as its audience. |
 | `OAUTH_APPLICATION_SECRET` | The application `secret` from the bundle. Used only in the backend's HTTP Basic header — never shipped to the frontend. |
 | `OAUTH_REDIRECT_URI` | The satellite callback. Must equal the hub app's **Redirect URI** exactly. |
+| `APP_CORS_ORIGIN` | Origin of the **satellite's** frontend. The backend refuses the session cookie from any other origin. |
 
 If the satellite runs on the **same host** as the hub, give it distinct ports so the two don't collide:
 
@@ -103,7 +107,7 @@ Then set the satellite frontend's dev port in `frontend/package.json` so it does
 
 ## 6. Restart and run
 
-Restart the satellite backend (the strategy is read once at boot), then start both apps.
+Restart the satellite backend (the strategy is read once at boot), then start both apps with `pnpm dev`.
 
 ## 7. Verify it worked
 
@@ -111,7 +115,7 @@ Open a protected route on the satellite and watch the round-trip:
 
 1. The browser is redirected to the satellite backend `…/api/auth/login`, which 302s to the hub `…/api/o-auth/authorize` with `code_challenge` and `code_challenge_method=S256`.
 2. You log in on the **hub**, which redirects to `http://localhost:4201/callback?code=…&state=…`.
-3. The callback POSTs to the satellite `…/api/auth/token`, tokens are stored, and you land authenticated.
+3. The callback POSTs to the satellite `…/api/auth/token`, which keeps the tokens in its database and answers with an `HttpOnly` session cookie, and you land authenticated.
 
 Green checklist: no `invalid_request` (PKCE travelled), no `401` (the application secret matched), no redirect loop, and sign-out reaches the terminal page without bouncing back to the hub.
 
@@ -123,10 +127,14 @@ Green checklist: no `invalid_request` (PKCE travelled), no `401` (the applicatio
 | `400 redirect_uri mismatch` | The hub app's **Redirect URI** ≠ `OAUTH_REDIRECT_URI` | Make them identical — absolute, no fragment. |
 | `401 invalid_client` | `OAUTH_APPLICATION_SECRET` wrong, or never copied from the bundle | Use the secret from the credential bundle. The hub cannot show it again. |
 | `401 invalid_token` on the satellite's API | The token's audience is not this satellite's `OAUTH_APPLICATION_CODE` | Make `OAUTH_APPLICATION_CODE` equal the code of the application the satellite registered on the hub. |
+| `403` on the satellite's API after signing in | The satellite frontend is not in `APP_CORS_ORIGIN` | Set it to the exact origin, such as `http://localhost:4201`. |
+| `503 session_unavailable` | The hub does not answer and the token needs renewal | Start the hub. The session continues when it answers. |
+| Signed in, then back to the hub at once | The browser dropped the session cookie | Serve the frontend and the backend of the satellite from the same site. Over plain HTTP outside `pnpm dev`, set `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`. |
 | `429 ThrottlerException` | A redirect loop hammering the hub | Fix the underlying 4xx, then restart the hub (the throttle counter is in-memory). |
 | Blank page / `NG04002` | Hub sign-in path misconfigured | Check the hub's `OAUTH_SIGN_IN_PATH` (default `/auth/sign-in`). |
 
 ## Related
 
 - [Authentication strategies](/aurora-catalyst-docs/en/concepts/backend/authentication-strategies/) — the three modes and the token flow.
-- [`catalyst add`](../../../reference/cli-commands/add/) — add the Authorization Code package.
+- [Browser session](../../../concepts/backend/browser-session/) — where the tokens live and how the session ends.
+- [`catalyst add`](../../../reference/cli-commands/add/) — add the Identity package.

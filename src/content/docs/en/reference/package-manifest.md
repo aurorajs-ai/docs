@@ -117,7 +117,6 @@ Every package is `framework` and ships in the CLI, except `business-partner-port
 
 | Package | Label | Kind | Requires |
 | --- | --- | --- | --- |
-| `authorization-code` | Authorization Code | `framework` | none |
 | `automation` | Automation | `framework` | `identity` |
 | `business-partner-portal` | Business Partner Portal | `framework-solution` | `identity`, `queue-manager`, `common`, `storage-account`, `automation`, `fiscal`, `sap-integration` |
 | `common` | Common | `framework` | `identity` |
@@ -137,6 +136,10 @@ The `env` key of a manifest writes each variable to `backend/.env` on `catalyst 
 
 | Package | Variable | Default | Effect |
 | --- | --- | --- | --- |
+| `identity` | `OAUTH_STRATEGY` | `local-provider` | Who issues the tokens: see [Authentication strategies](../../concepts/backend/authentication-strategies/). |
+| `identity` | `OAUTH_APPLICATION_CODE` | `aurora` | Code with which the backend identifies itself at the issuer. |
+| `identity` | `OAUTH_APPLICATION_SECRET` | none (`null`) | Secret of that application. In `local-provider` mode the boot fails without it. |
+| `identity` | `APP_CORS_ORIGIN` | none (`null`) | Origins, separated by commas, that may sign in and use the [browser session](../../concepts/backend/browser-session/). |
 | `tools` | `AUDITING_ENABLED` | `'true'` | Global switch of [data-change auditing](../../concepts/backend/data-change-auditing/), read once at boot. `false` writes no audit record from any repository and logs one line at boot. Any value other than `true` or `false` fails the boot. It changes no `auditing` declaration and the retention purge keeps running. Auditing can only be switched off with access to the server: there is no runtime setting. |
 | `tools` | `HTTP_MONITORING_ENABLED` | `'true'` | Global switch of [HTTP communication monitoring](../../concepts/backend/http-communication-monitoring/), read once at boot. Absent or `true` records the calls of declared integrations. `false` binds a monitor that makes the real call and records nothing, and logs one warning at boot. Any other value aborts the boot, naming the variable. It does not affect `AUDITING_ENABLED` and the retention purge keeps running. |
 | `tools` | `ANTHROPIC_API_KEY` | none (`null`) | Credential of the `anthropic` provider of [AI agents](../../concepts/backend/ai-agents/), read on each call. Without it the application boots, the agents that use the provider show `ERROR` and their calls fail. |

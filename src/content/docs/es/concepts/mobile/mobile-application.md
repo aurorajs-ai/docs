@@ -39,7 +39,7 @@ Los permisos vienen de la cuenta en el servidor, nunca de los scopes de OAuth. O
 
 ### Inicio de sesión en el navegador del sistema
 
-La aplicación nunca ve la contraseña. Abre la página de inicio de sesión de la aplicación web en el navegador del sistema operativo, con el flujo de código de autorización y PKCE (una prueba de un solo uso: solo la aplicación que empezó el inicio de sesión puede canjear su código). Es un cliente OAuth público, así que el paquete instalable no contiene ningún secreto.
+La aplicación nunca ve la contraseña. Abre la página de inicio de sesión de la aplicación web en el navegador del sistema operativo, con el flujo de código de autorización y PKCE (una prueba de un solo uso: solo la aplicación que empezó el inicio de sesión puede canjear su código). Es un cliente OAuth público con su propia aplicación, `aurora-mobile`, así que el paquete instalable no contiene ningún secreto. La aplicación `aurora` es la de la web y es confidencial.
 
 ```mermaid
 sequenceDiagram

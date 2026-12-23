@@ -83,10 +83,12 @@ Desde la CLI 5.2.0 el render escribe en `blueprint/<bc>/` los `*.module.yaml` de
 
 ### Migrar un paquete que la CLI ya no incluye
 
-Dos paquetes salieron de la CLI. Ambas migraciones se hacen una sola vez y a mano, y el README de la CLI contiene los procedimientos completos («Install a framework solution from its repository» y «Leave a package the CLI no longer ships»). Así es cada una:
+Tres paquetes salieron de la CLI. Las migraciones se hacen una sola vez y a mano, y el README de la CLI contiene los procedimientos completos («Install a framework solution from its repository» y «Leave a package the CLI no longer ships»). Así es cada una:
 
 - **`business-partner-portal` bloqueado por nombre simple.** `catalyst upgrade` rechaza el nombre simple, y `catalyst add --from` se niega porque el `cliVersion` del lockfile difiere de la CLI en ejecución, así que edita el lockfile a mano una vez. En un `main` limpio y con `aurora/scaffold` presente, sustituye `- business-partner-portal` por `- name: business-partner-portal` más `source: <repository-url>`, haz commit y ejecuta `catalyst upgrade`.
 - **`production-planning`.** Ahora es una solución de cliente: su código pertenece al proyecto del cliente. Quítalo de `aurora.lock.yaml`, ejecuta `catalyst upgrade`, restaura los archivos que la fusión borró con `git checkout ORIG_HEAD -- <paths>` y registra su bounded context a mano en los dos `project.composition.ts`. Antes de actualizar, copia al proyecto lo que el monorepo tenga de él y el proyecto no, como sus archivos `*.module.yaml`.
+
+- **`authorization-code`.** Su código llega con `identity`. Quita su línea de `aurora.lock.yaml`, haz commit y ejecuta `catalyst upgrade`. Consulta [Actualizar a la sesión de navegador](../../backend/upgrade-to-the-browser-session/).
 
 ### Deshacer o restaurar
 

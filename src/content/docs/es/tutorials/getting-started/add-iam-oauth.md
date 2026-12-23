@@ -19,7 +19,21 @@ Al terminar, imprime lo que queda por hacer. Guarda esa lista para los pasos sig
 
 ## 2. Establece las claves que listó el comando
 
-El paquete Identity declara los ajustes `MAILER_*` como claves obligatorias. `catalyst add` no las escribe: si faltan o están vacías en `backend/.env`, las lista bajo *Set these required keys in backend/.env*. Dales un valor. Para desarrollo local basta un sumidero de correo como Mailpit: acepta todos los mensajes y no entrega ninguno.
+El paquete Identity declara claves obligatorias que no tienen valor por defecto. `catalyst add` no las escribe: si faltan o están vacías en `backend/.env`, las lista bajo *Set these required keys in backend/.env*. Dales un valor.
+
+**El secreto de la aplicación web.** El backend del hub se identifica ante su propio endpoint de tokens como la aplicación OAuth `aurora`, y necesita un secreto tuyo. Genera uno con `openssl rand -hex 32`:
+
+```dotenv
+OAUTH_APPLICATION_SECRET = <el valor que generaste>
+```
+
+**El origen del frontend.** El hub solo acepta el inicio de sesión y la sesión desde los orígenes de esta lista:
+
+```dotenv
+APP_CORS_ORIGIN = http://localhost:4200
+```
+
+**El mailer.** Para desarrollo local basta un sumidero de correo como Mailpit: acepta todos los mensajes y no entrega ninguno.
 
 ```dotenv
 MAILER_ENABLED = true
@@ -33,10 +47,11 @@ Usa `MAILER_SECURE = true` para el puerto 465. Cualquier otra clave `MAILER_*` q
 
 ## 3. Comprueba la estrategia de hub
 
-Identity declara `OAUTH_STRATEGY = local-provider`, y `catalyst add` la escribe en `backend/.env` cuando la clave no existe. Abre el archivo y confirma el valor, porque este ajuste es lo que convierte a la app en un hub:
+Identity declara `OAUTH_STRATEGY = local-provider`, y `catalyst add` la escribe en `backend/.env` cuando la clave no existe. Abre el archivo y confirma el valor, porque este ajuste es lo que convierte a la app en un hub. Confirma también el código de la aplicación:
 
 ```dotenv
 OAUTH_STRATEGY = local-provider
+OAUTH_APPLICATION_CODE = aurora
 ```
 
 Si el archivo ya tenía otro valor, cámbialo tú: el comando nunca sobrescribe una clave existente. Cuando la clave no está definida el valor por defecto es `none`, y `none` rechaza todo inicio de sesión.
@@ -60,31 +75,16 @@ pnpm db:generate --name identity
 pnpm dev
 ```
 
-En el primer arranque el backend aplica la migración, y después el seeder de bootstrap puebla las tablas: la cuenta admin por defecto, los roles y la aplicación OAuth `aurora` con su cliente Authorization Code. La aplicación `aurora` es un **cliente público**: el frontend se identifica con el código `aurora` y demuestra la posesión con PKCE, así que no guarda ningún secreto.
+En el primer arranque el backend aplica la migración, y después el seeder de bootstrap puebla las tablas: la cuenta admin por defecto, los roles y la aplicación OAuth `aurora` con su cliente Authorization Code. La aplicación `aurora` es un **cliente confidencial**: el backend canjea el inicio de sesión con el secreto del paso 2 y guarda los tokens. El navegador solo recibe una cookie de sesión. Consulta [Sesión de navegador](../../../concepts/backend/browser-session/).
+
+Si el arranque se detiene con `OAUTH_APPLICATION_SECRET is required when OAUTH_STRATEGY=local-provider`, vuelve al paso 2.
 
 ## 6. Conecta el frontend con el hub
 
-Antes de entrar, alinea las dos puntas de la conexión: el código de aplicación OAuth del frontend y el origen permitido en el backend.
+El frontend no tiene ningún ajuste OAuth que debas alinear: envía al usuario a su propio backend, y es el backend quien conoce el código de la aplicación y el secreto. Comprueba solo dos cosas:
 
-**Frontend — código de aplicación.** El frontend inicia sesión con el flujo Authorization Code con PKCE. Envía el **código de aplicación** OAuth y nada más: no hay secreto. El código tiene que coincidir con la aplicación que registró el seeder. Cada archivo de entorno bajo `frontend/src/environments/` lleva su propio bloque `oAuth`:
-
-```ts
-// frontend/src/environments/environment.ts (y .local.ts, .dev.ts, .qa.ts, .prod.ts)
-authStrategy: 'local',
-oAuth: {
-  applicationCode: 'aurora',
-},
-```
-
-El scaffold trae estos valores ya alineados con la aplicación sembrada, así que el login local funciona tal cual. Cuando registres una aplicación distinta, o sobrescribas `BOOTSTRAP_OAUTH_APP_CODE` en el backend, define `applicationCode` en **cada** `environment.*.ts` con el código registrado en la base de datos.
-
-**Backend — origen permitido (CORS).** En `backend/.env`, pon `APP_CORS_ORIGIN` con la URL del frontend que va a iniciar sesión contra el hub:
-
-```dotenv
-APP_CORS_ORIGIN = http://localhost:4200
-```
-
-La petición de inicio de sesión lleva el `Origin` del frontend, y el hub rechaza cualquier `Origin` que no esté en esta lista. Cuando la variable no está definida, solo se permite el origen del propio backend, así que el frontend que corre en otro puerto no puede iniciar sesión. Fíjala al origen real del frontend desde el principio.
+- En `frontend/src/environments/environment.ts` (y `.local.ts`, `.dev.ts`, `.qa.ts`, `.prod.ts`), `authStrategy` es `'local'`, el valor por defecto del scaffold, y `api` apunta al backend del hub.
+- `APP_CORS_ORIGIN`, en `backend/.env`, es el origen real del frontend. Si el frontend corre en otro puerto, cambia el valor y reinicia el backend: se rechaza una petición de cualquier otro origen.
 
 ## 7. Entra
 
@@ -99,7 +99,7 @@ La contraseña sembrada es pública: cámbiala desde la aplicación, o define `B
 
 ## 8. Sabe qué orígenes permite el hub
 
-Si vas a añadir apps satélite (el siguiente paso), la lista que fijaste en el paso 6 no cambia. Un satélite envía a sus usuarios al frontend del propio hub para iniciar sesión, así que el origen que ve el hub en la petición de inicio de sesión es el del frontend del hub. El backend del satélite habla con el servidor del hub de servidor a servidor, sin ningún `Origin` de navegador de por medio. Amplía la lista solo si otro frontend sirve la página de inicio de sesión del hub.
+Si vas a añadir apps satélite (el siguiente paso), la lista que fijaste en el paso 2 no cambia. Un satélite envía a sus usuarios al frontend del propio hub para iniciar sesión, así que el origen que ve el hub en la petición de inicio de sesión es el del frontend del hub. El backend del satélite habla con el servidor del hub de servidor a servidor, sin ningún `Origin` de navegador de por medio. Amplía la lista solo si otro frontend sirve la página de inicio de sesión del hub.
 
 ## Siguiente
 
