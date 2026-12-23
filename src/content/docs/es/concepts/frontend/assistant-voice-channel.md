@@ -76,14 +76,14 @@ Con los dos activos, el gesto elige el modo (clic para manos libres, mantener pu
 
 ### Dos perfiles de proveedor, enlazados en código
 
-La voz va detrás de dos puertos neutrales: `TOOLS_ASSISTANT_STT` (entra una frase, sale su transcripción) y `TOOLS_ASSISTANT_TTS` (entra texto, salen fragmentos PCM16 a 24 kHz). El modelo de texto va detrás de un tercero, `TOOLS_ASSISTANT_MODEL`, que ofrece `ask` (una respuesta completa) y `askStream` (el texto de la respuesta según se genera, y al final la misma respuesta interpretada y el uso de tokens); todos los adaptadores implementan ambos. La instalación enlaza cada puerto a un adaptador en `@config/tools-assistant/`:
+La voz va detrás de dos puertos neutrales: `TOOLS_ASSISTANT_STT` (entra una frase, sale su transcripción) y `TOOLS_ASSISTANT_TTS` (entra texto, salen fragmentos PCM16 a 24 kHz). El modelo de texto va detrás de un tercero, `TOOLS_ASSISTANT_MODEL`, que ofrece `ask` (una respuesta completa) y `askStream` (el texto de la respuesta según se genera, y al final la misma respuesta interpretada y el uso de tokens); todos los adaptadores implementan ambos. La instalación enlaza cada puerto a un adaptador en `@config/tools-assistant/`. El puerto del modelo está enlazado al [agente de IA](../../backend/ai-agents/) `tools/assistant`, cuya versión activa elige el proveedor:
 
 | Perfil | Voz a texto | Texto a voz | Modelo |
 | --- | --- | --- | --- |
-| Servicio (por defecto) | ElevenLabs Scribe | ElevenLabs | Anthropic |
-| Local | sherpa-onnx (Whisper), dentro del proceso del backend | sherpa-onnx (voz VITS en español), dentro del proceso del backend | Un servidor compatible con OpenAI en el mismo equipo, como LM Studio |
+| Servicio (por defecto) | ElevenLabs Scribe | ElevenLabs | Una versión de `tools/assistant` con proveedor `anthropic` |
+| Local | sherpa-onnx (Whisper), dentro del proceso del backend | sherpa-onnx (voz VITS en español), dentro del proceso del backend | Una versión con proveedor `openai-compatible`, servida en el mismo equipo, por ejemplo con LM Studio |
 
-La elección es un cambio de imports y de `useClass` en un solo fichero, no un interruptor en tiempo de ejecución, así que el binding nativo de un adaptador sin enlazar nunca se carga al arrancar. Cada puerto es independiente: puedes mezclar, por ejemplo voz local con el modelo de Anthropic. Con los tres enlazados en local, un turno de voz funciona sin acceso a la red.
+La elección de la voz es un cambio de imports y de `useClass` en un solo fichero, no un interruptor en tiempo de ejecución, así que el binding nativo de un adaptador sin enlazar nunca se carga al arrancar. La elección del modelo es activar una versión en el gestor de agentes. Cada pieza es independiente: puedes mezclar, por ejemplo voz local con una versión de `anthropic`. Con los dos puertos de voz enlazados en local y una versión de modelo local activa, un turno de voz funciona sin acceso a la red.
 
 ## Cuándo se aplica
 

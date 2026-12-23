@@ -36,7 +36,7 @@ Que los usuarios puedan hablar con el asistente de ayuda y oír sus respuestas, 
 
    - **Voz a texto** (Whisper `large-v3-turbo`, int8, unos 1,5 GB). Un directorio con `turbo-encoder.int8.onnx`, `turbo-decoder.int8.onnx` y `turbo-tokens.txt`.
    - **Texto a voz** (voz en español `vits-coqui-es-css10`, unos 145 MB). Un directorio con `model.onnx` y `tokens.txt`.
-   - **Modelo.** Un servidor compatible con OpenAI en el mismo equipo, por ejemplo LM Studio, con el modelo cargado y la longitud de contexto fijada de forma explícita. Pon el id del modelo en `tools.assistant.model` y añade el id con el que responde el servidor a `tools.assistant.models` como `SELF_HOSTED` con ambos precios en 0; si no, sus turnos guardan alojamiento y coste vacíos. El modelo guardado es el que devuelve el servidor, que puede diferir del id solicitado.
+   - **Modelo.** Un servidor compatible con OpenAI en el mismo equipo, por ejemplo LM Studio, con el modelo cargado y la longitud de contexto fijada de forma explícita. En el gestor de agentes, crea una versión del agente `tools/assistant` con proveedor `openai-compatible`, esfuerzo `none` y ese id de modelo, y actívala. Añade el id con el que responde el servidor a `tools.assistant.models` como `SELF_HOSTED` con ambos precios en 0; si no, sus turnos guardan alojamiento y coste vacíos. El modelo guardado es el que devuelve el servidor, que puede diferir del id solicitado.
 
    Indica al backend dónde están:
 
@@ -48,23 +48,23 @@ Que los usuarios puedan hablar con el asistente de ayuda y oír sus respuestas, 
 
    Los modelos viven fuera del repositorio. Los motores se cargan con la primera frase y se reutilizan, así que el primer turno es más lento. En macOS con Apple silicon no hace falta ninguna variable de ruta de bibliotecas; en Linux, comprueba que carga el paquete de plataforma de `sherpa-onnx-node` antes de fiarte.
 
-4. **Enlaza los adaptadores (solo perfil local).** En `backend/src/@config/tools-assistant/tools-assistant.providers.ts`, sustituye los tres valores de `useClass` por las clases locales. Cada puerto es independiente, así que puedes sustituir solo algunos:
+4. **Enlaza los adaptadores de voz (solo perfil local).** En `backend/src/@config/tools-assistant/tools-assistant.providers.ts`, sustituye el `useClass` de los dos puertos de voz por las clases locales. Cada puerto es independiente, así que puedes sustituir solo uno. El puerto del modelo sigue enlazado al agente:
 
    ```ts
+   import { ToolsAssistantAgentModelService } from '@app/tools/agents/infrastructure/index.js';
    import {
      ToolsSherpaSpeechToTextService,
      ToolsSherpaTextToSpeechService,
    } from '@app/tools/sherpa/index.js';
-   import { ToolsOpenAiCompatibleAssistantModelService } from '@app/tools/openai-compatible/index.js';
 
    export const toolsAssistantProviderBindings: Provider[] = [
-     { provide: TOOLS_ASSISTANT_MODEL, useClass: ToolsOpenAiCompatibleAssistantModelService },
+     { provide: TOOLS_ASSISTANT_MODEL, useClass: ToolsAssistantAgentModelService },
      { provide: TOOLS_ASSISTANT_STT, useClass: ToolsSherpaSpeechToTextService },
      { provide: TOOLS_ASSISTANT_TTS, useClass: ToolsSherpaTextToSpeechService },
    ];
    ```
 
-   Elimina los imports de ElevenLabs y Anthropic que ya no uses.
+   Elimina los imports de ElevenLabs que ya no uses.
 
 5. **Reinicia el backend** para que se apliquen la semilla de claves-valor y los enlaces, y recarga la aplicación.
 

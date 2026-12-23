@@ -13,6 +13,7 @@ Si quieres _hacer_ algo, usa las [guías](../guides/). Si necesitas datos exacto
 
 - **[Impersonación de cuentas](./backend/account-impersonation/)** — cómo un operador autorizado actúa como otra cuenta sin compartir contraseña, con un token de vida corta y tres vetos.
 - **[Autoservicio de cuenta](./backend/account-self-service/)** — cómo una cuenta gestiona su propio perfil, su contraseña y su autenticación en dos pasos, y cómo funciona el restablecimiento de contraseña.
+- **[Agentes de IA y gestor de agentes](./backend/ai-agents/)** — por qué un agente tiene versiones, qué se declara en el código y qué se edita en la aplicación, y qué se registra.
 - **[Estrategias de autenticación](./backend/authentication-strategies/)** — los tres modos `OAUTH_STRATEGY`, el patrón BFF y cómo fluyen los tokens entre un hub y sus satélites.
 - **[Auditoría de cambios de datos](./backend/data-change-auditing/)** — cómo una entidad auditada registra quién cambió qué, antes y después, en la misma transacción que el cambio, y cuánto tiempo se conserva el registro.
 - **[Errores de base de datos](./backend/database-errors/)** — qué recibe el cliente cuando falla una consulta, qué guarda el log del servidor y la referencia que une las dos partes.

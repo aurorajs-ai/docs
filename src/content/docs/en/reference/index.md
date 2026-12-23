@@ -14,6 +14,7 @@ Most of this section is **auto-generated** from the Aurora repositories by the `
 - **Lockfile** — structure of `blueprint/{bc}/.locks/{scope}/{module}.lock.json`, including the `regions` field.
 - **[Query Statement (Aurora Query DSL)](./query-statement/)** — the `where`, `relations`, `order` and `aggregation` language and its safety rules.
 - **[Custom fields reference](./custom-fields/)** — the `hasCustomFields` flag, the `customFieldValues` input and the definition types.
+- **[The `.agent` file](./agent-file/)** — every key of the file that declares an AI agent.
 - **[Package manifest](./package-manifest/)** — every key of `blueprint/packages/<package>.yaml` and the catalog of installable packages.
 - **[aurora.yaml deployment keys](./aurora-yaml-deployment/)** — the Coolify deployment configuration, backup destinations and the variables the CLI reads.
 - **[Data table working state reference](./frontend/data-table-working-state/)**, **[Typed table filters reference](./frontend/typed-table-filters/)**, **[Composables reference](./frontend/composables/)** and **[Harness reference](./harness/)** — the table identity and URL state, the filter types and operators, the frontend brain composables and the harness catalog.

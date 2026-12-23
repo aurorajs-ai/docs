@@ -36,7 +36,7 @@ Let users speak to the help assistant and hear its answers, with either the Elev
 
    - **Speech to text** (Whisper `large-v3-turbo`, int8, about 1.5 GB). A directory containing `turbo-encoder.int8.onnx`, `turbo-decoder.int8.onnx` and `turbo-tokens.txt`.
    - **Text to speech** (Spanish voice `vits-coqui-es-css10`, about 145 MB). A directory containing `model.onnx` and `tokens.txt`.
-   - **Model.** An OpenAI-compatible server on the same host, for example LM Studio, with the model loaded and a context length set explicitly. Set the model id in `tools.assistant.model`, and list the id the server answers with in `tools.assistant.models` as `SELF_HOSTED` with both prices at 0; otherwise its turns store empty hosting and cost. The stored model is the one the server returns, which can differ from the requested id.
+   - **Model.** An OpenAI-compatible server on the same host, for example LM Studio, with the model loaded and a context length set explicitly. In the agent manager, create a version of the agent `tools/assistant` with provider `openai-compatible`, effort `none` and that model id, and activate it. List the id the server answers with in `tools.assistant.models` as `SELF_HOSTED` with both prices at 0; otherwise its turns store empty hosting and cost. The stored model is the one the server returns, which can differ from the requested id.
 
    Point the backend to them:
 
@@ -48,23 +48,23 @@ Let users speak to the help assistant and hear its answers, with either the Elev
 
    The models live outside the repository. The engines load on the first phrase and are reused, so the first turn is slower. On macOS with Apple silicon no library path variable is needed; on Linux, check that the platform package of `sherpa-onnx-node` loads before relying on it.
 
-4. **Bind the adapters (local profile only).** In `backend/src/@config/tools-assistant/tools-assistant.providers.ts`, replace the three `useClass` values with the local classes. Each port is independent, so you can replace only some of them:
+4. **Bind the speech adapters (local profile only).** In `backend/src/@config/tools-assistant/tools-assistant.providers.ts`, replace the `useClass` of the two speech ports with the local classes. Each port is independent, so you can replace only one. The model port stays bound to the agent:
 
    ```ts
+   import { ToolsAssistantAgentModelService } from '@app/tools/agents/infrastructure/index.js';
    import {
      ToolsSherpaSpeechToTextService,
      ToolsSherpaTextToSpeechService,
    } from '@app/tools/sherpa/index.js';
-   import { ToolsOpenAiCompatibleAssistantModelService } from '@app/tools/openai-compatible/index.js';
 
    export const toolsAssistantProviderBindings: Provider[] = [
-     { provide: TOOLS_ASSISTANT_MODEL, useClass: ToolsOpenAiCompatibleAssistantModelService },
+     { provide: TOOLS_ASSISTANT_MODEL, useClass: ToolsAssistantAgentModelService },
      { provide: TOOLS_ASSISTANT_STT, useClass: ToolsSherpaSpeechToTextService },
      { provide: TOOLS_ASSISTANT_TTS, useClass: ToolsSherpaTextToSpeechService },
    ];
    ```
 
-   Remove the ElevenLabs and Anthropic imports you no longer use.
+   Remove the ElevenLabs imports you no longer use.
 
 5. **Restart the backend** so the key-value seed and the bindings apply, then reload the application.
 
