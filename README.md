@@ -192,4 +192,4 @@ Site URL: `https://aurorajs-ai.github.io/docs/`. Base path: `/docs`. Both in dev
 
 ## License
 
-MIT.
+[Apache License 2.0](LICENSE).

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Aurora Catalyst documentation site (CLI + framework).",
+  "license": "Apache-2.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
