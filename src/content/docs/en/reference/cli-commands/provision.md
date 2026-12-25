@@ -34,7 +34,7 @@ EXAMPLES
   CATALYST_GHCR_TOKEN=ghp_x catalyst provision --env prod   # servers and applications
 ```
 
-_See code: [src/commands/provision/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/provision/index.ts)_
+_See code: [src/commands/provision/index.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/provision/index.ts)_
 
 ## `catalyst provision audit`
 
@@ -58,4 +58,4 @@ EXAMPLES
   $ catalyst provision audit --env prod
 ```
 
-_See code: [src/commands/provision/audit.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/provision/audit.ts)_
+_See code: [src/commands/provision/audit.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/provision/audit.ts)_

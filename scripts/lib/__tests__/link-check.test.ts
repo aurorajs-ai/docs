@@ -10,7 +10,7 @@ describe('isExternalTo', () => {
   const origin = 'http://localhost:4322';
   it('treats different-origin URLs as external (skipped)', () => {
     expect(isExternalTo(origin, 'https://example.com/docs')).toBe(true);
-    expect(isExternalTo(origin, 'http://github.com/avvale')).toBe(true);
+    expect(isExternalTo(origin, 'http://github.com/aurorajs-ai')).toBe(true);
     expect(isExternalTo(origin, 'http://localhost:9999/x')).toBe(true);
   });
   it('treats same-origin URLs as internal (validated)', () => {

@@ -31,7 +31,7 @@ EXAMPLES
   $ catalyst backup list --env prod
 ```
 
-_See code: [src/commands/backup/list.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/backup/list.ts)_
+_See code: [src/commands/backup/list.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/backup/list.ts)_
 
 ## `catalyst backup restore`
 
@@ -55,7 +55,7 @@ EXAMPLES
   $ catalyst backup restore --env prod --copy 7k2m9qx4ab
 ```
 
-_See code: [src/commands/backup/restore.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/backup/restore.ts)_
+_See code: [src/commands/backup/restore.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/backup/restore.ts)_
 
 ## `catalyst backup run`
 
@@ -77,4 +77,4 @@ EXAMPLES
   $ catalyst backup run --env prod
 ```
 
-_See code: [src/commands/backup/run.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/backup/run.ts)_
+_See code: [src/commands/backup/run.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/backup/run.ts)_

@@ -77,4 +77,4 @@ EXAMPLES
   $ catalyst upgrade --verbose
 ```
 
-_See code: [src/commands/upgrade/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/upgrade/index.ts)_
+_See code: [src/commands/upgrade/index.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/upgrade/index.ts)_

@@ -77,7 +77,7 @@ Non-navigational diagrams inside the lifecycle and enforcement pages may use mer
 - **Anchors are not link-checked (D2, fact 4)** → Inventory and map are authored in the same change, so targets and links are written together. `github-slugger` is already a dependency and already used in `scripts/lib/api-links.ts`, so extending `check-links.ts` to validate fragments is feasible later; out of scope here.
 - **Hand-authored SVG is laborious to modify** → Cost is bounded because the map draws the five trigger points and three layers, a structure fixed by the harness's own design. Adding a hook is a label change, not a layout change.
 - **Documenting the judgement layer risks describing intent rather than behaviour** → That layer is documented as what `CLAUDE.md` instructs, explicitly attributed to it, and marked as applied by the model. No claim is made that it is enforced mechanically.
-- **Two CLI origins** (`avvale/aurora-catalyst-cli` and `packages/cli` inside `aurora-catalyst`, which holds the template harness) → No impact while the inventory is hand-written. It must be resolved before any generator is pointed at a source.
+- **Two CLI origins** (`aurorajs-ai/catalyst-cli` and `packages/cli` inside `aurora-catalyst`, which holds the template harness) → No impact while the inventory is hand-written. It must be resolved before any generator is pointed at a source.
 
 ## Migration Plan
 

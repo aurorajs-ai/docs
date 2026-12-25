@@ -18,7 +18,7 @@ Create an Aurora project that includes the mobile application, with its own name
 1. **Create the project.**
 
    ```bash
-   catalyst new orion --mobile com.avvale.orion --mobile-name "Orion"
+   catalyst new orion --mobile com.aurora.orion --mobile-name "Orion"
    ```
 
    | Option | Value |
@@ -72,7 +72,7 @@ Sign in with an account of the project. The application explains that no process
 
 ```yaml
 mobile:
-  id: com.avvale.orion
+  id: com.aurora.orion
   name: Orion
 ```
 

@@ -96,7 +96,7 @@ packages:
     source: <repository-url>
 pipeline: github/coolify
 mobile:
-  id: com.avvale.orion
+  id: com.aurora.orion
   name: Orion
 ```
 

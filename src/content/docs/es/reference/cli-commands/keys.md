@@ -35,4 +35,4 @@ EXAMPLES
   $ catalyst keys --env quality
 ```
 
-_See code: [src/commands/keys/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/keys/index.ts)_
+_See code: [src/commands/keys/index.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/keys/index.ts)_

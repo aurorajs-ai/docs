@@ -18,7 +18,7 @@ Crear un proyecto Aurora que incluya la aplicación móvil, con nombre e identif
 1. **Crea el proyecto.**
 
    ```bash
-   catalyst new orion --mobile com.avvale.orion --mobile-name "Orion"
+   catalyst new orion --mobile com.aurora.orion --mobile-name "Orion"
    ```
 
    | Opción | Valor |
@@ -72,7 +72,7 @@ Inicia sesión con una cuenta del proyecto. La aplicación explica que no hay ni
 
 ```yaml
 mobile:
-  id: com.avvale.orion
+  id: com.aurora.orion
   name: Orion
 ```
 

@@ -2,7 +2,7 @@
 
 Today, `src/content/docs/{en,es}/changes/` mirrors the openspec archive of sibling repos in full (proposal + design + tasks + spec files) for every archived change. A single change can produce 500+ lines of content that is useful for contributors reviewing the change in its original repo, but not for developers reading docs to learn what the platform now does differently. The first mirrored change (`2026-04-18-preservation-regions`) confirmed this: the generated pages are dense, duplicate internal decision-making, and hide actual user-visible novelties under spec boilerplate.
 
-The predecessor repo `avvale/aurora-cli` has no `CHANGELOG.md` and publishes no GitHub Releases; its only semver tag today is `v5.0.2`. `aurora-catalyst-cli` is expected to follow the same tagging pattern. The docs site is therefore the first place a developer can reasonably consult for "what's new" — we should make that useful.
+The predecessor repo `aurorajs-ai/aurora-cli` has no `CHANGELOG.md` and publishes no GitHub Releases; its only semver tag today is `v5.0.2`. `aurora-catalyst-cli` is expected to follow the same tagging pattern. The docs site is therefore the first place a developer can reasonably consult for "what's new" — we should make that useful.
 
 Two constraints shape the design:
 
@@ -191,7 +191,7 @@ Rollback: revert the PR. Registry and generated pages live together so a single 
 
 - **Source repo configuration**: reuse the existing `SOURCES` array in `scripts/import-from-sources.ts` as the single source of truth. Extract it to a shared module consumed by both the existing importer and the new changelog helper script. Add a new `pnpm sync:changelog` command that invokes the skill; `pnpm sync` shrinks to CLI commands + API only and drops the now-obsolete `--skip-archives` flag (archive mirroring logic is removed entirely).
 - **Index grouping within `Unreleased`**: newest-first by `date`, same rule as within every tagged version.
-- **Link back to source archive on GitHub**: yes. Stored in frontmatter as `source_archive_url` (pointing at `https://github.com/avvale/<repo>/tree/<commit>/openspec/changes/archive/<slug>/`) and rendered as a "View original proposal" link at the bottom of each entry page.
+- **Link back to source archive on GitHub**: yes. Stored in frontmatter as `source_archive_url` (pointing at `https://github.com/aurorajs-ai/<repo>/tree/<commit>/openspec/changes/archive/<slug>/`) and rendered as a "View original proposal" link at the bottom of each entry page.
 - **Dismissed decisions in the UI**: no, internal registry only for v1. Revisit if a developer asks "why isn't X in the changelog".
 - **Per-repo filter on the skill**: the skill accepts `--source <slug>` matching the semantics of today's `pnpm sync --source <slug>`, so a single repo can be processed in isolation.
 - **Unit-test strategy**: adopt `vitest` as the test runner. Unit-test the deterministic helpers (detection, tag resolution, registry I/O, consistency check). The LLM-driven steps remain validated through the block 8 manual verification.

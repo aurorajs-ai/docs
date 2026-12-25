@@ -54,7 +54,7 @@ describe('EXTERNAL_SKIP', () => {
 
   it('matches (skips) external links', () => {
     expect(re.test('https://example.com/docs')).toBe(true);
-    expect(re.test('http://github.com/avvale')).toBe(true);
+    expect(re.test('http://github.com/aurorajs-ai')).toBe(true);
   });
 
   it('does not match (keeps) local preview links', () => {

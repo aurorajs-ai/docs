@@ -77,4 +77,4 @@ EXAMPLES
   $ catalyst add my-solution --from <git-repository-url>
 ```
 
-_See code: [src/commands/add/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/add/index.ts)_
+_See code: [src/commands/add/index.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/add/index.ts)_

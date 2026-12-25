@@ -23,7 +23,7 @@ ARGUMENTS
 FLAGS
   -f, --force                  Overwrite existing directory.
       --mobile=<value>         Include the mobile application, with this application identifier (two or more
-                               dot-separated segments, for example com.avvale.orion).
+                               dot-separated segments, for example com.aurora.orion).
       --mobile-name=<value>    Name the mobile application shows on the device. Default: the project folder name.
 
 DESCRIPTION
@@ -53,4 +53,4 @@ EXAMPLES
   $ catalyst new my-project --mobile com.example.myproject --mobile-name "My Project"
 ```
 
-_See code: [src/commands/new/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/new/index.ts)_
+_See code: [src/commands/new/index.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/new/index.ts)_

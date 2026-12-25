@@ -1,6 +1,6 @@
 # Aurora Catalyst Docs
 
-Documentation site for the [Aurora Catalyst](https://github.com/avvale) ecosystem — the `catalyst` CLI code generator (now `packages/cli` inside the `aurora-catalyst` monorepo) and the `aurora-catalyst` Angular + NestJS framework it scaffolds. Built with [Astro Starlight](https://starlight.astro.build/), deployed to GitHub Pages.
+Documentation site for the [Aurora Catalyst](https://github.com/aurorajs-ai) ecosystem — the `catalyst` CLI code generator (now `packages/cli` inside the `aurora-catalyst` monorepo) and the `aurora-catalyst` Angular + NestJS framework it scaffolds. Built with [Astro Starlight](https://starlight.astro.build/), deployed to GitHub Pages.
 
 - **Live site**: https://aurorajs-ai.github.io/docs/
 - **Languages**: English (default) and Spanish (tuteo, neutral / international)
@@ -81,8 +81,8 @@ That note lives in `scripts/import-from-sources.ts` (`TRANSLATION_NOTE` constant
 
 | Source repo | Slug | Contributes CLI commands? |
 | --- | --- | --- |
-| [`aurora-catalyst-cli`](https://github.com/avvale/aurora-catalyst-cli) — **frozen, historical only** | — | ❌ (consolidated, see below) |
-| [`aurora-catalyst`](https://github.com/avvale/aurora-catalyst) | `cli` | ✅ (`packages/cli/docs/`) |
+| [`aurora-catalyst-cli`](https://github.com/aurorajs-ai/catalyst-cli) — **frozen, historical only** | — | ❌ (consolidated, see below) |
+| [`aurora-catalyst`](https://github.com/aurorajs-ai/catalyst) | `cli` | ✅ (`packages/cli/docs/`) |
 
 The CLI was consolidated into the `aurora-catalyst` monorepo as `packages/cli` (archived change `2026-08-03-consolidate-cli-into-monorepo`). `aurora-catalyst-cli` is now **frozen** — do not sync from it, and never route new content there. The `cli` slug reads its CLI-specific build outputs from the `packages/cli/` subdirectory of `aurora-catalyst` (`sourceAssetsPath` in `scripts/lib/sources.ts`).
 
