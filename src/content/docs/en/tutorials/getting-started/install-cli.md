@@ -10,14 +10,26 @@ Everything in this walkthrough runs through the **Aurora Catalyst CLI** — the 
 
 ## 1. Install the CLI globally
 
+The CLI requires **Node.js 24.15 or later in the 24 line, or Node.js 26 or later**. Node.js 25 is not supported. Check your version first:
+
 ```bash
-npm install -g @aurorajs.dev/catalyst-cli
+node --version
+```
+
+Then install the CLI:
+
+```bash
+npm install -g @aurorajs.dev/catalyst-cli@latest
 ```
 
 This pulls [`@aurorajs.dev/catalyst-cli`](https://www.npmjs.com/package/@aurorajs.dev/catalyst-cli) from npm and puts a `catalyst` executable on your `PATH`, so you can run it from any directory.
 
+:::caution
+Keep the `@latest`. Without it, npm on an unsupported Node.js installs an older CLI and does not warn you: on Node.js 22 you get version 7.0.0. With `@latest`, npm installs the current version and prints an `EBADENGINE` warning. If you see that warning, upgrade Node.js before you continue.
+:::
+
 :::note
-The CLI requires **Node.js ≥ 24**. If you prefer another package manager, the global-install equivalents work too — `pnpm add -g @aurorajs.dev/catalyst-cli` or `yarn global add @aurorajs.dev/catalyst-cli`.
+If you prefer another package manager, the global-install equivalents work too — `pnpm add -g @aurorajs.dev/catalyst-cli@latest` or `yarn global add @aurorajs.dev/catalyst-cli@latest`.
 :::
 
 ## 2. Verify the install

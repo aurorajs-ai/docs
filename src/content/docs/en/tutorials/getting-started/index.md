@@ -28,7 +28,7 @@ For the full picture of the three modes and the token flow, see [Authentication 
 
 - The **Aurora Catalyst CLI** installed — see [Install Aurora Catalyst CLI](/docs/en/tutorials/getting-started/install-cli/).
 - An **Aurora Catalyst project** scaffolded and pointed at a database — see [Install Aurora Catalyst](/docs/en/tutorials/getting-started/install-aurora/).
-- Node.js ≥ 24 (and the `npm` that ships with it).
+- Node.js 24.15 or later in the 24 line, or Node.js 26 or later (and the `npm` that ships with it).
 - A reachable SQL database for **each** app — the hub and the satellite must not share the same schema.
 
 ## The two steps

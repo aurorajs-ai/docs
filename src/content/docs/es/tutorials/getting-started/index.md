@@ -28,7 +28,7 @@ Para el cuadro completo de los tres modos y el flujo de tokens, mira [Estrategia
 
 - El **CLI de Aurora Catalyst** instalado — mira [Instalar CLI Aurora Catalyst](/docs/es/tutorials/getting-started/install-cli/).
 - Un **proyecto Aurora Catalyst** generado y apuntando a una base de datos — mira [Instalar Aurora Catalyst](/docs/es/tutorials/getting-started/install-aurora/).
-- Node.js ≥ 24 (y el `npm` que viene con él).
+- Node.js 24.15 o posterior dentro de la línea 24, o Node.js 26 o posterior (y el `npm` que viene con él).
 - Una base de datos SQL accesible para **cada** app — el hub y el satélite no deben compartir el mismo esquema.
 
 ## Los dos pasos
