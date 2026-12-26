@@ -92,7 +92,7 @@ Registrar cada escritura de una entidad en el log de cambios de datos, con las c
 
 **`RequestContextNotOpenError` al arrancar la app.** Un seeder o un hook de arranque escribe una entidad auditada sin contexto. Envuélvelo como en el paso 4.
 
-**No se registra nada.** Busca en el log de arranque la línea que dice que la auditoría de cambios de datos está desactivada: `AUDITING_ENABLED=false` la apaga en todos los repositorios. Consulta la [referencia del manifiesto de paquete](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete).
+**No se registra nada.** Busca en el log de arranque la línea que dice que la auditoría de cambios de datos está desactivada: `AUDITING_DATA_CHANGE_ENABLED=false` la apaga en todos los repositorios. Consulta la [referencia del manifiesto de paquete](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete).
 
 **El editor marca la clave `auditing`.** El bloque `auditing` pertenece a la gramática de módulo `aurora-3.0.json`. Hasta que se fusione la pull request de SchemaStore que la publica, los editores que leen el esquema de SchemaStore validan contra la versión anterior; la generación no depende de eso.
 

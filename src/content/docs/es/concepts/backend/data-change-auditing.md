@@ -78,7 +78,7 @@ La clave de key-value `auditing.retentionDays` (`NUMBER`, sembrada con `365`) fi
 
 ### El interruptor global
 
-`AUDITING_ENABLED` es una variable de entorno, `true` por defecto, que se lee una sola vez al arrancar. Con `false` se enlaza un writer que no guarda nada y se escribe una línea de log que avisa de que la auditoría está apagada; cualquier valor distinto de `true` o `false` hace fallar el arranque nombrando la variable. No cambia ninguna declaración `auditing`, y la purga de retención sigue ejecutándose.
+`AUDITING_DATA_CHANGE_ENABLED` es una variable de entorno, `true` por defecto, que se lee una sola vez al arrancar. Con `false` se enlaza un writer que no guarda nada y se escribe una línea de log que avisa de que la auditoría está apagada; cualquier valor distinto de `true` o `false` hace fallar el arranque nombrando la variable. No cambia ninguna declaración `auditing`, y la purga de retención sigue ejecutándose.
 
 A propósito no existe un interruptor en key-value. Un administrador con permiso sobre key-value podría apagar la auditoría, cambiar datos y volver a encenderla sin dejar rastro, así que apagarla exige acceso al servidor.
 
@@ -92,7 +92,7 @@ A propósito no existe un interruptor en key-value. Un administrador con permiso
 ## Compromisos y límites
 
 - **Las escrituras que no pasan por el repositorio no se auditan.** El SQL en crudo, `db.execute` y los triggers de la base de datos lo esquivan; auditarlos es responsabilidad del desarrollador.
-- **Toda escritura auditada abre o se une a una transacción.** El coste es un viaje a la base de datos y una fila. Con `AUDITING_ENABLED=false` los repositorios siguen abriéndola y haciendo la lectura previa; solo desaparece la inserción.
+- **Toda escritura auditada abre o se une a una transacción.** El coste es un viaje a la base de datos y una fila. Con `AUDITING_DATA_CHANGE_ENABLED=false` los repositorios siguen abriéndola y haciendo la lectura previa; solo desaparece la inserción.
 - **No hay rollback de cambios registrados.** La función antigua que reproducía un registro hacia atrás no forma parte de esta.
 - **No hay enmascarado parcial.** Una columna se muestra o aparece como `[masked]`; no existe «últimos cuatro dígitos». La forma de lista deja sitio para añadirlo.
 - **El registro es inmutable.** Ninguna API lo actualiza ni lo borra; solo la purga de retención elimina registros.
@@ -103,6 +103,6 @@ A propósito no existe un interruptor en key-value. Un administrador con permiso
 
 - [Guía: Audita un módulo](../../../guides/backend/audit-a-module/)
 - [Referencia: Claves del YAML de módulo](../../../reference/module-yaml/#el-bloque-auditing)
-- [Referencia: Manifiesto de paquete, `AUDITING_ENABLED`](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete)
+- [Referencia: Manifiesto de paquete, `AUDITING_DATA_CHANGE_ENABLED`](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete)
 - [Concepto: Contexto de petición](../request-context/)
 - [Concepto: Scaffolding de un módulo](../module-scaffolding/)
