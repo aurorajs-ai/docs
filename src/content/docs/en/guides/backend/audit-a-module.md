@@ -92,7 +92,7 @@ Record every write of an entity in the data-change log, with the sensitive colum
 
 **`RequestContextNotOpenError` when the app boots.** A seeder or boot hook writes an audited entity with no context. Wrap it as in step 4.
 
-**Nothing is recorded.** Check the boot log for the line saying data-change auditing is disabled: `AUDITING_ENABLED=false` switches it off for every repository. See [Package manifest reference](../../../reference/package-manifest/#environment-variables-written-by-a-package).
+**Nothing is recorded.** Check the boot log for the line saying data-change auditing is disabled: `AUDITING_DATA_CHANGE_ENABLED=false` switches it off for every repository. See [Package manifest reference](../../../reference/package-manifest/#environment-variables-written-by-a-package).
 
 **The editor flags the `auditing` key.** The `auditing` block belongs to the module grammar `aurora-3.0.json`. Until the SchemaStore pull request that publishes it is merged, editors that read the schema from SchemaStore validate against the previous version; generation does not depend on it.
 

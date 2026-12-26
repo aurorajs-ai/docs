@@ -78,7 +78,7 @@ The key-value key `auditing.retentionDays` (`NUMBER`, seeded with `365`) sets ho
 
 ### The global switch
 
-`AUDITING_ENABLED` is an environment variable, default `true`, read once at boot. `false` binds a writer that stores nothing and logs one line saying auditing is off; any other value than `true` or `false` fails the boot, naming the variable. It changes no `auditing` declaration, and the retention purge keeps running.
+`AUDITING_DATA_CHANGE_ENABLED` is an environment variable, default `true`, read once at boot. `false` binds a writer that stores nothing and logs one line saying auditing is off; any other value than `true` or `false` fails the boot, naming the variable. It changes no `auditing` declaration, and the retention purge keeps running.
 
 There is deliberately no key-value switch. An administrator with key-value permission could turn auditing off, change data and turn it on again with no trace, so switching it off requires access to the server.
 
@@ -92,7 +92,7 @@ There is deliberately no key-value switch. An administrator with key-value permi
 ## Trade-offs and limits
 
 - **Writes outside the repository are not audited.** Raw SQL, `db.execute` and database triggers bypass it; auditing them is the developer's responsibility.
-- **Every audited write opens or joins a transaction.** The cost is one round trip and one row. With `AUDITING_ENABLED=false` the repositories still open it and do the pre-read; only the insert disappears.
+- **Every audited write opens or joins a transaction.** The cost is one round trip and one row. With `AUDITING_DATA_CHANGE_ENABLED=false` the repositories still open it and do the pre-read; only the insert disappears.
 - **No rollback of recorded changes.** The legacy feature that replayed a record backwards is not part of this one.
 - **No partial masking.** A column is either shown or `[masked]`; "last four digits" does not exist. The list form leaves room to add it.
 - **The record is immutable.** No API updates or deletes it; only the retention purge removes records.
@@ -103,6 +103,6 @@ There is deliberately no key-value switch. An administrator with key-value permi
 
 - [How-to: Audit a module](../../../guides/backend/audit-a-module/)
 - [Reference: Module YAML keys](../../../reference/module-yaml/#the-auditing-block)
-- [Reference: Package manifest, `AUDITING_ENABLED`](../../../reference/package-manifest/#environment-variables-written-by-a-package)
+- [Reference: Package manifest, `AUDITING_DATA_CHANGE_ENABLED`](../../../reference/package-manifest/#environment-variables-written-by-a-package)
 - [Concept: Request context](../request-context/)
 - [Concept: Backend module scaffolding](../module-scaffolding/)

@@ -10,7 +10,7 @@ Make the outbound calls of one integration leave a record you can read in the ad
 ## Before you start
 
 - Your project has the `tools` package, which ships the `auditing` bounded context and binds `AUDITING_HTTP_MONITOR`. Without a provider bound, a consumer that injects the token fails at boot naming it.
-- `HTTP_MONITORING_ENABLED` is absent or `true`.
+- `AUDITING_HTTP_COMMUNICATION_ENABLED` is absent or `true`.
 - The code that makes the call runs inside a [request context](../carry-the-request-context-into-background-work/): an HTTP request, a worker, or a cron with `@WithSystemContext`.
 
 ## Steps
@@ -64,11 +64,11 @@ Make one call and wait a few seconds: records are flushed every 2 seconds, or as
 - **No row appears and the log says `HTTP call of system '<system>' not recorded: no request context open`.** The caller has no request context. Open one at the caller: `@WithSystemContext` on a cron, `RequestContext.runFromJob` in a worker.
 - **The body shows "not stored".** The body is above 8 MiB, or the declaration lists fields and the body names one of them without being maskable by key. Make the integration send JSON or a form, or accept that this body is not kept.
 - **The application fails at boot naming `AUDITING_HTTP_MONITOR`.** The project does not bind the provider: the `tools` package is not installed, or a consumer was added without it.
-- **The application fails at boot naming `HTTP_MONITORING_ENABLED`.** The value is neither `true` nor `false`.
+- **The application fails at boot naming `AUDITING_HTTP_COMMUNICATION_ENABLED`.** The value is neither `true` nor `false`.
 - **The record shows a value your code changed.** You mutated `response.data` in place; see step 4.
 
 ## Related
 
 - [Concept: HTTP communication monitoring](../../../concepts/backend/http-communication-monitoring/)
 - [Concept: Cross-bounded-context ports](../../../concepts/backend/cross-bounded-context-ports/)
-- [Reference: Package manifest, `HTTP_MONITORING_ENABLED`](../../../reference/package-manifest/#environment-variables-written-by-a-package)
+- [Reference: Package manifest, `AUDITING_HTTP_COMMUNICATION_ENABLED`](../../../reference/package-manifest/#environment-variables-written-by-a-package)

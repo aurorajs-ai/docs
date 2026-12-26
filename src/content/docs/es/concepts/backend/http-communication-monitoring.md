@@ -68,7 +68,7 @@ El registro vive en el agregado de solo lectura `auditing/http-communication`: n
 
 La clave de key-value `auditing.httpCommunication.retentionDays` (`NUMBER`, sembrada con `30`) fija cuánto se conserva un registro. Un servicio programado diario borra los registros caducados por lotes, bajo un advisory lock. Un valor ausente o inválido no borra nada y deja un aviso con el nombre de la clave. Es independiente de `auditing.retentionDays`, que gobierna la [auditoría de cambios de datos](../data-change-auditing/).
 
-`HTTP_MONITORING_ENABLED` se lee una sola vez al arrancar, y la purga de retención sigue ejecutándose sea cual sea su valor. Se describe en el [Manifiesto de paquete](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete). Es distinta de `AUDITING_ENABLED` a propósito: apagar un log de diagnóstico no debe apagar el log de quién cambió qué, ni al revés.
+`AUDITING_HTTP_COMMUNICATION_ENABLED` se lee una sola vez al arrancar, y la purga de retención sigue ejecutándose sea cual sea su valor. Se describe en el [Manifiesto de paquete](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete). Es distinta de `AUDITING_DATA_CHANGE_ENABLED` a propósito: apagar un log de diagnóstico no debe apagar el log de quién cambió qué, ni al revés.
 
 ## Cuándo aplica
 
@@ -92,4 +92,4 @@ La clave de key-value `auditing.httpCommunication.retentionDays` (`NUMBER`, semb
 - [Concepto: Ports entre bounded contexts](../cross-bounded-context-ports/)
 - [Concepto: Catálogo de buzones y puerto de lectura](../mailbox/)
 - [Concepto: Contexto de petición](../request-context/)
-- [Referencia: Manifiesto de paquete, `HTTP_MONITORING_ENABLED`](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete)
+- [Referencia: Manifiesto de paquete, `AUDITING_HTTP_COMMUNICATION_ENABLED`](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete)

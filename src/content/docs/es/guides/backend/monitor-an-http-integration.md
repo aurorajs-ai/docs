@@ -10,7 +10,7 @@ Conseguir que las llamadas salientes de una integración dejen un registro que p
 ## Antes de empezar
 
 - Tu proyecto tiene el paquete `tools`, que trae el bounded context `auditing` y enlaza `AUDITING_HTTP_MONITOR`. Sin un provider enlazado, un consumidor que inyecta el token falla al arrancar nombrándolo.
-- `HTTP_MONITORING_ENABLED` está ausente o vale `true`.
+- `AUDITING_HTTP_COMMUNICATION_ENABLED` está ausente o vale `true`.
 - El código que hace la llamada se ejecuta dentro de un [contexto de petición](../carry-the-request-context-into-background-work/): una petición HTTP, un worker o un cron con `@WithSystemContext`.
 
 ## Pasos
@@ -64,11 +64,11 @@ Haz una llamada y espera unos segundos: los registros se vuelcan cada 2 segundos
 - **No aparece ninguna fila y el log dice `HTTP call of system '<system>' not recorded: no request context open`.** Quien llama no tiene contexto de petición. Ábrelo en quien llama: `@WithSystemContext` en un cron, `RequestContext.runFromJob` en un worker.
 - **El cuerpo muestra «no guardado».** El cuerpo supera 8 MiB, o la declaración lista campos y el cuerpo nombra uno sin poder enmascararse por clave. Haz que la integración envíe JSON o un formulario, o asume que ese cuerpo no se conserva.
 - **La aplicación falla al arrancar nombrando `AUDITING_HTTP_MONITOR`.** El proyecto no enlaza el provider: el paquete `tools` no está instalado, o se añadió un consumidor sin él.
-- **La aplicación falla al arrancar nombrando `HTTP_MONITORING_ENABLED`.** El valor no es `true` ni `false`.
+- **La aplicación falla al arrancar nombrando `AUDITING_HTTP_COMMUNICATION_ENABLED`.** El valor no es `true` ni `false`.
 - **El registro muestra un valor que cambió tu código.** Mutaste `response.data` en el sitio; consulta el paso 4.
 
 ## Relacionado
 
 - [Concepto: Monitorización de comunicaciones HTTP](../../../concepts/backend/http-communication-monitoring/)
 - [Concepto: Ports entre bounded contexts](../../../concepts/backend/cross-bounded-context-ports/)
-- [Referencia: Manifiesto de paquete, `HTTP_MONITORING_ENABLED`](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete)
+- [Referencia: Manifiesto de paquete, `AUDITING_HTTP_COMMUNICATION_ENABLED`](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete)

@@ -68,7 +68,7 @@ The record lives in the read-only aggregate `auditing/http-communication`: no AP
 
 The key-value key `auditing.httpCommunication.retentionDays` (`NUMBER`, seeded with `30`) sets how long a record is kept. A daily scheduled service deletes the expired records in batches under an advisory lock. A missing or invalid value deletes nothing and logs a warning that names the key. It is independent of `auditing.retentionDays`, which governs [data-change auditing](../data-change-auditing/).
 
-`HTTP_MONITORING_ENABLED` is read once at boot, and the retention purge keeps running whatever its value. It is described in [Package manifest](../../../reference/package-manifest/#environment-variables-written-by-a-package). It is separate from `AUDITING_ENABLED` on purpose: switching off a diagnostics log must not switch off the who-changed-what log, nor the reverse.
+`AUDITING_HTTP_COMMUNICATION_ENABLED` is read once at boot, and the retention purge keeps running whatever its value. It is described in [Package manifest](../../../reference/package-manifest/#environment-variables-written-by-a-package). It is separate from `AUDITING_DATA_CHANGE_ENABLED` on purpose: switching off a diagnostics log must not switch off the who-changed-what log, nor the reverse.
 
 ## When it applies
 
@@ -92,4 +92,4 @@ The key-value key `auditing.httpCommunication.retentionDays` (`NUMBER`, seeded w
 - [Concept: Cross-bounded-context ports](../cross-bounded-context-ports/)
 - [Concept: Mailbox catalog and reader port](../mailbox/)
 - [Concept: Request context](../request-context/)
-- [Reference: Package manifest, `HTTP_MONITORING_ENABLED`](../../../reference/package-manifest/#environment-variables-written-by-a-package)
+- [Reference: Package manifest, `AUDITING_HTTP_COMMUNICATION_ENABLED`](../../../reference/package-manifest/#environment-variables-written-by-a-package)
