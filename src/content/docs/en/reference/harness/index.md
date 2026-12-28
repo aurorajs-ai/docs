@@ -257,7 +257,7 @@ These are not files under `.claude/`. They are instructions in `CLAUDE.md`, appl
 
 ### Task Gate
 
-The zeroth gate, before the Intent Gate. If the prompt names an existing Backlog task in order to work it, the task already carries its triage, so classification is skipped. The assistant sets the task `In Progress` and assigns it in one edit, `backlog task edit T-nn -s "In Progress" -a @<id>`, where `<id>` is the line in `.backlog/.dispatch/assignee` of the main checkout. Without that file, or with an id absent from `.backlog/team.yaml`, it stops and says to run `pnpm backlog:daemon install --assignee @<id>`, changing no state. A task assigned to another developer is reported and the assistant asks before reassigning it. Asking about a task only answers. See [The board for several developers](../../concepts/workflow/multi-developer-board/).
+The zeroth gate, before the Intent Gate. If the prompt names an existing Backlog task in order to work it, the task already carries its triage, so classification is skipped. The assistant sets the task `In Progress` and assigns it in one edit, `backlog task edit T-nn -s "In Progress" -a @<id>`, where `<id>` is the line in `.backlog/.dispatch/assignee` of the main checkout. Without that file, or with an id absent from `.backlog/team.yaml`, it stops and says to run `pnpm backlog:daemon install --assignee @<id>`, changing no state. A task assigned to another developer is reported and the assistant asks before reassigning it. If the task has a question without an answer, the assistant resolves it with you and records your answer before any work starts. Asking about a task only answers. See [The board for several developers](../../concepts/workflow/multi-developer-board/).
 
 ### Intent Gate
 
@@ -270,6 +270,8 @@ Classifies every request as **Minor**, **Medium** or **Complex**, and the tier d
 ### Worktree Gate
 
 Every change to a tracked file, of any tier, goes through a git worktree with its own branch before the first edit, and closes with a pull request to `main`. It is never an offer and never a question: the main checkout is shared with other execution threads, and an edit left there is indistinguishable from theirs. The branch is `task/T-nn` when the work has a Backlog task, and a conventional-commit scope otherwise.
+
+A doubt about the task that the session leaves open is recorded as a question of the task. While it has no answer, the assistant does not queue the task and does not open its pull request.
 
 Each time the agent opens a pull request in a session, it asks whether you want it to merge and clean up. The answer covers that pull request only, at its current commit, plus the fixes the agent itself pushes to correct a failure.
 

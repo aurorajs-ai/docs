@@ -133,7 +133,15 @@ B3. **Abre el pull request de incorporación, con tu entrada del roster.** Añá
 
 - **`install` se detiene por un binario ausente.** Instálalo, abre un shell nuevo donde esté en el PATH y ejecuta `install` otra vez. Lo mismo vale tras actualizar Node o renombrar el checkout.
 - **El despacho se detiene e informa del checkout principal.** La sincronización exige `main` activa y rechaza un fichero versionado modificado. Haz commit del cambio o descártalo; el trabajo se hace en worktrees, nunca en el checkout principal.
-- **Una tarea encolada está en `Blocked`.** Lee su comentario. Nombra la causa: sin assignee, dos assignees o un id fuera del roster. Corrige el assignee y vuelve a pasar la tarea a `Queued`.
+- **Una tarea encolada está en `Blocked` por su assignee.** El comentario nombra la causa: sin assignee, dos assignees o un id fuera del roster. Corrige el assignee y vuelve a pasar la tarea a `Queued`.
+- **Una tarea está en `Blocked` con preguntas sin responder.** El worker encontró una duda que solo puede resolver una persona y la registró en la tarea. `backlog task list --needs-feedback` muestra todas las tareas que esperan una respuesta. Lee las preguntas con `backlog task view T-12 --plain`, responde cada una por su número y vuelve a encolar la tarea:
+
+  ```bash
+  backlog task answer T-12 1 "Incluye el IVA." --author @ana
+  backlog task edit T-12 -s Queued
+  ```
+
+  El siguiente intento recibe las preguntas con tus respuestas. Un comentario no cuenta como respuesta: mientras quede una pregunta sin responder, el despachador devuelve la tarea a `Blocked`.
 - **`sops` no descifra tras mergear el pull request de incorporación.** Un compañero aún no ha recifrado los ficheros para tu clave; pídele `sops updatekeys`.
 
 ## Relacionado
