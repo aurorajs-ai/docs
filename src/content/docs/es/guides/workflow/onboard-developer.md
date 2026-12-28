@@ -16,7 +16,7 @@ Dejar a un desarrollador trabajando sobre el tablero compartido: dado de alta en
 - La CLI del tablero, Backlog.md 2.1 o una 2.x posterior, y una sesión de GitHub:
 
   ```bash
-  npm i -g backlog.md@2.1.0
+  npm i -g backlog.md@2.1.1
   gh auth login
   ```
 

@@ -16,7 +16,7 @@ Get one developer working on the shared task board: listed in the roster, with a
 - The board CLI, Backlog.md 2.1 or a later 2.x, and a GitHub login:
 
   ```bash
-  npm i -g backlog.md@2.1.0
+  npm i -g backlog.md@2.1.1
   gh auth login
   ```
 
