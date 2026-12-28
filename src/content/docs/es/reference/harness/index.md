@@ -263,6 +263,8 @@ El gate cero, antes del Intent Gate. Si la petición nombra una tarea existente 
 
 El primer gate. Antes de clasificar nada, el asistente confirma que entiende la petición. Una petición ambigua —objetivo difuso, una restricción que falta, dos lecturas plausibles— se aclara conversando antes de empezar cualquier trabajo, y después se vuelve a triar. Una petición clara se salta el gate por completo.
 
+En este gate y en cualquier paso posterior de la misma petición, el asistente lee las decisiones aceptadas del proyecto antes de preguntar. Quien trabaja una tarea existente lee las decisiones enlazadas en ella antes de diseñar. Lo que resuelve una decisión aceptada no se vuelve a preguntar. Consulta [Decisiones del proyecto](../../concepts/workflow/project-decisions/).
+
 ### Task-Weight Triage
 
 Clasifica cada petición como **Minor**, **Medium** o **Complex**, y el tier decide si entra el flujo dirigido por specs y qué gates de calidad corren. Se vuelve a lanzar si el alcance crece a mitad de tarea; ante la duda entre dos tiers, gana el más pesado.
