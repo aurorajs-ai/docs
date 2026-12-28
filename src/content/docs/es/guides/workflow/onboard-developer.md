@@ -13,12 +13,14 @@ Dejar a un desarrollador trabajando sobre el tablero compartido: dado de alta en
 - Una máquina macOS. El daemon del despachador es un agente `launchd`.
 - Node 26 y `pnpm`.
 - La CLI `catalyst`, instalada como en [Instalar el CLI de Aurora Catalyst](../../../tutorials/getting-started/install-cli/).
-- La CLI del tablero, fijada a la versión que usa el workflow del grafo, y una sesión de GitHub:
+- La CLI del tablero, Backlog.md 2.1 o una 2.x posterior, y una sesión de GitHub:
 
   ```bash
-  npm i -g backlog.md@1.57.4
+  npm i -g backlog.md@2.1.0
   gh auth login
   ```
+
+  Con cualquier otra versión de la CLI del tablero, el despachador se detiene con un mensaje. La CLI es global: una sola versión sirve a todos los proyectos de la máquina. Si un proyecto sigue en Backlog.md 1.x, no lo abras con la versión nueva, porque el primer comando convierte sus datos. Sigue antes «Updating Backlog.md» en su `scripts/backlog/README.md`.
 
   `gh auth login` es la única credencial que usa el despachador para sus llamadas a GitHub. El daemon necesita además `npx`, `claude`, `openspec` (`pnpm add -g @fission-ai/openspec`) y `catalyst` en el PATH; `pnpm backlog:daemon install` nombra cualquier binario que falte y se detiene. El camino B necesita también `sops` y `age`.
 
@@ -28,7 +30,7 @@ Elige el camino que corresponde a tu situación y continúa después con **Ambos
 
 ### Camino A — un proyecto nuevo
 
-A1. **Crea el proyecto.** Sigue [Instalar Aurora Catalyst](../../../tutorials/getting-started/install-aurora/) (`catalyst new my-project`). El comando incluye el workflow del grafo y un roster vacío, y crea la tarea `board:graph` después de la instalación. Falla si el binario `backlog` no está instalado.
+A1. **Crea el proyecto.** Sigue [Instalar Aurora Catalyst](../../../tutorials/getting-started/install-aurora/) (`catalyst new my-project`). El comando incluye el tablero con un roster vacío.
 
 A2. **Añádete al roster, crea el remoto y haz el primer push.** Sustituye `developers: []` en `.backlog/team.yaml`:
 
@@ -47,8 +49,6 @@ A2. **Añádete al roster, crea el remoto y haz el primer push.** Sustituye `dev
    gh repo create my-org/my-project --private --source . --remote origin
    git push -u origin main
    ```
-
-   Ese primer push toca `.backlog/tasks/**`, así que lanza el workflow `backlog graph` del repositorio. Comprueba que GitHub Actions está activado en él.
 
 ### Camino B — un repositorio existente
 
@@ -125,9 +125,8 @@ B3. **Abre el pull request de incorporación, con tu entrada del roster.** Añá
 ## Comprueba que funcionó
 
 - `pnpm backlog:daemon status` muestra tu id, `loaded` y el directorio de trabajo de este checkout.
-- `pnpm backlog:graph` imprime la vista actual de dependencias sin escribir nada.
+- `backlog task flow` muestra qué tareas están listas y cuáles esperan a otra.
 - Tu primera tarea llega a `In Progress`, con `@<id>` como único assignee, y después a `Done` cuando se mergea su pull request.
-- El workflow `backlog graph` del repositorio se ejecutó tras tu primer push a `main`.
 
 ## Solución de problemas
 

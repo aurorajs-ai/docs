@@ -1,6 +1,6 @@
 ---
 title: The board for several developers
-description: How the Backlog board of a Catalyst project works when two or more developers share it — one developer per task, a roster, a machine identity, board synchronization on every pass and a graph written only by CI.
+description: How the Backlog board of a Catalyst project works when two or more developers share it — one developer per task, a roster, a machine identity, board synchronization on every pass and dependencies read from the board itself.
 ---
 
 ## Why this exists
@@ -29,7 +29,7 @@ The design removes all three with one rule: **every task has one developer, and 
 
 **Board synchronization.** Every pass first commits pending board changes, fetches, rebases `main` onto `origin/main` and pushes, with at most three attempts when the push is rejected. A `Done` from a colleague therefore arrives before the dependency guard reads the board, and the waiting task launches on its own. The pass needs `main` checked out in the main checkout and uses no autostash: a dirty tracked file there stops dispatch visibly until it is cleaned.
 
-**The dependency graph.** One task, labelled `board:graph`, holds the view of open dependencies. Only the GitHub Action `.github/workflows/backlog-graph.yml` writes it, on every push to `main` that touches `.backlog/tasks/**`. A single writer keeps its file free of conflicts between clones. A developer reads the current view with `pnpm backlog:graph`, without `--write`.
+**The dependency order.** Each task declares the tasks it depends on; the assistant does it when it creates the task, or a person does it by hand. Backlog.md draws the order from that data: `backlog task flow` in the terminal, or Tasks → Flow in the browser (`backlog browser`). Nothing is stored apart, so there is no file to keep up to date or to conflict between clones. The flow is a view for people; the dispatcher's guard is what holds a task back until its dependencies finish.
 
 **One daemon per repository.** On macOS, one `launchd` agent per repository, labelled `dev.aurora.backlog-dispatch.<repository>`, runs the dispatcher. Two repositories on one machine run two agents with their own lock, slots and logs.
 
@@ -42,9 +42,9 @@ The design removes all three with one rule: **every task has one developer, and 
 
 ## Trade-offs and limits
 
-- **If a developer's machine is off**, their merged task does not reach `Done` and a colleague's dependent task keeps waiting. No code path writes a task for its owner; the graph shows the wait and the colleague asks.
+- **If a developer's machine is off**, their merged task does not reach `Done` and a colleague's dependent task keeps waiting. No code path writes a task for its owner; the flow shows the wait and the colleague asks.
 - **Latency.** A `Done` takes up to one pass on each side to propagate. A status change triggers a pass at once on the machine where it happens.
-- **No branch protection on `main`.** The harness imposes a pull request for code. Board commits, from the dispatchers and from the graph Action, go by direct push, and a rule requiring pull requests would reject all of them. A developer who pushes code to `main` outside the flow owns that risk.
+- **No branch protection on `main`.** The harness imposes a pull request for code. Board commits, made by the dispatchers, go by direct push, and a rule requiring pull requests would reject all of them. A developer who pushes code to `main` outside the flow owns that risk.
 - **No cap across repositories.** The limit of parallel workers is per repository, so several repositories on one machine multiply concurrent workers.
 - **A hand edit of a colleague's task** can make the rebase conflict. The pass aborts the rebase, names the paths and selects nothing until a person resolves it.
 
