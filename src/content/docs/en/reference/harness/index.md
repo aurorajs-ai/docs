@@ -263,6 +263,8 @@ The zeroth gate, before the Intent Gate. If the prompt names an existing Backlog
 
 The first gate. Before classifying anything, the assistant confirms it understands the request. An ambiguous request — a vague goal, a missing constraint, two plausible readings — is clarified in conversation before any work begins, and then re-triaged. A clear request skips the gate entirely.
 
+In this gate and in any later step of the same request, the assistant reads the accepted project decisions before it asks. Whoever works an existing task reads the decisions linked to it before designing. What an accepted decision settles is not asked again. See [Project decisions](../../concepts/workflow/project-decisions/).
+
 ### Task-Weight Triage
 
 Classifies every request as **Minor**, **Medium** or **Complex**, and the tier decides whether the spec-driven workflow is involved and which quality gates run. Re-run whenever scope grows mid-task; when torn between two tiers, the heavier one wins.

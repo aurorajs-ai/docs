@@ -66,6 +66,7 @@ Si quieres _hacer_ algo, usa las [guías](../guides/). Si necesitas datos exacto
 - **[Despliegue en Coolify](./workflow/coolify-deployment/)** — cómo `provision`, `pipeline`, `deploy` y `backup` llevan un proyecto desde `aurora.yaml` hasta un servidor endurecido.
 - **[Modos de desarrollo](./workflow/development-modes/)** — Framework mode vs Solution mode y el comando `/dev-mode` que cambia entre ellos.
 - **[Los cuatro artefactos de gobernanza](./workflow/governance-artifacts/)** — Harness Rules, el hook architecture-checkpoint y las skills de project-structure de backend/frontend: qué te bloquea, qué te aconseja y quién es responsable de qué.
+- **[Decisiones del proyecto](./workflow/project-decisions/)** — acuerdos que valen para más de una tarea, y en qué se diferencian de las reglas de negocio y de harness.
 - **[Paquetes instalables y actualizaciones del scaffold](./workflow/installable-packages/)** — manifiestos, el lockfile y la rama de proveedor `aurora/scaffold` detrás de `catalyst add` y `catalyst upgrade`.
 - **[Ontología: objetos, reglas, acciones y procesos](./workflow/ontology/)** — cómo el modelo de datos, las reglas, las acciones guiadas y los procesos describen juntos una aplicación en términos de negocio, y qué pregunta responde cada uno.
 - **[Catálogo de procesos](./workflow/process-catalog/)** — los procesos de negocio de un bounded context como caminos ordenados sobre acciones guiadas, y en qué se diferencian de las reglas y del manual.
