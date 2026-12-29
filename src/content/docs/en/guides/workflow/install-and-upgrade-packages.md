@@ -81,14 +81,22 @@ From CLI 5.2.0 the render writes the `*.module.yaml` of every installed package 
 2. **Declare the relation** in your module, pointing `modulePath` at the package bounded context (for example `iam/account`; see the [module YAML reference](../../../reference/module-yaml/#relationship-keys)).
 3. **Generate the module** with `catalyst generate`. The target now resolves.
 
-### Migrate a package the CLI no longer ships
+### Take over a package the CLI no longer ships
 
-Three packages left the CLI. The migrations are one-time and manual, and the CLI README holds the full procedures ("Install a framework solution from its repository" and "Leave a package the CLI no longer ships"). The shape of each:
+`catalyst upgrade` refuses a lockfile that lists a package the CLI no longer ships. If the project keeps that code, it becomes the project's own:
 
-- **`business-partner-portal` locked by bare name.** `catalyst upgrade` refuses the plain name, and `catalyst add --from` refuses because the lockfile `cliVersion` differs from the running CLI, so edit the lockfile once by hand. On a clean `main` with `aurora/scaffold` present, replace `- business-partner-portal` with `- name: business-partner-portal` plus `source: <repository-url>`, commit, then run `catalyst upgrade`.
-- **`production-planning`.** It is now a client solution: its code belongs to the client project. Remove it from `aurora.lock.yaml`, run `catalyst upgrade`, restore the files the merge deleted with `git checkout ORIG_HEAD -- <paths>`, and register its bounded context by hand in the two `project.composition.ts` files. Copy to the project, before upgrading, anything the monorepo holds for it that the project lacks, such as its `*.module.yaml` files.
+1. **Remove the package from `aurora.lock.yaml`** on a clean `main` and commit.
+2. **Run `catalyst upgrade`.** The merge deletes the package files that the project never changed. A file that the project changed shows as a modify/delete conflict: keep it with `git add <file>`.
+3. **Restore the deleted files** from the commit before the merge.
 
-- **`authorization-code`.** Its code arrives with `identity`. Remove its line from `aurora.lock.yaml`, commit and run `catalyst upgrade`. See [Upgrade to the browser session](../../backend/upgrade-to-the-browser-session/).
+   ```bash
+   git checkout ORIG_HEAD -- <paths>
+   ```
+
+4. **Register the bounded context by hand** in the two `project.composition.ts` files.
+5. **Run `pnpm back:graphql:types`, build both applications and commit.** Then push `main` and `aurora/scaffold`.
+
+The CLI README lists the paths to restore and the entries to register ("Leave a package the CLI no longer ships").
 
 ### Undo or restore
 
@@ -105,11 +113,10 @@ Three packages left the CLI. The migrations are one-time and manual, and the CLI
 ## Troubleshooting
 
 - **`catalyst add` says the CLI version differs from the lockfile.** Run `catalyst upgrade` first: `add` renders packages only at the lockfile's version.
-- **The CLI says `aurora.lock.yaml` is not found.** The project predates the lockfile. Adopt it by hand first: the CLI README describes two paths.
+- **The CLI says `aurora.lock.yaml` is not found.** Run the command from the root of a project created with `catalyst new`, which commits that file.
 - **A post-merge step failed, for example the install without network.** The command stops with a non-zero exit after the merge commit, names the failed step and the ones that did not run, and prints the pending `.env` keys. A rerun finds the package already installed, so run the named steps yourself.
 - **`catalyst add --from` or `catalyst upgrade` stops on a fetch.** The repository is unreachable with your git credentials, or it has no tag equal to the CLI version. The message names the entry, the URL and the tag. Fix the access, or ask the owner to publish the tag, and rerun: nothing was written.
 - **`catalyst add --from` refuses the package name.** The name is one the CLI ships, or the running CLI differs from the lockfile `cliVersion`. In the second case run `catalyst upgrade` first.
-- **`pnpm br:validate` fails after an upgrade, naming rules in state `derogated`.** The project keeps derogated business rules inside its aggregate files. Run `npx tsx scripts/business-rules/migrate-tombstones.ts` once; see [Maintain the business-rules catalog](../maintain-business-rules/#move-derogated-rules-to-tombstones).
 - **An edit to a generated composition file disappeared.** Those files are generated whole from the manifests. Move your wiring to `backend/src/project.composition.ts` or `frontend/src/app/project.composition.ts`.
 - **`catalyst generate` fails with `relationship.modulePath "iam/account" does not name an existing schema`.** The project lacks the YAML of that package bounded context. Check that the package is in `aurora.lock.yaml`, then run `catalyst upgrade` with CLI 5.2.0 or later. If no installed package provides the target, the error is correct: add the package or write the module.
 

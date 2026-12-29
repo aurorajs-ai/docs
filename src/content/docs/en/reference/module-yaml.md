@@ -15,7 +15,7 @@ The file name is always `<module>.module.yaml`, one per module, directly inside 
 | `hasTenant` | boolean | Generated reads and writes are scoped to the caller's tenants. See [Tenant scope](../../concepts/backend/tenant-scope/). |
 | `hasCustomFields` | boolean | Opts the aggregate into runtime custom fields. See the [custom fields reference](../custom-fields/). |
 | `excludedOperations` | list | Operations the generator does not emit. See [Exclude CLI-generated APIs from a module](../../guides/backend/exclude-generated-apis/). |
-| `auditing` | map | Records every write of the aggregate in the data-change log. Replaces `hasAuditing`. See [The `auditing` block](#the-auditing-block). |
+| `auditing` | map | Records every write of the aggregate in the data-change log. See [The `auditing` block](#the-auditing-block). |
 | `hasMcp` | boolean | Exposes the module, read-only, through the MCP server of the `mcp` package. The generated field schema carries the property descriptions and an MCP module entry, registered in `project.composition.ts`. Without it, the field schema is unchanged. See [Expose modules to Claude through MCP](../../guides/backend/expose-modules-through-mcp/). |
 
 `hasMcp` must be a literal boolean, or the load fails naming the module. A module that declares `hasMcp: true` and lists `paginate` in `excludedOperations` fails generation with `[mcp-requires-paginate ERROR]` before any file is written. The flag reaches only the module that declares it, never its children.
@@ -45,7 +45,6 @@ Each message names the YAML path and the module, and nothing is written.
 
 | Declaration | Why it fails | Remedy |
 | --- | --- | --- |
-| `hasAuditing` (any value, module or pivot) | The key was removed. | Use `auditing: { isActive: true }`, or drop the key for `false`. |
 | An `auditing` key other than `isActive`, `excludedFields`, `maskedFields` | Unknown key. | Remove it. |
 | `isActive` missing or not a boolean | It is required inside the block. | Declare a literal `true` or `false`. |
 | A list that is not a list of names | Wrong type. | Write a YAML list. |
@@ -55,7 +54,7 @@ Each message names the YAML path and the module, and nothing is written.
 
 ### Grammar version
 
-The `auditing` block belongs to the module grammar `aurora-3.0.json`, a new major version because removing `hasAuditing` is breaking. Earlier versions stay published unchanged. The SchemaStore pull request that publishes `aurora-3.0.json` is pending: until it is merged, editors that read SchemaStore validate against the previous version, and generation is not affected. `catalyst sheets push` and `pull` map `auditing.isActive` to the sheet's auditing column and keep the two lists already in the YAML.
+The `auditing` block belongs to the module grammar `aurora-3.0.json`, published in SchemaStore. Editors that read SchemaStore validate every `blueprint/*/*.module.yaml` against it. `catalyst sheets push` and `pull` map `auditing.isActive` to the sheet's auditing column and keep the two lists already in the YAML.
 
 ## Property flags
 
@@ -65,7 +64,6 @@ Declared on an entry of `aggregateProperties`. All of them must be literal boole
 | --- | --- |
 | `readOnly` | No client ever writes the property. Absent from every create and update input and from the form. Rejected with `400` if a payload carries it. |
 | `createOnly` | The client writes it only at creation. Absent from update inputs, disabled in the `edit` form, rejected with `400` on update. |
-| `readonly` | Deprecated alias of `readOnly`. Normalized to `readOnly` with one warning per property. |
 | `hasAssistant` | `false` excludes the property from the fields the assistant may fill, on a module with `hasAssistant: true`. See [Enable the assistant on a module](../../guides/frontend/enable-the-assistant-on-a-module/). |
 
 An auto-increment property is treated as `readOnly` in the generated field schema without declaring it.
@@ -79,7 +77,6 @@ Each message names the file and the property, and nothing is written.
 | Declaration | Why it fails | Remedy |
 | --- | --- | --- |
 | `readOnly` and `createOnly` on one property | A winner cannot be guessed without changing the contract. | Keep one. |
-| `readOnly` and `readonly` on one property | Same. | Keep `readOnly`. |
 | `createOnly` on a `type: relationship` property | A many-to-many or navigation property has no scalar entry for the flag to attach to. | Drop the flag. A many-to-one foreign key (`type: id` with a `relationship` block) is allowed. |
 | `createOnly` on the primary key | The update-by-id handler still reads the key from the payload. | Drop the flag. |
 | `createOnly` on an `autoIncrement` property | The property is already `readOnly`, so the flag would do nothing. | Drop the flag. |

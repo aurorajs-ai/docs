@@ -63,7 +63,7 @@ For that internal write the generator emits payload types in `<bc>-<module>.payl
 - **Some combinations fail at generation, by design.** `createOnly` is refused on a primary key, an `autoIncrement` property, an `isI18n` property and a navigation relationship (a many-to-one foreign key is allowed: the client picks the parent once). `readOnly` with `isI18n` is refused under the embedded strategy and accepted under `i18nStrategy: table`. Every error names the file and the property.
 - **`createOnly` needs `upsert` excluded.** The generated `upsert` takes the update input, which no longer carries the field. List `upsert` in `excludedOperations` or drop the flag. See [Exclude CLI-generated APIs from a module](../../../guides/backend/exclude-generated-apis/).
 - **A hand-written write handler picks its own `operation`.** A handler that drives a generated service outside the generator's wiring, such as one over `updateAndIncrement`, must pass `operation: 'update'` itself on an aggregate with `createOnly` properties. Omitting it does not compile.
-- **`readonly` is a deprecated alias.** The loader still accepts it, normalizes it to `readOnly` and warns once per property. Declaring both spellings on one property is an error.
+- **The key is `readOnly`, with a capital O.** The generator ignores a key it does not know and prints no warning, so a property declared `readonly` is not protected.
 - **Three older hand-written guards stay.** `iam/account`, `hub/app` and the `tools` custom-field definitions freeze fields by hand with their own error codes. `createOnly` is the mechanism for new fields; those guards are not migrated.
 
 ## Related

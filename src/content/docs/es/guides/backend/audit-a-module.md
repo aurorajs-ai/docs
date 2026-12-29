@@ -1,11 +1,11 @@
 ---
 title: Audita un módulo
-description: Declara el bloque auditing en un módulo o en un pivote, oculta sus columnas sensibles, regenera, concede el acceso de lectura y migra un proyecto que aún usa hasAuditing.
+description: Declara el bloque auditing en un módulo o en un pivote, oculta sus columnas sensibles, regenera y concede el acceso de lectura.
 ---
 
 ## Objetivo
 
-Registrar cada escritura de una entidad en el log de cambios de datos, con las columnas sensibles ocultas, y migrar un módulo que aún declara `hasAuditing`.
+Registrar cada escritura de una entidad en el log de cambios de datos, con las columnas sensibles ocultas.
 
 ## Antes de empezar
 
@@ -63,21 +63,6 @@ Registrar cada escritura de una entidad en el log de cambios de datos, con las c
 
 5. **Concede el permiso de lectura.** Los registros se leen a través de `auditing/data-change` con el permiso `auditing.dataChange.get`, sembrado para los administradores. Dáselo a cualquier otro rol que deba ver el log.
 
-### Migra un módulo que declara `hasAuditing`
-
-1. **Actualiza** `@aurorajs.dev/core-back` y la CLI a la 7.0.0.
-2. **Sustituye la clave.** `catalyst generate` ahora falla con `hasAuditing` y nombra el módulo y el reemplazo:
-
-   | Antes | Después |
-   | --- | --- |
-   | `hasAuditing: true` | `auditing:` con `isActive: true` |
-   | `hasAuditing: false` | elimina la clave |
-
-   Haz lo mismo en cada bloque `pivot`. Añade `excludedFields` y `maskedFields` donde una columna no deba llegar al log.
-3. **Regenera** cada módulo que hayas cambiado, como en el paso 3.
-4. **Corrige los errores de compilación.** `@Auditing()`, `AuditingMeta`, `AuditingAccount`, `RepositoryOptions.auditing` y `AuditingRunner` ya no existen. Elimina cada `repositoryOptions: { auditing }` que pase tu código; el verificador de tipos los lista. Un enlace propio de `AuditingRunner` pasa a ser el enlace generado de `AuditingWriter`, y nada sustituye al antiguo no-op.
-5. **Aplica la migración.** La versión añade la tabla `auditing_data_change`; asegúrate de aplicar la migración que la crea, como en [Gestionar migraciones de esquema](../manage-schema-migrations/).
-
 ## Comprueba que funciona
 
 - Actualiza una fila auditada a través de la API y abre el listado de cambios de datos en la aplicación de administración: un registro `UPDATED`, con el valor anterior y el nuevo de las columnas cambiadas, tu cuenta como actor y el `correlationId` de la petición.
@@ -86,15 +71,11 @@ Registrar cada escritura de una entidad en el log de cambios de datos, con las c
 
 ## Solución de problemas
 
-**`declares the legacy "hasAuditing" key`.** Sustituye la clave como indica la tabla de migración.
-
 **`lists "<name>" in "auditing.maskedFields", but ...`.** Cada nombre debe ser una propiedad de la misma definición que corresponda a una columna. Una relación, un nombre desconocido o un nombre en las dos listas detiene la generación antes de escribir ningún archivo.
 
 **`RequestContextNotOpenError` al arrancar la app.** Un seeder o un hook de arranque escribe una entidad auditada sin contexto. Envuélvelo como en el paso 4.
 
 **No se registra nada.** Busca en el log de arranque la línea que dice que la auditoría de cambios de datos está desactivada: `AUDITING_DATA_CHANGE_ENABLED=false` la apaga en todos los repositorios. Consulta la [referencia del manifiesto de paquete](../../../reference/package-manifest/#variables-de-entorno-que-escribe-un-paquete).
-
-**El editor marca la clave `auditing`.** El bloque `auditing` pertenece a la gramática de módulo `aurora-3.0.json`. Hasta que se fusione la pull request de SchemaStore que la publica, los editores que leen el esquema de SchemaStore validan contra la versión anterior; la generación no depende de eso.
 
 ## Relacionado
 

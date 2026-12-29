@@ -15,7 +15,7 @@ El archivo se llama siempre `<module>.module.yaml`, uno por módulo, directament
 | `hasTenant` | booleano | Las lecturas y escrituras generadas se acotan a los tenants del llamante. Consulta [Alcance por tenant](../../concepts/backend/tenant-scope/). |
 | `hasCustomFields` | booleano | Activa en el agregado los campos personalizados en tiempo de ejecución. Consulta la [referencia de campos personalizados](../custom-fields/). |
 | `excludedOperations` | lista | Operaciones que el generador no emite. Consulta [Excluir APIs](../../guides/backend/exclude-generated-apis/). |
-| `auditing` | mapa | Registra cada escritura del agregado en el log de cambios de datos. Sustituye a `hasAuditing`. Consulta [El bloque `auditing`](#el-bloque-auditing). |
+| `auditing` | mapa | Registra cada escritura del agregado en el log de cambios de datos. Consulta [El bloque `auditing`](#el-bloque-auditing). |
 | `hasMcp` | booleano | Expone el módulo, en solo lectura, a través del servidor MCP del paquete `mcp`. El field schema generado lleva las descripciones de las propiedades y una entrada de módulo MCP, registrada en `project.composition.ts`. Sin él, el field schema no cambia. Consulta [Exponer módulos a Claude mediante MCP](../../guides/backend/expose-modules-through-mcp/). |
 
 `hasMcp` tiene que ser un booleano literal, o la carga falla nombrando el módulo. Un módulo que declara `hasMcp: true` e incluye `paginate` en `excludedOperations` hace fallar la generación con `[mcp-requires-paginate ERROR]` antes de escribir ningún fichero. El flag solo afecta al módulo que lo declara, nunca a sus hijos.
@@ -45,7 +45,6 @@ Cada mensaje nombra la ruta del YAML y el módulo, y no se escribe nada.
 
 | Declaración | Por qué falla | Remedio |
 | --- | --- | --- |
-| `hasAuditing` (cualquier valor, en módulo o pivote) | La clave se eliminó. | Usa `auditing: { isActive: true }`, o quita la clave para `false`. |
 | Una clave de `auditing` distinta de `isActive`, `excludedFields`, `maskedFields` | Clave desconocida. | Quítala. |
 | `isActive` ausente o que no es booleano | Es obligatoria dentro del bloque. | Declara un `true` o `false` literal. |
 | Una lista que no es una lista de nombres | Tipo incorrecto. | Escribe una lista YAML. |
@@ -55,7 +54,7 @@ Cada mensaje nombra la ruta del YAML y el módulo, y no se escribe nada.
 
 ### Versión de la gramática
 
-El bloque `auditing` pertenece a la gramática de módulo `aurora-3.0.json`, una versión mayor nueva porque eliminar `hasAuditing` es un cambio incompatible. Las versiones anteriores siguen publicadas sin cambios. La pull request de SchemaStore que publica `aurora-3.0.json` está pendiente: hasta que se fusione, los editores que leen SchemaStore validan contra la versión anterior, y la generación no se ve afectada. `catalyst sheets push` y `pull` asignan `auditing.isActive` a la columna de auditoría de la hoja y conservan las dos listas que ya estén en el YAML.
+El bloque `auditing` pertenece a la gramática de módulo `aurora-3.0.json`, publicada en SchemaStore. Los editores que leen SchemaStore validan con ella cada `blueprint/*/*.module.yaml`. `catalyst sheets push` y `pull` asignan `auditing.isActive` a la columna de auditoría de la hoja y conservan las dos listas que ya estén en el YAML.
 
 ## Flags de propiedad
 
@@ -65,7 +64,6 @@ Se declaran en una entrada de `aggregateProperties`. Todos deben ser booleanos l
 | --- | --- |
 | `readOnly` | Ningún cliente escribe la propiedad. No aparece en ningún input de creación ni de actualización ni en el formulario. Se rechaza con `400` si un payload la incluye. |
 | `createOnly` | El cliente la escribe solo al crear. No aparece en los inputs de actualización, se deshabilita en el formulario `edit` y se rechaza con `400` al actualizar. |
-| `readonly` | Alias obsoleto de `readOnly`. Se normaliza a `readOnly` con un aviso por propiedad. |
 | `hasAssistant` | `false` excluye la propiedad de los campos que el asistente puede rellenar, en un módulo con `hasAssistant: true`. Consulta [Activar el asistente en un módulo](../../guides/frontend/enable-the-assistant-on-a-module/). |
 
 Una propiedad autoincremental se trata como `readOnly` en el field schema generado sin que lo declares.
@@ -79,7 +77,6 @@ Cada mensaje nombra el archivo y la propiedad, y no se escribe nada.
 | Declaración | Por qué falla | Remedio |
 | --- | --- | --- |
 | `readOnly` y `createOnly` en una propiedad | No se puede adivinar un ganador sin cambiar el contrato. | Deja uno. |
-| `readOnly` y `readonly` en una propiedad | Igual. | Deja `readOnly`. |
 | `createOnly` en una propiedad `type: relationship` | Una propiedad many-to-many o de navegación no tiene una entrada escalar a la que enganchar el flag. | Quita el flag. Una clave foránea many-to-one (`type: id` con un bloque `relationship`) sí se permite. |
 | `createOnly` en la clave primaria | El handler de actualización por id sigue leyendo la clave del payload. | Quita el flag. |
 | `createOnly` en una propiedad `autoIncrement` | La propiedad ya es `readOnly`, así que el flag no haría nada. | Quita el flag. |

@@ -81,14 +81,22 @@ Desde la CLI 5.2.0 el render escribe en `blueprint/<bc>/` los `*.module.yaml` de
 2. **Declara la relación** en tu módulo, apuntando `modulePath` al bounded context del paquete (por ejemplo `iam/account`; consulta la [referencia del YAML de módulo](../../../reference/module-yaml/#claves-de-relación)).
 3. **Genera el módulo** con `catalyst generate`. El destino ya se resuelve.
 
-### Migrar un paquete que la CLI ya no incluye
+### Asumir un paquete que la CLI ya no incluye
 
-Tres paquetes salieron de la CLI. Las migraciones se hacen una sola vez y a mano, y el README de la CLI contiene los procedimientos completos («Install a framework solution from its repository» y «Leave a package the CLI no longer ships»). Así es cada una:
+`catalyst upgrade` rechaza un lockfile que contiene un paquete que la CLI ya no incluye. Si el proyecto conserva ese código, pasa a ser suyo:
 
-- **`business-partner-portal` bloqueado por nombre simple.** `catalyst upgrade` rechaza el nombre simple, y `catalyst add --from` se niega porque el `cliVersion` del lockfile difiere de la CLI en ejecución, así que edita el lockfile a mano una vez. En un `main` limpio y con `aurora/scaffold` presente, sustituye `- business-partner-portal` por `- name: business-partner-portal` más `source: <repository-url>`, haz commit y ejecuta `catalyst upgrade`.
-- **`production-planning`.** Ahora es una solución de cliente: su código pertenece al proyecto del cliente. Quítalo de `aurora.lock.yaml`, ejecuta `catalyst upgrade`, restaura los archivos que la fusión borró con `git checkout ORIG_HEAD -- <paths>` y registra su bounded context a mano en los dos `project.composition.ts`. Antes de actualizar, copia al proyecto lo que el monorepo tenga de él y el proyecto no, como sus archivos `*.module.yaml`.
+1. **Quita el paquete de `aurora.lock.yaml`** en un `main` limpio y haz commit.
+2. **Ejecuta `catalyst upgrade`.** La fusión borra los archivos del paquete que el proyecto nunca cambió. Un archivo que el proyecto sí cambió aparece como conflicto de modificación y borrado: consérvalo con `git add <archivo>`.
+3. **Restaura los archivos borrados** desde el commit anterior a la fusión.
 
-- **`authorization-code`.** Su código llega con `identity`. Quita su línea de `aurora.lock.yaml`, haz commit y ejecuta `catalyst upgrade`. Consulta [Actualizar a la sesión de navegador](../../backend/upgrade-to-the-browser-session/).
+   ```bash
+   git checkout ORIG_HEAD -- <rutas>
+   ```
+
+4. **Registra a mano el bounded context** en los dos archivos `project.composition.ts`.
+5. **Ejecuta `pnpm back:graphql:types`, compila las dos aplicaciones y haz commit.** Después sube `main` y `aurora/scaffold`.
+
+El README de la CLI enumera las rutas que hay que restaurar y las entradas que hay que registrar («Leave a package the CLI no longer ships»).
 
 ### Deshacer o restaurar
 
@@ -105,11 +113,10 @@ Tres paquetes salieron de la CLI. Las migraciones se hacen una sola vez y a mano
 ## Solución de problemas
 
 - **`catalyst add` dice que la versión de la CLI difiere de la del lockfile.** Ejecuta antes `catalyst upgrade`: `add` renderiza paquetes solo en la versión del lockfile.
-- **La CLI dice que no encuentra `aurora.lock.yaml`.** El proyecto es anterior al lockfile. Adóptalo primero a mano: el README de la CLI describe dos caminos.
+- **La CLI dice que no encuentra `aurora.lock.yaml`.** Ejecuta el comando desde la raíz de un proyecto creado con `catalyst new`, que incluye ese archivo en un commit.
 - **Falló un paso posterior a la fusión, por ejemplo la instalación sin red.** El comando se detiene con código distinto de cero tras el commit de fusión, nombra el paso fallido y los que no se ejecutaron, e imprime las claves `.env` pendientes. Una nueva ejecución encuentra el paquete ya instalado, así que ejecuta tú los pasos indicados.
 - **`catalyst add --from` o `catalyst upgrade` se detiene al descargar.** El repositorio no es accesible con tus credenciales de git, o no tiene una etiqueta igual a la versión de la CLI. El mensaje nombra la entrada, la URL y la etiqueta. Arregla el acceso, o pide a quien la mantiene que publique la etiqueta, y vuelve a ejecutar: no se escribió nada.
 - **`catalyst add --from` rechaza el nombre del paquete.** El nombre es uno de los que incluye la CLI, o la CLI en ejecución difiere del `cliVersion` del lockfile. En el segundo caso ejecuta antes `catalyst upgrade`.
-- **`pnpm br:validate` falla tras un upgrade y nombra reglas en estado `derogated`.** El proyecto conserva reglas de negocio derogadas dentro de sus ficheros de agregado. Ejecuta una sola vez `npx tsx scripts/business-rules/migrate-tombstones.ts`; consulta [Mantener el catálogo de business rules](../maintain-business-rules/#mover-las-reglas-derogadas-a-lápidas).
 - **Desapareció una edición en un archivo de composición generado.** Esos archivos se generan completos a partir de los manifiestos. Mueve tu cableado a `backend/src/project.composition.ts` o a `frontend/src/app/project.composition.ts`.
 - **`catalyst generate` falla con `relationship.modulePath "iam/account" does not name an existing schema`.** Al proyecto le falta el YAML de ese bounded context del paquete. Comprueba que el paquete está en `aurora.lock.yaml` y ejecuta `catalyst upgrade` con la CLI 5.2.0 o posterior. Si ningún paquete instalado aporta el destino, el error es correcto: añade el paquete o escribe el módulo.
 

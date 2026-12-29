@@ -123,16 +123,6 @@ A tombstone keeps three things the aggregate file no longer carries: the ID stay
 
 `/business-rules:promote` does steps 2 and 3 for every `deroga` of an archived proposal, with today's date and the archived change as `Cambio`. It leaves `Sucesoras` as `—`, and Claude fills in the successor ID in the second half of the command, once the new rule has its real number.
 
-### Move derogated rules to tombstones
-
-A project whose aggregate files still hold rules in state `derogated` fails `pnpm br:validate`. The error names each rule and the migration script. Run it once:
-
-```bash
-npx tsx scripts/business-rules/migrate-tombstones.ts
-```
-
-For every derogated rule, the script reads the date, the change and the successor IDs from its `### Derogación` note, removes the section and appends the tombstone row. It prints one review line per moved rule: check the successors, because a note that mentions a related rule rather than a replacement yields a wrong one. A rule whose note has no date or names no change stays in place and the script exits `1`: add the missing line to the note and run it again. Then run `pnpm br:generate && pnpm br:validate` and commit. The scripts ship with the project template, so `catalyst upgrade` brings them.
-
 ### Modify a rule (= derogate + create)
 
 Modifying the semantics of a rule is structurally a derogation + a new rule. Follow the two procedures above in order.

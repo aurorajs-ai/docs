@@ -9,8 +9,6 @@ Algunas instalaciones tienen que poder responder «¿quién cambió esta fila, c
 
 Catalyst audita en el repositorio. Declaras en el YAML del módulo que una entidad está auditada, y desde ese momento cada escritura a través de su repositorio deja un registro por fila afectada, en la **misma transacción de base de datos** que la escritura: o se confirman las dos, o se deshacen las dos. Da igual quién escriba (una llamada a la API, un servicio interno, un job, un seeder), y ningún llamante decide en cada llamada si se audita.
 
-Esto sustituye al antiguo flag `hasAuditing: true`, que prometía una traza y no escribía nada. Llegó como cambio incompatible en `@aurorajs.dev/core-back` 7.0.0 y en `catalyst-cli` 7.0.0.
-
 ## Cómo funciona
 
 ### El YAML es el único disparador
@@ -54,7 +52,7 @@ Un registro por fila afectada. `auditableId` es el `id` de la fila, y solo es nu
 
 El delta es por columna: una columna cuyo valor difiere aparece **entera** en los dos lados, porque un fragmento de una columna `jsonb` ni se puede enmascarar por columna ni lo puede leer una persona. Un update cuyo delta queda vacío tras las exclusiones no escribe nada. Una inserción masiva o un upsert con objetivo de conflicto registra solo las filas que de verdad insertó o cambió, así que repetir el mismo seed en cada arranque no escribe registros.
 
-El registro no guarda cuerpo de la petición, ip, user agent, params, query ni método. El mecanismo anterior los capturaba; este no.
+El registro no guarda cuerpo de la petición, ip, user agent, params, query ni método.
 
 ### Qué se oculta
 
@@ -87,16 +85,14 @@ A propósito no existe un interruptor en key-value. Un administrador con permiso
 - Un cliente necesita el historial de cambios de una entidad, con actor y valores.
 - Añades una entidad con columnas sensibles y tienes que decidir qué puede mostrar el log.
 - Ves `RequestContextNotOpenError` en un seeder o en un hook de arranque que escribe una entidad auditada.
-- Actualizas un proyecto que usaba `hasAuditing` y `catalyst generate` rechaza la clave antigua.
 
 ## Compromisos y límites
 
 - **Las escrituras que no pasan por el repositorio no se auditan.** El SQL en crudo, `db.execute` y los triggers de la base de datos lo esquivan; auditarlos es responsabilidad del desarrollador.
 - **Toda escritura auditada abre o se une a una transacción.** El coste es un viaje a la base de datos y una fila. Con `AUDITING_DATA_CHANGE_ENABLED=false` los repositorios siguen abriéndola y haciendo la lectura previa; solo desaparece la inserción.
-- **No hay rollback de cambios registrados.** La función antigua que reproducía un registro hacia atrás no forma parte de esta.
+- **No hay rollback de cambios registrados.** Nada reproduce un registro hacia atrás.
 - **No hay enmascarado parcial.** Una columna se muestra o aparece como `[masked]`; no existe «últimos cuatro dígitos». La forma de lista deja sitio para añadirlo.
 - **El registro es inmutable.** Ninguna API lo actualiza ni lo borra; solo la purga de retención elimina registros.
-- **La actualización es incompatible.** `AuditingRunner` pasó a ser `AuditingWriter`, se eliminaron `@Auditing()`, `AuditingMeta` y `RepositoryOptions.auditing`, y la generación rechaza `hasAuditing`. Para la migración, consulta [Audita un módulo](../../../guides/backend/audit-a-module/).
 - **La comunicación HTTP es un registro hermano**, que no se cubre aquí: el agregado `auditing/http-communication` guarda las llamadas salientes de las integraciones declaradas, con su propia clave de retención y su propio interruptor. Consulta [Monitorización de comunicaciones HTTP](../http-communication-monitoring/).
 
 ## Relacionado
