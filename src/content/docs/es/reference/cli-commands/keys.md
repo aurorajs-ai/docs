@@ -25,7 +25,8 @@ FLAGS
                         environment that has no pair yet: provision uploads the new one over the pair in use.
 
 DESCRIPTION
-  Generate RSA private key and public key (defaults to ./backend/.keys, or the pair of one deployment environment with --env)
+  Generate RSA private key and public key (defaults to ./backend/.keys, or the pair of one deployment environment with
+  --env)
 
 EXAMPLES
   $ catalyst keys
