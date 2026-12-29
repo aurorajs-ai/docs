@@ -33,12 +33,21 @@ The design removes all three with one rule: **every task has one developer, and 
 
 **One daemon per repository.** On macOS, one `launchd` agent per repository, labelled `dev.aurora.backlog-dispatch.<repository>`, runs the dispatcher. Two repositories on one machine run two agents with their own lock, slots and logs.
 
+**Task numbers.** Backlog.md takes the next number from the files of the clone, so two developers who create a task at the same moment would get the same one. `pnpm backlog:create` prevents it. It takes the fields of `backlog task create`, publishes the task on `main` and only then shows its number:
+
+```bash
+pnpm backlog:create "Export orders to CSV" --ac "The file has a header row"
+```
+
+If a colleague publishes first, the command creates your task again over the updated `main`, with the next number. If it cannot publish, for example without a network, it says that the task was not created and leaves nothing behind. You can run it from a worktree: the task goes to the main checkout. The assistant and the dispatched workers create their tasks the same way.
+
 ## When it applies
 
 - You add a second developer to a project.
 - A task of yours waits on a dependency that belongs to a colleague.
 - A task you queued ends in `Blocked` with a comment about its assignee.
 - Dispatch stops and reports a dirty main checkout or a rebase conflict.
+- You create a task while a colleague creates another one.
 
 ## Trade-offs and limits
 
@@ -46,7 +55,9 @@ The design removes all three with one rule: **every task has one developer, and 
 - **Latency.** A `Done` takes up to one pass on each side to propagate. A status change triggers a pass at once on the machine where it happens.
 - **No branch protection on `main`.** The harness imposes a pull request for code. Board commits, made by the dispatchers, go by direct push, and a rule requiring pull requests would reject all of them. A developer who pushes code to `main` outside the flow owns that risk.
 - **No cap across repositories.** The limit of parallel workers is per repository, so several repositories on one machine multiply concurrent workers.
-- **A hand edit of a colleague's task** can make the rebase conflict. The pass aborts the rebase, names the paths and selects nothing until a person resolves it.
+- **A hand edit of a colleague's task** can make the rebase conflict. The pass aborts the rebase, names the paths and selects nothing until a person resolves it. For the same reason the assistant does not edit a task that is assigned to someone else, not even with a comment: it tells you what to say to its developer.
+- **A task created in the browser or with `backlog task create`** reaches the other clones only with the next pass, so its number can be repeated until then.
+- **Creating a task needs a clean main checkout**, like a pass: a change to a tracked file outside `.backlog/` stops the command, which names the cause.
 
 ## Related
 
