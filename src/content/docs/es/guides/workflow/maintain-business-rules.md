@@ -123,16 +123,6 @@ La lápida conserva tres cosas que el fichero del agregado ya no lleva: el ID qu
 
 `/business-rules:promote` hace los pasos 2 y 3 por cada `deroga` de una propuesta archivada, con la fecha de hoy y el cambio archivado como `Cambio`. Deja `Sucesoras` en `—`, y Claude rellena el ID de la sucesora en la segunda mitad del comando, cuando la regla nueva ya tiene su número real.
 
-### Mover las reglas derogadas a lápidas
-
-Un proyecto cuyos ficheros de agregado aún contienen reglas en estado `derogated` falla en `pnpm br:validate`. El error nombra cada regla y el script de migración. Ejecútalo una sola vez:
-
-```bash
-npx tsx scripts/business-rules/migrate-tombstones.ts
-```
-
-Por cada regla derogada, el script lee la fecha, el cambio y los IDs de las sucesoras de su nota `### Derogación`, elimina la sección y añade la fila de lápida. Imprime una línea de revisión por cada regla movida: comprueba las sucesoras, porque una nota que menciona una regla relacionada y no una sustituta produce una sucesora errónea. Una regla cuya nota no tiene fecha o no nombra ningún cambio se queda donde está y el script termina con código `1`: añade la línea que falta a la nota y vuelve a ejecutarlo. Después ejecuta `pnpm br:generate && pnpm br:validate` y haz commit. Los scripts viajan en la plantilla del proyecto, así que `catalyst upgrade` los trae.
-
 ### Modificar una regla (= derogar + crear)
 
 Modificar la semántica de una regla es estructuralmente una derogación + una regla nueva. Encadena los dos procedimientos anteriores en orden.

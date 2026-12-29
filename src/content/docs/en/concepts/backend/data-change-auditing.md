@@ -9,8 +9,6 @@ Some installations must answer "who changed this row, when, and what did it say 
 
 Catalyst audits at the repository. You declare, in the module YAML, that an entity is audited. From then on every write through its repository leaves one record per affected row, in the **same database transaction** as the write: both commit, or both roll back. Whoever writes (an API call, an internal service, a job, a seeder) makes no difference, and no caller decides per call whether to audit.
 
-This replaces the former `hasAuditing: true` flag, which promised a trail and wrote nothing. It shipped as a breaking change in `@aurorajs.dev/core-back` 7.0.0 and `catalyst-cli` 7.0.0.
-
 ## How it works
 
 ### The YAML is the only trigger
@@ -54,7 +52,7 @@ One record per affected row. `auditableId` is the row `id`, and null only for a 
 
 The delta is per column: a column whose value differs appears **whole** on both sides, because a fragment of a `jsonb` column can neither be masked per column nor read by a person. An update whose delta is empty after the exclusions writes nothing. A bulk insert or upsert with a conflict target records only the rows it really inserted or changed, so repeating the same seed on every boot writes no records.
 
-The record holds no request body, ip, user agent, params, query or method. They were captured by the legacy mechanism, and they are not part of this one.
+The record holds no request body, ip, user agent, params, query or method.
 
 ### What is hidden
 
@@ -87,16 +85,14 @@ There is deliberately no key-value switch. An administrator with key-value permi
 - A client needs the history of changes to an entity, with actor and values.
 - You add an entity that holds sensitive columns and must decide what the log may show.
 - You see `RequestContextNotOpenError` from a seeder or a boot hook that writes an audited entity.
-- You upgrade a project from `hasAuditing` and `catalyst generate` rejects the old key.
 
 ## Trade-offs and limits
 
 - **Writes outside the repository are not audited.** Raw SQL, `db.execute` and database triggers bypass it; auditing them is the developer's responsibility.
 - **Every audited write opens or joins a transaction.** The cost is one round trip and one row. With `AUDITING_DATA_CHANGE_ENABLED=false` the repositories still open it and do the pre-read; only the insert disappears.
-- **No rollback of recorded changes.** The legacy feature that replayed a record backwards is not part of this one.
+- **No rollback of recorded changes.** Nothing replays a record backwards.
 - **No partial masking.** A column is either shown or `[masked]`; "last four digits" does not exist. The list form leaves room to add it.
 - **The record is immutable.** No API updates or deletes it; only the retention purge removes records.
-- **Breaking upgrade.** `AuditingRunner` became `AuditingWriter`, `@Auditing()`, `AuditingMeta` and `RepositoryOptions.auditing` were removed, and `hasAuditing` is rejected by generation. See [Audit a module](../../../guides/backend/audit-a-module/) for the migration.
 - **HTTP communication is a sibling record**, not covered here: the aggregate `auditing/http-communication` logs outbound calls of declared integrations, with its own retention key and switch. See [HTTP communication monitoring](../http-communication-monitoring/).
 
 ## Related

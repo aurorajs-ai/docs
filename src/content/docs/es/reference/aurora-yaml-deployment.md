@@ -180,13 +180,11 @@ Cada entorno tiene su propio par en `<back.dir>/.keys/`, junto a la clave age: `
 | Faltan los dos | No | Genera un par, lo escribe en esos archivos y lo sube |
 | Falta solo uno | No | Se detiene y no genera nada |
 
-Cuando `provision` se detiene porque el entorno ya tiene un par, ejecútalo desde el checkout que tiene esos archivos, o cópialos desde allí. Nunca copies el par de otro entorno.
+Cuando `provision` se detiene porque el entorno ya tiene un par, ejecútalo desde el checkout que tiene esos archivos, o cópialos desde allí. Nunca copies el par de otro entorno: si no sabes a cuál pertenece un par, [compara su `kid`](../../guides/workflow/deploy-to-coolify/#identifica-el-par-de-claves-oauth-de-un-entorno).
 
 [`catalyst keys --env <env>`](../cli-commands/keys/) crea el par de un entorno nuevo antes de su primer `provision` y nunca sobrescribe un archivo. No lo ejecutes para un entorno que ya usa un par: el siguiente `provision` subiría el nuevo encima.
 
 Git ignora estos archivos (`backend/.gitignore`), así que un clon nuevo o un worktree de git no los tiene. En un worktree, `pnpm dev` (mediante `scripts/worktree-link.sh`) enlaza `backend/.keys` desde el checkout principal, y con ella los pares de todos los entornos.
-
-Si tu proyecto todavía tiene `<back.dir>/oauth-private.key` y `oauth-public.key` fuera de `.keys/`, consulta [Da a cada entorno sus propios archivos de claves OAuth](../../guides/workflow/deploy-to-coolify/#da-a-cada-entorno-sus-propios-archivos-de-claves-oauth).
 
 ## Secretos y variables de GitHub
 

@@ -5,7 +5,7 @@ description: Move an installed project with identity to the browser session — 
 
 ## Goal
 
-Bring a project with `identity`, or a satellite that used the retired `authorization-code` package, to the version where the web application holds no token.
+Bring a project with `identity` to the version where the web application holds no token.
 
 ## Before you start
 
@@ -29,23 +29,19 @@ Bring a project with `identity`, or a satellite that used the retired `authoriza
 
 2. **If the project has a mobile application, move it to its own OAuth application.** Register a public application `aurora-mobile` as in [Run and configure the mobile application](../../mobile/run-and-configure-the-mobile-application/), set that code in `oAuth.applicationCode`, and publish that version before you deploy the backend. The application `aurora` becomes confidential, and the mobile application cannot hold a secret.
 
-3. **If `aurora.lock.yaml` lists `authorization-code`, remove that line** on a clean `main` and commit. The CLI refuses to work until it is gone, because its code now arrives with `identity`. A satellite whose lockfile does not list `identity` must also install it, after the upgrade, with `catalyst add identity`.
-
-4. **Upgrade the project.**
+3. **Upgrade the project.**
 
    ```bash
    catalyst upgrade
    ```
 
-   If you had changed `authorization-code.module.ts`, the merge stops with a modify/delete conflict. Move your additions to `backend/src/@api/o-auth/o-auth.module.ts`, run `git rm` on the old file and commit.
-
-5. **Generate the migration of the session table.**
+4. **Generate the migration of the session table.**
 
    ```bash
    pnpm db:generate --name identity
    ```
 
-6. **In `local-provider` mode, make `aurora` confidential.** First check that no satellite or integration uses `aurora` as a public client. Then create an empty migration:
+5. **In `local-provider` mode, make `aurora` confidential.** First check that no satellite or integration uses `aurora` as a public client. Then create an empty migration:
 
    ```bash
    pnpm db:generate --name confidential-aurora --custom
@@ -61,7 +57,7 @@ Bring a project with `identity`, or a satellite that used the retired `authoriza
 
    The next boot stores the hash of `OAUTH_APPLICATION_SECRET`. It never replaces a secret that is already stored.
 
-7. **Deploy the backend and the frontend together.** An old frontend cannot sign in against the new backend.
+6. **Deploy the backend and the frontend together.** An old frontend cannot sign in against the new backend.
 
 ## Verify it worked
 
@@ -73,7 +69,7 @@ Bring a project with `identity`, or a satellite that used the retired `authoriza
 ## Troubleshooting
 
 - **The backend stops with `OAUTH_APPLICATION_SECRET is required when OAUTH_STRATEGY=local-provider`.** Set the variable in that environment. The same applies to `OAUTH_APPLICATION_CODE`.
-- **Every web sign-in ends on `/callback-error`.** The migration of step 6 did not run, or the stored secret is not the one in `OAUTH_APPLICATION_SECRET`. A stored secret is never replaced at boot: change it in the application's record in the administration panel.
+- **Every web sign-in ends on `/callback-error`.** The migration of step 5 did not run, or the stored secret is not the one in `OAUTH_APPLICATION_SECRET`. A stored secret is never replaced at boot: change it in the application's record in the administration panel.
 - **Sign-in seems to work and returns to the sign-in page.** The browser dropped the cookie. Over plain HTTP, set `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`. Over HTTPS, check that the frontend and the backend are same-site.
 - **Requests answer `403`.** The origin of the frontend is not in `APP_CORS_ORIGIN`, or a client of your own uses the cookie without the header `X-Aurora-Session`.
 - **You must go back.** Deploy the previous version of both halves and set `aurora` back to `NONE` with a null secret. The new table can stay. Every user signs in again.

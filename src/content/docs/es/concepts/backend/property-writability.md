@@ -63,7 +63,7 @@ Para esa escritura interna el generador emite tipos de payload en `<bc>-<module>
 - **Algunas combinaciones fallan al generar, a propósito.** `createOnly` se rechaza en una clave primaria, en una propiedad `autoIncrement`, en una propiedad `isI18n` y en una relación de navegación (una clave foránea many-to-one sí se permite: el cliente elige el padre una vez). `readOnly` con `isI18n` se rechaza con la estrategia embedded y se acepta con `i18nStrategy: table`. Cada error nombra el archivo y la propiedad.
 - **`createOnly` exige excluir `upsert`.** El `upsert` generado recibe el input de actualización, que ya no lleva el campo. Añade `upsert` a `excludedOperations` o quita el flag. Consulta [Excluir APIs](../../../guides/backend/exclude-generated-apis/).
 - **Un handler de escritura manual elige su propia `operation`.** Un handler que usa un servicio generado fuera del cableado del generador, como uno sobre `updateAndIncrement`, debe pasar `operation: 'update'` él mismo en un agregado con propiedades `createOnly`. Si la omites, no compila.
-- **`readonly` es un alias obsoleto.** El cargador aún lo acepta, lo normaliza a `readOnly` y avisa una vez por propiedad. Declarar ambas grafías en una propiedad es un error.
+- **La clave es `readOnly`, con la O mayúscula.** El generador ignora sin avisar una clave que no conoce, así que una propiedad declarada con `readonly` no queda protegida.
 - **Tres guardas manuales anteriores se mantienen.** `iam/account`, `hub/app` y las definiciones de campos personalizados de `tools` congelan campos a mano con sus propios códigos de error. `createOnly` es el mecanismo para campos nuevos; esas guardas no se migran.
 
 ## Relacionado

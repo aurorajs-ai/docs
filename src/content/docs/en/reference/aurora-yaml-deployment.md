@@ -180,13 +180,11 @@ Each environment has its own pair in `<back.dir>/.keys/`, beside the age key: `o
 | Both are missing | No | Generates a pair, writes it to those files and uploads it |
 | Only one is missing | No | Stops and generates nothing |
 
-When `provision` stops because the environment already holds a pair, run it from the checkout that has those files, or copy them from there. Never copy the pair of another environment.
+When `provision` stops because the environment already holds a pair, run it from the checkout that has those files, or copy them from there. Never copy the pair of another environment: if you do not know which one a pair belongs to, [compare its `kid`](../../guides/workflow/deploy-to-coolify/#identify-the-oauth-key-pair-of-an-environment).
 
 [`catalyst keys --env <env>`](../cli-commands/keys/) creates the pair of a new environment before its first `provision`, and never overwrites a file. Do not run it for an environment that already uses a pair: the next `provision` would upload the new one over it.
 
 The files are ignored by git (`backend/.gitignore`), so a new clone or a git worktree does not have them. In a worktree, `pnpm dev` (through `scripts/worktree-link.sh`) links `backend/.keys` from the main checkout, and with it the pairs of every environment.
-
-If your project still has `<back.dir>/oauth-private.key` and `oauth-public.key` outside `.keys/`, see [Give each environment its own OAuth key files](../../guides/workflow/deploy-to-coolify/#give-each-environment-its-own-oauth-key-files).
 
 ## GitHub secrets and variables
 

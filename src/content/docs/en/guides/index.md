@@ -14,7 +14,7 @@ If you are new to Aurora, start with the [tutorials](../tutorials/) instead.
 - **[Add custom fields to a module](./backend/add-custom-fields-to-a-module/)** — opt a module into runtime custom fields and define the first group and field.
 - **[Adopt the state machine in a module](./backend/adopt-the-state-machine/)** — register a machine at boot, enter items at the initial state and move them through the transition port.
 - **[Field-schema decorators](./backend/apply-field-schema-decorators/)** — validate payloads and format return values with `@ApplySchema`, `@Format` and `@Sanitize`.
-- **[Audit a module](./backend/audit-a-module/)** — declare the `auditing` block on a module or pivot, hide sensitive columns, grant read access and migrate from `hasAuditing`.
+- **[Audit a module](./backend/audit-a-module/)** — declare the `auditing` block on a module or pivot, hide sensitive columns and grant read access.
 - **[Author a report cube](./backend/author-a-report-cube/)** — declare dimensions, measures, joins and a curated report, and register it.
 - **[Monitor an HTTP integration](./backend/monitor-an-http-integration/)** — declare an integration, create its monitored client, group calls under a business key and read the record.
 - **[Carry the request context into background work](./backend/carry-the-request-context-into-background-work/)** — open or inherit the context in workers, producers, schedulers, crons and sockets, and read it from any layer.

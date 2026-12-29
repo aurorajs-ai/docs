@@ -15,16 +15,16 @@ Create a new Aurora monorepo project.
 
 ```
 USAGE
-  $ catalyst new NAME [-f] [--mobile <value>] [--mobile-name <value>]
+  $ catalyst new NAME [-f] [--mobile-name <value> --mobile <value>]
 
 ARGUMENTS
   NAME  Name of the project to create.
 
 FLAGS
-  -f, --force                  Overwrite existing directory.
-      --mobile=<value>         Include the mobile application, with this application identifier (two or more
-                               dot-separated segments, for example com.aurora.orion).
-      --mobile-name=<value>    Name the mobile application shows on the device. Default: the project folder name.
+  -f, --force                Overwrite existing directory.
+      --mobile=<value>       Include the mobile application, with this application identifier (two or more dot-separated
+                             segments, for example com.aurora.orion).
+      --mobile-name=<value>  Name the mobile application shows on the device. Default: the project folder name.
 
 DESCRIPTION
   Create a new Aurora monorepo project.
@@ -42,8 +42,8 @@ DESCRIPTION
   With --mobile <application-id> the project also includes the mobile application: the "mobile/" workspace, its root
   scripts and workspace entries, and the catalyst-mobile skill, all in that commit. The identifier is the Android
   application id and the iOS bundle identifier, and --mobile-name is the name the device shows (the project folder name
-  when absent). Both are recorded in aurora.lock.yaml, so "catalyst upgrade", "catalyst add" and "catalyst pipeline" keep
-  the application up to date with the identity of the project. They are validated before anything is written.
+  when absent). Both are recorded in aurora.lock.yaml, so "catalyst upgrade", "catalyst add" and "catalyst pipeline"
+  keep the application up to date with the identity of the project. They are validated before anything is written.
 
 EXAMPLES
   $ catalyst new my-project

@@ -14,7 +14,7 @@ Si Aurora es nuevo para ti, empieza con los [tutoriales](../tutorials/).
 - **[Añadir campos personalizados a un módulo](./backend/add-custom-fields-to-a-module/)** — activa los campos personalizados en tiempo de ejecución en un módulo y define el primer grupo y campo.
 - **[Adoptar la máquina de estados en un módulo](./backend/adopt-the-state-machine/)** — registra una máquina al arrancar, da entrada a los elementos en el estado inicial y muévelos mediante el puerto de transición.
 - **[Decoradores de field-schema](./backend/apply-field-schema-decorators/)** — valida payloads y formatea valores de retorno con `@ApplySchema`, `@Format` y `@Sanitize`.
-- **[Audita un módulo](./backend/audit-a-module/)** — declara el bloque `auditing` en un módulo o pivote, oculta las columnas sensibles, concede el acceso de lectura y migra desde `hasAuditing`.
+- **[Audita un módulo](./backend/audit-a-module/)** — declara el bloque `auditing` en un módulo o pivote, oculta las columnas sensibles y concede el acceso de lectura.
 - **[Crear un cubo de informes](./backend/author-a-report-cube/)** — declara dimensiones, medidas, joins y un informe curado, y regístralo.
 - **[Monitoriza una integración HTTP](./backend/monitor-an-http-integration/)** — declara una integración, crea su cliente monitorizado, agrupa llamadas bajo una clave de negocio y lee el registro.
 - **[Llevar el contexto de petición al trabajo en segundo plano](./backend/carry-the-request-context-into-background-work/)** — abre o hereda el contexto en workers, productores, schedulers, crons y sockets, y léelo desde cualquier capa.

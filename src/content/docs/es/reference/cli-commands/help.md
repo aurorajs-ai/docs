@@ -27,4 +27,4 @@ DESCRIPTION
   Display help for catalyst.
 ```
 
-_See code: [@oclif/plugin-help](https://github.com/oclif/plugin-help/blob/7.0.7/src/commands/help.ts)_
+_See code: [@oclif/plugin-help](https://github.com/oclif/plugin-help/blob/7.0.15/src/commands/help.ts)_

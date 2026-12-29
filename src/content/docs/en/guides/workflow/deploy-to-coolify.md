@@ -143,9 +143,9 @@ catalyst backup list --env prod
 
 To restore one pipeline file to its pristine rendering, run `git checkout aurora/scaffold -- <path>`. There is no overwrite flag. To undo a conflicted run, `git merge --abort`; to undo a completed one, `git reset --hard ORIG_HEAD`.
 
-### Give each environment its own OAuth key files
+### Identify the OAuth key pair of an environment
 
-Follow these steps if the project was provisioned with `backend/oauth-private.key` and `backend/oauth-public.key`. `provision` reads only the [files named after the environment](../../../reference/aurora-yaml-deployment/#oauth-keys), and stops until they exist. Do not guess which environment a pair belongs to: compare its `kid`, the identifier of the key.
+Follow these steps if `provision` stops because the [key files of an environment](../../../reference/aurora-yaml-deployment/#oauth-keys) are missing and you have a pair that can be the one it uses. Do not guess which environment a pair belongs to: compare its `kid`, the identifier of the key.
 
 1. **Read the `kid` the environment uses now.** It needs `OAUTH_STRATEGY=local-provider`; with any other value the list of keys is empty.
 
@@ -153,21 +153,18 @@ Follow these steps if the project was provisioned with `backend/oauth-private.ke
    curl -s https://<backend-domain>/.well-known/jwks.json
    ```
 
-2. **Compute the `kid` of the pair on your laptop**, from its public key:
+2. **Compute the `kid` of the pair you have**, from its public key:
 
    ```bash
-   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createHash("sha256").update(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"pem",type:"spki"})).digest("hex").slice(0,16))' backend/oauth-public.key
+   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createHash("sha256").update(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"pem",type:"spki"})).digest("hex").slice(0,16))' <public-key-file>
    ```
 
-3. **If both are equal, copy the pair to the new names.** Replace `<env>` with the name of the environment in `aurora.yaml`:
+3. **If both are equal, copy the pair to the names of the environment.** Replace `<env>` with its name in `aurora.yaml`:
 
    ```bash
-   cp -p backend/oauth-private.key backend/.keys/oauth-private.<env>.key
-   cp -p backend/oauth-public.key backend/.keys/oauth-public.<env>.key
+   cp -p <private-key-file> backend/.keys/oauth-private.<env>.key
+   cp -p <public-key-file> backend/.keys/oauth-public.<env>.key
    ```
-
-4. **Repeat for every environment.** Two environments that return the same `kid` share the pair: copy it to the names of both.
-5. **Delete `backend/oauth-private.key` and `backend/oauth-public.key`** when every environment has its pair. Keep the files of the same names in `backend/.keys/`: they are the pair of your local backend.
 
 If no pair on any laptop matches, the running backend container still holds it, in `/app/backend/.keys/` unless the encrypted file overrides the paths. Copy it from there **before the next deployment**, which replaces the container.
 
@@ -186,7 +183,7 @@ If no pair on any laptop matches, the running backend container still holds it, 
 - **A variable changed in `provision` but the application did not change.** An application that was already deployed applies the change at its next deployment: push a change to its folder, or redeploy from the Coolify dashboard.
 - **The backend does not boot after the first deploy.** Check that the mailer settings, `OAUTH_APPLICATION_CODE` and `OAUTH_APPLICATION_SECRET` are present and that `OAUTH_STRATEGY` is `local-provider`. With `none` or unset, every sign-in is refused.
 - **Sign-in returns to the sign-in page.** The browser dropped the session cookie. The frontend and the backend must be [same-site](../../../concepts/backend/browser-session/#trade-offs-and-limits): two subdomains of one domain work, two different domains do not. Over plain HTTP, set `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`.
-- **`provision` stops and names missing `oauth-*.<env>.key` files.** The environment already holds a pair that this checkout does not have. Copy the files from the checkout that has them, or [rename the old pair](#give-each-environment-its-own-oauth-key-files). Do not create them with `catalyst keys --env`.
+- **`provision` stops and names missing `oauth-*.<env>.key` files.** The environment already holds a pair that this checkout does not have. Copy the files from the checkout that has them, or [identify the pair by its `kid`](#identify-the-oauth-key-pair-of-an-environment). Do not create them with `catalyst keys --env`.
 - **`provision` fails for the registry.** The token must be a classic token with `read:packages`. A later project's token replaces the server's login for every project on it.
 - **You need the Coolify dashboard.** `provision` prints an SSH tunnel command; the dashboard port stays closed in the firewall.
 

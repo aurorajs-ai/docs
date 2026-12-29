@@ -1,11 +1,11 @@
 ---
 title: Audit a module
-description: Declare the auditing block on a module or a pivot, hide its sensitive columns, regenerate, grant read access and migrate a project that still uses hasAuditing.
+description: Declare the auditing block on a module or a pivot, hide its sensitive columns, regenerate and grant read access.
 ---
 
 ## Goal
 
-Record every write of an entity in the data-change log, with the sensitive columns hidden, and migrate a module that still declares `hasAuditing`.
+Record every write of an entity in the data-change log, with the sensitive columns hidden.
 
 ## Before you start
 
@@ -63,21 +63,6 @@ Record every write of an entity in the data-change log, with the sensitive colum
 
 5. **Grant the read permission.** The records are read through `auditing/data-change` with the permission `auditing.dataChange.get`, seeded for administrators. Give it to any other role that must see the log.
 
-### Migrate a module that declares `hasAuditing`
-
-1. **Upgrade** `@aurorajs.dev/core-back` and the CLI to 7.0.0.
-2. **Replace the key.** `catalyst generate` now fails on `hasAuditing` and names the module and the replacement:
-
-   | Before | After |
-   | --- | --- |
-   | `hasAuditing: true` | `auditing:` with `isActive: true` |
-   | `hasAuditing: false` | remove the key |
-
-   Do the same on every `pivot` block. Add `excludedFields` and `maskedFields` where a column must not reach the log.
-3. **Regenerate** every module you changed, as in step 3.
-4. **Fix the compile errors.** `@Auditing()`, `AuditingMeta`, `AuditingAccount`, `RepositoryOptions.auditing` and `AuditingRunner` no longer exist. Remove each `repositoryOptions: { auditing }` your code passes; the type checker lists them. A custom binding of `AuditingRunner` becomes the generated `AuditingWriter` binding, and nothing replaces the old no-op.
-5. **Apply the migration.** The release adds the table `auditing_data_change`; make sure the migration that creates it is applied, as in [Manage schema migrations](../manage-schema-migrations/).
-
 ## Verify it worked
 
 - Update an audited row through the API, then open the data-change list in the admin application: one `UPDATED` record, with the old and new value of the changed columns, your account as actor and the `correlationId` of the request.
@@ -86,15 +71,11 @@ Record every write of an entity in the data-change log, with the sensitive colum
 
 ## Troubleshooting
 
-**`declares the legacy "hasAuditing" key`.** Replace the key as in the migration table.
-
 **`lists "<name>" in "auditing.maskedFields", but ...`.** Every name must be a property of the same definition that maps to a column. A relationship, an unknown name or a name listed in both lists stops generation before any file is written.
 
 **`RequestContextNotOpenError` when the app boots.** A seeder or boot hook writes an audited entity with no context. Wrap it as in step 4.
 
 **Nothing is recorded.** Check the boot log for the line saying data-change auditing is disabled: `AUDITING_DATA_CHANGE_ENABLED=false` switches it off for every repository. See [Package manifest reference](../../../reference/package-manifest/#environment-variables-written-by-a-package).
-
-**The editor flags the `auditing` key.** The `auditing` block belongs to the module grammar `aurora-3.0.json`. Until the SchemaStore pull request that publishes it is merged, editors that read the schema from SchemaStore validate against the previous version; generation does not depend on it.
 
 ## Related
 

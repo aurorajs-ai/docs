@@ -5,7 +5,7 @@ description: Lleva un proyecto instalado con identity a la sesión de navegador 
 
 ## Objetivo
 
-Llevar un proyecto con `identity`, o un satélite que usaba el paquete retirado `authorization-code`, a la versión en la que la aplicación web no guarda ningún token.
+Llevar un proyecto con `identity` a la versión en la que la aplicación web no guarda ningún token.
 
 ## Antes de empezar
 
@@ -29,23 +29,19 @@ Llevar un proyecto con `identity`, o un satélite que usaba el paquete retirado 
 
 2. **Si el proyecto tiene aplicación móvil, dale su propia aplicación OAuth.** Registra una aplicación pública `aurora-mobile` como explica [Ejecutar y configurar la aplicación móvil](../../mobile/run-and-configure-the-mobile-application/), pon ese código en `oAuth.applicationCode` y publica esa versión antes de desplegar el backend. La aplicación `aurora` pasa a ser confidencial, y la aplicación móvil no puede guardar un secreto.
 
-3. **Si `aurora.lock.yaml` contiene `authorization-code`, quita esa línea** en un `main` limpio y haz commit. La CLI se niega a trabajar mientras siga ahí, porque su código llega ahora con `identity`. Un satélite cuyo lockfile no contiene `identity` también tiene que instalarlo, después de la actualización, con `catalyst add identity`.
-
-4. **Actualiza el proyecto.**
+3. **Actualiza el proyecto.**
 
    ```bash
    catalyst upgrade
    ```
 
-   Si habías cambiado `authorization-code.module.ts`, la fusión se detiene con un conflicto de modificación y borrado. Lleva lo que añadiste a `backend/src/@api/o-auth/o-auth.module.ts`, ejecuta `git rm` sobre el archivo antiguo y haz commit.
-
-5. **Genera la migración de la tabla de sesiones.**
+4. **Genera la migración de la tabla de sesiones.**
 
    ```bash
    pnpm db:generate --name identity
    ```
 
-6. **En modo `local-provider`, convierte `aurora` en confidencial.** Comprueba antes que ningún satélite ni integración usa `aurora` como cliente público. Después crea una migración vacía:
+5. **En modo `local-provider`, convierte `aurora` en confidencial.** Comprueba antes que ningún satélite ni integración usa `aurora` como cliente público. Después crea una migración vacía:
 
    ```bash
    pnpm db:generate --name confidential-aurora --custom
@@ -61,7 +57,7 @@ Llevar un proyecto con `identity`, o un satélite que usaba el paquete retirado 
 
    El siguiente arranque guarda el hash de `OAUTH_APPLICATION_SECRET`. Nunca reemplaza un secreto ya guardado.
 
-7. **Despliega el backend y el frontend a la vez.** Un frontend antiguo no puede iniciar sesión contra el backend nuevo.
+6. **Despliega el backend y el frontend a la vez.** Un frontend antiguo no puede iniciar sesión contra el backend nuevo.
 
 ## Verifica que funciona
 
@@ -73,7 +69,7 @@ Llevar un proyecto con `identity`, o un satélite que usaba el paquete retirado 
 ## Solución de problemas
 
 - **El backend se detiene con `OAUTH_APPLICATION_SECRET is required when OAUTH_STRATEGY=local-provider`.** Define la variable en ese entorno. Lo mismo vale para `OAUTH_APPLICATION_CODE`.
-- **Todo inicio de sesión web termina en `/callback-error`.** La migración del paso 6 no se ejecutó, o el secreto guardado no es el de `OAUTH_APPLICATION_SECRET`. El arranque nunca reemplaza un secreto guardado: cámbialo en la ficha de la aplicación, en el panel de administración.
+- **Todo inicio de sesión web termina en `/callback-error`.** La migración del paso 5 no se ejecutó, o el secreto guardado no es el de `OAUTH_APPLICATION_SECRET`. El arranque nunca reemplaza un secreto guardado: cámbialo en la ficha de la aplicación, en el panel de administración.
 - **El inicio de sesión parece funcionar y vuelve a la página de inicio de sesión.** El navegador descartó la cookie. Con HTTP plano, define `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`. Con HTTPS, comprueba que el frontend y el backend son *same-site*.
 - **Las peticiones responden `403`.** El origen del frontend no está en `APP_CORS_ORIGIN`, o un cliente tuyo usa la cookie sin la cabecera `X-Aurora-Session`.
 - **Tienes que volver atrás.** Despliega la versión anterior de las dos mitades y devuelve `aurora` a `NONE` con el secreto a nulo. La tabla nueva puede quedarse. Todos los usuarios vuelven a iniciar sesión.
