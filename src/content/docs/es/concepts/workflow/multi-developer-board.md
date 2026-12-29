@@ -33,12 +33,21 @@ El diseño elimina los tres con una sola regla: **cada tarea tiene una persona r
 
 **Un daemon por repositorio.** En macOS, un agente `launchd` por repositorio, con la etiqueta `dev.aurora.backlog-dispatch.<repositorio>`, ejecuta el despachador. Dos repositorios en una máquina ejecutan dos agentes, cada uno con su bloqueo, sus slots y sus logs.
 
+**Los números de las tareas.** Backlog.md calcula el siguiente número con los ficheros del clon, así que dos personas que crean una tarea en el mismo momento obtendrían el mismo. `pnpm backlog:create` lo evita. Acepta los campos de `backlog task create`, publica la tarea en `main` y solo entonces muestra su número:
+
+```bash
+pnpm backlog:create "Exportar pedidos a CSV" --ac "El fichero tiene una fila de cabecera"
+```
+
+Si un compañero publica antes, el comando vuelve a crear tu tarea sobre el `main` actualizado, con el número siguiente. Si no puede publicarla, por ejemplo sin red, dice que la tarea no se ha creado y no deja nada a medias. Puedes lanzarlo desde un worktree: la tarea va al checkout principal. El asistente y los workers despachados crean sus tareas de la misma forma.
+
 ## Cuándo aplica
 
 - Añades un segundo desarrollador a un proyecto.
 - Una tarea tuya espera una dependencia que es de un compañero.
 - Una tarea que encolaste termina en `Blocked` con un comentario sobre su assignee.
 - El despacho se detiene e informa de un checkout principal con cambios o de un conflicto de rebase.
+- Creas una tarea mientras un compañero crea otra.
 
 ## Compromisos y límites
 
@@ -46,7 +55,9 @@ El diseño elimina los tres con una sola regla: **cada tarea tiene una persona r
 - **Latencia.** Un `Done` tarda hasta una pasada en cada lado en propagarse. Un cambio de estado lanza una pasada de inmediato en la máquina donde ocurre.
 - **Sin protección de rama en `main`.** El harness impone un pull request para el código. Los commits del tablero, de los despachadores y de la Action del grafo, van por push directo, y una regla que exigiera pull requests los rechazaría todos. Quien sube código a `main` fuera del flujo asume ese riesgo.
 - **Sin tope entre repositorios.** El límite de workers en paralelo es por repositorio, así que varios repositorios en una máquina multiplican los workers concurrentes.
-- **Editar a mano la tarea de un compañero** puede provocar un conflicto en el rebase. La pasada aborta el rebase, nombra las rutas y no selecciona nada hasta que una persona lo resuelva.
+- **Editar a mano la tarea de un compañero** puede provocar un conflicto en el rebase. La pasada aborta el rebase, nombra las rutas y no selecciona nada hasta que una persona lo resuelva. Por eso el asistente no edita una tarea asignada a otra persona, tampoco con un comentario: te dice qué debes comunicar a su responsable.
+- **Una tarea creada en el navegador o con `backlog task create`** llega a los demás clones con la siguiente pasada, así que hasta entonces su número puede repetirse.
+- **Crear una tarea exige un checkout principal limpio**, igual que una pasada: un cambio en un fichero versionado fuera de `.backlog/` detiene el comando, que nombra la causa.
 
 ## Relacionado
 
