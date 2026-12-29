@@ -132,7 +132,15 @@ B3. **Open the onboarding pull request, with your roster entry.** Add yourself t
 
 - **`install` stops on a missing binary.** Install it, open a new shell where it is on the PATH and run `install` again. The same applies after a Node upgrade or after renaming the checkout.
 - **Dispatch stops and reports the main checkout.** The synchronization needs `main` checked out and refuses a dirty tracked file. Commit or discard the change; work happens in worktrees, never in the main checkout.
-- **A queued task is `Blocked`.** Read its comment. It names the cause: no assignee, two assignees or an id outside the roster. Fix the assignee and move the task to `Queued` again.
+- **A queued task is `Blocked` because of its assignee.** The comment names the cause: no assignee, two assignees or an id outside the roster. Fix the assignee and move the task to `Queued` again.
+- **A task is `Blocked` with unanswered questions.** The worker found a doubt that only a person can resolve, and recorded it on the task. `backlog task list --needs-feedback` lists every task that waits for an answer. Read the questions with `backlog task view T-12 --plain`, answer each one by its number and queue the task again:
+
+  ```bash
+  backlog task answer T-12 1 "Include the tax." --author @ana
+  backlog task edit T-12 -s Queued
+  ```
+
+  The next attempt receives the questions with your answers. A comment does not count as an answer: while one question has none, the dispatcher sends the task back to `Blocked`.
 - **`sops` cannot decrypt after the onboarding pull request merged.** A teammate has not re-encrypted the files for your key yet; ask for `sops updatekeys`.
 
 ## Related
