@@ -13,12 +13,14 @@ Get one developer working on the shared task board: listed in the roster, with a
 - A macOS machine. The dispatcher daemon is a `launchd` agent.
 - Node 26 and `pnpm`.
 - The `catalyst` CLI, installed as in [Install Aurora Catalyst CLI](../../../tutorials/getting-started/install-cli/).
-- The board CLI, pinned to the version the graph workflow uses, and a GitHub login:
+- The board CLI, Backlog.md 2.1 or a later 2.x, and a GitHub login:
 
   ```bash
-  npm i -g backlog.md@1.57.4
+  npm i -g backlog.md@2.1.1
   gh auth login
   ```
+
+  The dispatcher stops with a message on any other version of the board CLI. The CLI is global, so one version serves every project of the machine. If a project still uses Backlog.md 1.x, do not open it with the new version: the first command converts its data. Follow «Updating Backlog.md» in its `scripts/backlog/README.md` first.
 
   `gh auth login` is the one credential the dispatcher uses for its GitHub calls. The daemon also needs `npx`, `claude`, `openspec` (`pnpm add -g @fission-ai/openspec`) and `catalyst` on the PATH; `pnpm backlog:daemon install` names any binary that is missing and stops. Path B also needs `sops` and `age`.
 
@@ -28,7 +30,7 @@ Choose the path that matches your situation, then continue with **Both paths**.
 
 ### Path A — a new project
 
-A1. **Create the project.** Follow [Install Aurora Catalyst](../../../tutorials/getting-started/install-aurora/) (`catalyst new my-project`). The command ships the graph workflow and an empty roster, and creates the `board:graph` task after the install. It fails if the `backlog` binary is not installed.
+A1. **Create the project.** Follow [Install Aurora Catalyst](../../../tutorials/getting-started/install-aurora/) (`catalyst new my-project`). The command ships the board with an empty roster.
 
 A2. **Add yourself to the roster, create the remote and push.** Replace `developers: []` in `.backlog/team.yaml`:
 
@@ -47,8 +49,6 @@ A2. **Add yourself to the roster, create the remote and push.** Replace `develop
    gh repo create my-org/my-project --private --source . --remote origin
    git push -u origin main
    ```
-
-   That first push touches `.backlog/tasks/**`, so it starts the `backlog graph` workflow of the repository. Make sure GitHub Actions is enabled on it.
 
 ### Path B — an existing repository
 
@@ -125,9 +125,8 @@ B3. **Open the onboarding pull request, with your roster entry.** Add yourself t
 ## Verify it worked
 
 - `pnpm backlog:daemon status` shows your id, `loaded` and the working directory of this checkout.
-- `pnpm backlog:graph` prints the current dependency view without writing anything.
+- `backlog task flow` shows which tasks are ready and which ones wait for another.
 - Your first task reaches `In Progress`, with `@<id>` as its only assignee, and then `Done` after its pull request merges.
-- The `backlog graph` workflow of the repository ran after your first push to `main`.
 
 ## Troubleshooting
 

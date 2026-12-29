@@ -1,6 +1,6 @@
 ---
 title: El tablero con varios desarrolladores
-description: Cómo funciona el tablero Backlog de un proyecto Catalyst cuando lo comparten dos o más desarrolladores — una persona por tarea, un roster, una identidad de máquina, sincronización del tablero en cada pasada y un grafo que solo escribe la CI.
+description: Cómo funciona el tablero Backlog de un proyecto Catalyst cuando lo comparten dos o más desarrolladores — una persona por tarea, un roster, una identidad de máquina, sincronización del tablero en cada pasada y dependencias que se leen del propio tablero.
 ---
 
 ## Por qué existe
@@ -29,7 +29,7 @@ El diseño elimina los tres con una sola regla: **cada tarea tiene una persona r
 
 **Sincronización del tablero.** Cada pasada empieza confirmando los cambios pendientes del tablero, haciendo fetch, rebasando `main` sobre `origin/main` y haciendo push, con un máximo de tres intentos si el push es rechazado. Un `Done` de un compañero llega así antes de que la guarda de dependencias lea el tablero, y la tarea que esperaba se lanza sola. La pasada exige `main` activa en el checkout principal y no usa autostash: un fichero versionado modificado allí detiene el despacho de forma visible hasta que lo limpies.
 
-**El grafo de dependencias.** Una tarea con la etiqueta `board:graph` guarda la vista de dependencias abiertas. Solo la GitHub Action `.github/workflows/backlog-graph.yml` la escribe, en cada push a `main` que toca `.backlog/tasks/**`. Un único escritor mantiene su fichero libre de conflictos entre clones. Para ver la vista actual, usa `pnpm backlog:graph`, sin `--write`.
+**El orden de las dependencias.** Cada tarea declara de qué otras depende; lo hace el asistente al crearla, o una persona a mano. Backlog.md dibuja el orden con esos datos: `backlog task flow` en la terminal, o Tasks → Flow en el navegador (`backlog browser`). No se guarda nada aparte, así que no hay ningún fichero que actualizar ni que choque entre clones. El flow es una vista para las personas; quien retiene una tarea hasta que terminan sus dependencias es la guarda del despachador.
 
 **Un daemon por repositorio.** En macOS, un agente `launchd` por repositorio, con la etiqueta `dev.aurora.backlog-dispatch.<repositorio>`, ejecuta el despachador. Dos repositorios en una máquina ejecutan dos agentes, cada uno con su bloqueo, sus slots y sus logs.
 
@@ -42,9 +42,9 @@ El diseño elimina los tres con una sola regla: **cada tarea tiene una persona r
 
 ## Compromisos y límites
 
-- **Si la máquina de un desarrollador está apagada**, su tarea mergeada no llega a `Done` y la tarea dependiente de un compañero sigue esperando. Ningún camino de código escribe una tarea por su responsable; el grafo muestra la espera y el compañero pregunta.
+- **Si la máquina de un desarrollador está apagada**, su tarea mergeada no llega a `Done` y la tarea dependiente de un compañero sigue esperando. Ningún camino de código escribe una tarea por su responsable; el flow muestra la espera y el compañero pregunta.
 - **Latencia.** Un `Done` tarda hasta una pasada en cada lado en propagarse. Un cambio de estado lanza una pasada de inmediato en la máquina donde ocurre.
-- **Sin protección de rama en `main`.** El harness impone un pull request para el código. Los commits del tablero, de los despachadores y de la Action del grafo, van por push directo, y una regla que exigiera pull requests los rechazaría todos. Quien sube código a `main` fuera del flujo asume ese riesgo.
+- **Sin protección de rama en `main`.** El harness impone un pull request para el código. Los commits del tablero, que hacen los despachadores, van por push directo, y una regla que exigiera pull requests los rechazaría todos. Quien sube código a `main` fuera del flujo asume ese riesgo.
 - **Sin tope entre repositorios.** El límite de workers en paralelo es por repositorio, así que varios repositorios en una máquina multiplican los workers concurrentes.
 - **Editar a mano la tarea de un compañero** puede provocar un conflicto en el rebase. La pasada aborta el rebase, nombra las rutas y no selecciona nada hasta que una persona lo resuelva.
 
